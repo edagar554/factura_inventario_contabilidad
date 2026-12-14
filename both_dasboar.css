@@ -1,0 +1,188 @@
+/* ==========================================================================
+   BOTH_DASBOAR.CSS
+   Estilos del Copiloto SARITA para el Dashboard Hub (Sistema REDCOO)
+   ========================================================================== */
+
+.bot-copiloto-hub {
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 99999 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+/* Botón flotante */
+.bot-toggle-btn {
+  pointer-events: auto;
+  position: relative;
+  z-index: 100000;
+  background: linear-gradient(135deg, var(--accent-green, #10b981), var(--accent-green-hover, #059669));
+  color: #041b13;
+  border: 1px solid rgba(236, 253, 245, 0.3);
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bot-toggle-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
+}
+
+/* Ventana del chat */
+.bot-window {
+  pointer-events: auto;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  max-height: 460px;
+  background-color: var(--bg-sidebar, #131f17);
+  border: 1px solid var(--border-color, #273e30);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bot-window.hidden {
+  display: none;
+}
+
+/* Encabezado */
+.bot-header {
+  background-color: var(--bg-card, #1b2a20);
+  border-bottom: 1px solid var(--border-color, #273e30);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--accent-gold-glow, #fbbf24);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.bot-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #9ca3af);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.bot-close-btn:hover {
+  color: var(--text-main, #ecfdf5);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Área de mensajes */
+.bot-messages {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.bot-msg {
+  align-self: flex-start;
+  background-color: var(--bg-card, #1b2a20);
+  color: var(--text-main, #ecfdf5);
+  border: 1px solid var(--border-color, #273e30);
+  padding: 10px 12px;
+  border-radius: 10px 10px 10px 2px;
+  max-width: 92%;
+}
+
+.user-msg {
+  align-self: flex-end;
+  background-color: rgba(16, 185, 129, 0.18);
+  color: var(--text-main, #ecfdf5);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  padding: 10px 12px;
+  border-radius: 10px 10px 2px 10px;
+  max-width: 88%;
+}
+
+.bot-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--accent-gold-glow, #fbbf24);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Entrada de texto */
+.bot-input-area {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-color, #273e30);
+  background-color: var(--bg-main, #0b130e);
+}
+
+.bot-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #273e30);
+  background-color: var(--bg-card, #1b2a20);
+  color: var(--text-main, #ecfdf5);
+  font-size: 0.86rem;
+  outline: none;
+}
+
+.bot-input:focus {
+  border-color: var(--accent-green, #10b981);
+}
+
+.bot-send {
+  background-color: var(--accent-green, #10b981);
+  color: #041b13;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bot-send:hover {
+  background-color: var(--accent-green-hover, #059669);
+}
+
+/* Resaltado de elementos guiados en el dashboard */
+.copiloto-highlight {
+  outline: 2px solid var(--accent-gold-glow, #fbbf24);
+  box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.22);
+  transition: outline 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Ajuste en pantallas pequeñas */
+@media (max-width: 768px) {
+  .bot-copiloto-hub {
+    right: 12px !important;
+    bottom: 12px !important;
+  }
+
+  .bot-window {
+    width: calc(100vw - 24px);
+    max-height: 65vh;
+  }
+}

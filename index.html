@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaaS Facturación, Inventario & Contabilidad - Dashboard Hub</title>
+  <link rel="stylesheet" href="./SaaS.css">
+  <link rel="stylesheet" href="./both_dasboar.css">
+  <!-- Seguridad, Control Silencioso de 10 Días y Aislamiento Tenant -->
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="auth-tenant.js" defer></script>
+  <script src="TenantStorage.js" defer></script>
+</head>
+
+<body>
+
+  <!-- Menú Lateral -->
+  <aside>
+    <div>
+      <div class="brand">🚀 Sistema REDCOO</div>
+
+      <!-- Indicador del Giro de Negocio Activo -->
+      <div class="tenant-badge-container">
+        <span id="badge-giro-activo" class="badge-giro">🌐 Hub Central SaaS</span>
+      </div>
+
+      <!-- Menú Dinámico -->
+      <ul id="menu-dinamico" class="menu">
+        <!-- Rutas específicas que cambian según el rubro seleccionado -->
+        <li id="rutas-especificas-negocio" class="menu-grupo">
+          <ul class="submenu">
+            <li><a href="ferreteria.html" class="nav-link" data-module="ferreteria">🔧 Ferretería</a></li>
+            <li><a href="miscelanea.html" class="nav-link" data-module="miscelanea">🛍️ Miscelánea</a></li>
+            <li><a href="inventario_miscelanea.html" class="nav-link" data-module="inventario-miscelanea">📦 Inventario Miscelánea</a></li>
+            <li><a href="caja_miscelanea.html" class="nav-link" data-module="caja-miscelanea">🧾 Caja POS Miscelánea</a></li>
+            <li><a href="inventario_abarrotes.html" class="nav-link" data-module="inventario">📦 Inventario</a></li>
+            <li><a href="grafico_inventario_abarrotes.html" class="nav-link sub-link" data-module="grafico-inventario">📈 Gráficos Inventario</a></li>
+            <li><a href="facturacion_abarrotes.html" class="nav-link" data-module="facturacion">🧾 Facturación / POS</a></li>
+            <li><a href="parqueadero.html" class="nav-link" data-module="parqueadero">🅿️ Parqueadero</a></li>
+          </ul>
+        </li>
+
+        <!-- Contabilidad general -->
+        <li id="rutas-contabilidad-general" class="menu-grupo">
+          <ul class="submenu">
+            <li><a href="contabilidad_miscelanea.html" class="nav-link" data-module="contabilidad-miscelanea">💰 Contabilidad Miscelánea</a></li>
+            <li><a href="contabilidad_abarrotes.html" class="nav-link" data-module="contabilidad">💰 Contabilidad</a></li>
+            <li><a href="grafico_contabilidad_abarrotes.html" class="nav-link sub-link" data-module="grafico-contabilidad">📈 Gráficos Contabilidad</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <!-- Indicador de Tenant / Empresa activa -->
+    <div class="tenant-badge">
+      <div class="tenant-label">Estado de la Empresa:</div>
+      <strong id="lbl-tenant-name" class="tenant-name">Cargando...</strong>
+      <button type="button" id="btn-activar-nit" class="btn-tenant-action">Cambiar / Ingresar NIT</button>
+    </div>
+  </aside>
+
+  <!-- Contenido Principal -->
+  <main>
+    <header>
+      <h2 id="module-title">Dashboard Principal</h2>
+      <div class="user-info">
+        Usuario: <strong id="lbl-username">Admin</strong>
+      </div>
+    </header>
+
+    <!-- Contenedor donde se renderizan los módulos -->
+    <section id="app-viewport">
+
+      <!-- Banner de Notificación Modo Demo -->
+      <div id="banner-demo-notificacion" class="banner-demo">
+        ⚠️ Estás en <strong>Modo Demostración</strong>. Puedes probar todas las funciones, pero los cambios no se guardarán de forma permanente.
+      </div>
+
+      <!-- Tarjeta de Bienvenida con Selector de Multi-Vertical -->
+      <div class="card card-bienvenida">
+        <div class="bienvenida-grid">
+          <div>
+            <h3>Bienvenido al Ecosistema REDCOO</h3>
+            <p>Explora libremente los módulos de tu negocio. Selecciona el tipo de rubro que operas o ingresa directo a tu tienda de abarrotes, ferretería o parqueadero.</p>
+          </div>
+
+          <!-- Selector de Tipo de Negocio -->
+<div class="selector-rubro-box">
+  <label for="selector-giro-negocio">🎯 Configura tu Giro de Negocio:</label>
+  <select id="selector-giro-negocio" onchange="cambiarGiroNegocio(this.value)">
+    <option value="" disabled selected>-- Selecciona tu negocio --</option>
+    <option value="abarrotes">🛒 Tienda de Abarrotes (abarrotes.html)</option>
+    <option value="ferreteria">🔧 Ferretería (ferreteria.html)</option>
+    <option value="miscelanea">🛍️ Miscelánea y Variedades (miscelanea.html)</option>
+    <option value="retail">🏪 Tienda, Ropa y Accesorios (ropa.html)</option>
+    <option value="restaurante">🍔 Gastrobar / Restaurantes / Comidas Rápidas (restaurante.html)</option>
+    <option value="parqueadero">🏍️ Parqueadero (parqueadero.html)</option>
+    <option value="reciclaje">♻️ Centro de Reciclaje y Báscula (caja_reciclaje.html)</option>
+  </select>
+
+          </div>
+        </div>
+      </div>
+
+      
+<!-- =============================================== -->
+<!-- EDGAR SAAS TENANT - PLANES DE SUSCRIPCIÓN       -->
+<!-- =============================================== -->
+
+<div id="modulo-planes" class="modulo-planes-container">
+
+  <div class="planes-header">
+    <h2>Planes de Suscripción</h2>
+    <p>
+      Toda nuestra tecnología empresarial, sin módulos
+      bloqueados. Tú eliges el tiempo de suscripción.
+    </p>
+  </div>
+
+  <div class="planes-grid">
+
+    <!-- SUSCRIPCIÓN MENSUAL -->
+    <div class="plan-card">
+
+      <h3>Suscripción Mensual</h3>
+
+      <div class="plan-precio" data-cop="$60.000" data-usd="$18 USD">
+        $60.000 COP <span>/ 30 días</span>
+        <small class="precio-usd">Equivalente: $18 USD</small>
+      </div>
+
+      <p class="plan-promo">
+        ¡Toda nuestra tecnología comercial a tu alcance!
+      </p>
+
+      <ul class="plan-lista">
+        <li>Facturación y ventas POS</li>
+        <li>Inventario y control de existencias</li>
+        <li>Contabilidad operativa en tiempo real</li>
+        <li>Gráficas e informes empresariales</li>
+        <li>Facturación electrónica</li>
+        <li>Nómina electrónica</li>
+        <li>Envío de recibos por WhatsApp</li>
+        <li>Acceso a los siete rubros comerciales</li>
+      </ul>
+
+      <button type="button" class="btn-plan"
+        onclick="activarPlan(
+          'Suscripción Mensual',
+          '60000',
+          '18',
+          '30'
+        )">
+        Seleccionar Mensual
+      </button>
+
+      <p class="plan-promo">
+        Solo $2.000 COP / $0.60 USD diarios
+      </p>
+
+    </div>
+    <!-- SUSCRIPCIÓN SEMESTRAL -->
+    <div class="plan-card plan-destacado">
+
+      <span class="badge-popular">
+        ¡Excelente ahorro!
+      </span>
+
+      <h3>Suscripción Semestral</h3>
+
+      <div class="plan-precio" data-cop="$324.000" data-usd="$97 USD">
+        $324.000 COP <span>/ 6 meses</span>
+        <small class="precio-usd">Equivalente: $97 USD</small>
+      </div>
+
+      <p class="plan-promo">
+        ¡10% de descuento!
+      </p>
+
+      <ul class="plan-lista">
+        <li>Facturación y ventas POS</li>
+        <li>Inventario y control de existencias</li>
+        <li>Contabilidad operativa en tiempo real</li>
+        <li>Gráficas e informes empresariales</li>
+        <li>Facturación electrónica</li>
+        <li>Nómina electrónica</li>
+        <li>Envío de recibos por WhatsApp</li>
+        <li>Acceso a los siete rubros comerciales</li>
+      </ul>
+
+      <button type="button" class="btn-plan btn-pro"
+        onclick="activarPlan(
+          'Suscripción Semestral',
+          '324000',
+          '97',
+          '180'
+        )">
+        Seleccionar Semestral
+      </button>
+
+      <p class="plan-promo">
+        Ahorras 10% frente al pago mensual
+      </p>
+
+    </div>
+
+    <!-- SUSCRIPCIÓN ANUAL -->
+    <div class="plan-card">
+
+      <span class="badge-popular">
+        ¡Mayor beneficio!
+      </span>
+
+      <h3>Suscripción Anual</h3>
+
+      <div class="plan-precio" data-cop="$576.000" data-usd="$172 USD">
+        $576.000 COP <span>/ 12 meses</span>
+        <small class="precio-usd">Equivalente: $172 USD</small>
+      </div>
+
+      <p class="plan-promo">
+        ¡20% de descuento!
+      </p>
+
+      <ul class="plan-lista">
+        <li>Facturación y ventas POS</li>
+        <li>Inventario y control de existencias</li>
+        <li>Contabilidad operativa en tiempo real</li>
+        <li>Gráficas e informes empresariales</li>
+        <li>Facturación electrónica</li>
+        <li>Nómina electrónica</li>
+        <li>Envío de recibos por WhatsApp</li>
+        <li>Acceso a los siete rubros comerciales</li>
+      </ul>
+
+      <button type="button" class="btn-plan"
+        onclick="activarPlan(
+          'Suscripción Anual',
+          '576000',
+          '172',
+          '365'
+        )">
+        Seleccionar Anual
+      </button>
+
+      <p class="plan-promo">
+        Ahorras 20% frente al pago mensual
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+  <div class="contador-grid">
+
+  <!-- PORTAL CONTADOR PRO - MENSUAL -->
+  <div class="plan-card plan-contador">
+
+    <span class="badge-popular">
+      Suite Profesional
+    </span>
+
+    <h3>Contador Mensual</h3>
+
+    <div class="plan-precio" data-cop="$110.000" data-usd="$32 USD">
+      $110.000 COP <span>/ 30 días</span>
+      <small class="precio-usd">Equivalente: $32 USD</small>
+    </div>
+
+    <p class="plan-promo">
+      Diseñado para contadores y gestión tributaria avanzada
+    </p>
+
+    <ul class="plan-lista">
+      <li>Acceso completo al Portal Contador Profesional</li>
+      <li>Auditoría y conciliación contable avanzada</li>
+      <li>Reportes financieros y fiscales detallados</li>
+      <li>Gestión contable multi-período</li>
+      <li>Exportación profesional de libros y balances</li>
+      <li>Conexión directa con la operación del negocio</li>
+    </ul>
+
+    <button type="button" class="btn-plan btn-pro"
+      onclick="activarPlan(
+        'Contador Mensual',
+        '110000',
+        '32',
+        '30'
+      )">
+      Seleccionar Contador Mensual
+    </button>
+
+    <p class="plan-promo">
+      Plan profesional mensual
+    </p>
+
+  </div>
+
+
+  <!-- PORTAL CONTADOR PRO - SEMESTRAL -->
+  <div class="plan-card plan-contador plan-destacado">
+
+    <span class="badge-popular">
+      ¡10% de descuento!
+    </span>
+
+    <h3>Contador Semestral</h3>
+
+    <div class="plan-precio" data-cop="$594.000" data-usd="$172 USD">
+      $594.000 COP <span>/ 6 meses</span>
+      <small class="precio-usd">Equivalente: $172 USD</small>
+    </div>
+
+    <p class="plan-promo">
+      Ideal para cartera contable y cierre semestral
+    </p>
+
+    <ul class="plan-lista">
+      <li>Acceso completo al Portal Contador Profesional</li>
+      <li>Auditoría y conciliación contable avanzada</li>
+      <li>Reportes financieros y fiscales detallados</li>
+      <li>Gestión contable multi-período</li>
+      <li>Exportación profesional de libros y balances</li>
+      <li>Conexión directa con la operación del negocio</li>
+    </ul>
+
+    <button type="button" class="btn-plan btn-pro"
+      onclick="activarPlan(
+        'Contador Semestral',
+        '594000',
+        '172',
+        '180'
+      )">
+      Seleccionar Contador Semestral
+    </button>
+
+    <p class="plan-promo">
+      Ahorras $66.000 COP / $20 USD
+    </p>
+
+  </div>
+
+
+  <!-- PORTAL CONTADOR PRO - ANUAL -->
+  <div class="plan-card plan-contador">
+
+    <span class="badge-popular">
+      ¡20% de descuento!
+    </span>
+
+    <h3>Contador Anual</h3>
+
+    <div class="plan-precio" data-cop="$1.056.000" data-usd="$307 USD">
+      $1.056.000 COP <span>/ 12 meses</span>
+      <small class="precio-usd">Equivalente: $307 USD</small>
+    </div>
+
+    <p class="plan-promo">
+      Máximo ahorro para firmas y despachos contables
+    </p>
+
+    <ul class="plan-lista">
+      <li>Acceso completo al Portal Contador Profesional</li>
+      <li>Auditoría y conciliación contable avanzada</li>
+      <li>Reportes financieros y fiscales detallados</li>
+      <li>Gestión contable multi-período</li>
+      <li>Exportación profesional de libros y balances</li>
+      <li>Conexión directa con la operación del negocio</li>
+    </ul>
+
+    <button type="button" class="btn-plan btn-pro"
+      onclick="activarPlan(
+        'Contador Anual',
+        '1056000',
+        '307',
+        '365'
+      )">
+      Seleccionar Contador Anual
+    </button>
+
+    <p class="plan-promo">
+      Ahorras $264.000 COP / $77 USD
+    </p>
+
+  </div>
+
+</div>
+      Seleccionar Contador Anual
+    </button>
+
+    <p class="plan-promo">
+      Ahorras $264.000 COP / $77 USD
+    </p>
+
+  </div>
+
+
+<!-- MÓDULO DE SUGERENCIAS Y COMENTARIOS -->
+<section id="modulo-sugerencias" class="sugerencias-container"
+         aria-labelledby="titulo-sugerencias">
+
+  <div class="sugerencias-header">
+    <h2 id="titulo-sugerencias">
+      💬 Buzón de Sugerencias y Comentarios
+    </h2>
+
+    <p>
+      ¿Te gustaría ver una función nueva en REDCOO, tienes dudas
+      sobre algún módulo o quieres dejarnos tu opinión?
+      Escríbenos directamente.
+    </p>
+  </div>
+
+  <form id="form-sugerencias"
+        class="sugerencias-form"
+        action="https://formsubmit.co/ajax/edagarmed@gmail.com"
+        method="POST">
+
+    <!-- CONFIGURACIÓN FORMSUBMIT -->
+    <input type="hidden" name="_subject"
+           value="Nueva sugerencia o comentario - Sistema REDCOO">
+
+    <input type="hidden" name="_template" value="table">
+
+    <input type="text" name="_honey"
+           class="campo-oculto-anti-spam"
+           tabindex="-1"
+           autocomplete="off">
+
+    <div class="sugerencias-grid">
+
+      <!-- NOMBRE -->
+      <div class="form-group">
+        <label for="sug-nombre">Nombre o Encargado *</label>
+        <input type="text"
+               id="sug-nombre"
+               name="Nombre"
+               placeholder="Ej. Carlos Gómez"
+               required>
+      </div>
+
+      <!-- NEGOCIO -->
+      <div class="form-group">
+        <label for="sug-negocio">Negocio o NIT (opcional)</label>
+        <input type="text"
+               id="sug-negocio"
+               name="Negocio_NIT"
+               placeholder="Ej. Tienda La Esquina / 900123456-7">
+      </div>
+
+      <!-- CORREO -->
+      <div class="form-group">
+        <label for="sug-correo">Tu Correo de Contacto (opcional)</label>
+        <input type="email"
+               id="sug-correo"
+               name="Correo_Contacto"
+               placeholder="ejemplo@correo.com">
+      </div>
+
+      <!-- TIPO DE MENSAJE -->
+      <div class="form-group">
+        <label for="sug-tipo">Tipo de Mensaje</label>
+        <select id="sug-tipo" name="Tipo_Mensaje">
+          <option value="Sugerencia de función">💡 Sugerencia de función</option>
+          <option value="Comentario general">💬 Comentario general</option>
+          <option value="Consulta sobre planes">📦 Consulta sobre planes</option>
+          <option value="Reporte de detalle o mejora">🛠️ Detalle o mejora en módulo</option>
+        </select>
+      </div>
+
+      <!-- MENSAJE -->
+      <div class="form-group sugerencias-mensaje">
+        <label for="sug-mensaje">Tu mensaje *</label>
+        <textarea id="sug-mensaje"
+                  name="Mensaje"
+                  rows="5"
+                  placeholder="Cuéntanos tu sugerencia, consulta o comentario..."
+                  required></textarea>
+      </div>
+
+    </div>
+
+    <!-- BOTÓN Y ESTADO -->
+    <div class="sugerencias-acciones">
+      <button type="submit"
+              id="btn-enviar-sugerencia"
+              class="btn-enviar-sugerencia">
+        Enviar sugerencia
+      </button>
+
+      <span id="estado-sugerencia"
+            class="estado-sugerencia"
+            role="status"
+            aria-live="polite"></span>
+    </div>
+
+  </form>
+</section>
+
+  <!-- MODAL DE CHECKOUT Y PAGO -->
+  <div id="modal-checkout-saas" class="modal-overlay hidden">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h3 id="checkout-titulo-plan">Finalizar Suscripción</h3>
+        <button type="button" class="modal-close" onclick="cerrarModalCheckout()">✕</button>
+      </div>
+
+      <div class="modal-total-box">
+        <div>
+          <div class="modal-subtext">Total a Pagar:</div>
+          <div id="checkout-precio-plan" class="modal-precio-val">$0 COP</div>
+        </div>
+        <div id="checkout-duracion-plan" class="modal-duracion-badge">Mensual</div>
+      </div>
+
+      <!-- Formulario de Datos del Negocio -->
+      <div class="form-group">
+        <label for="input-checkout-nit">NIT o Identificador de la Empresa:</label>
+        <input type="text" id="input-checkout-nit" placeholder="Ej. 900123456-7">
+      </div>
+
+      <div class="form-group">
+        <label for="select-checkout-giro">Tipo de Negocio a Activar:</label>
+        <select id="select-checkout-giro">
+          <option value="abarrotes">🛒 Tienda de Abarrotes (abarrotes.html)</option>
+          <option value="ferreteria">🔧 Ferretería (ferreteria.html)</option>
+          <option value="retail">🏪 Tienda, Ropa y Accesorios (ropa.html)</option>
+          <option value="restaurante">🍔 Gastrobar / Restaurantes / Comidas Rápidas (restaurante.html)</option>
+          <option value="parqueadero">🏍️ Parqueadero (parqueadero.html)</option>
+          <option value="reciclaje">♻️ Centro de Reciclaje y Báscula (caja_reciclaje.html)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="select-metodo-pago">Método de Pago:</label>
+        <select id="select-metodo-pago" onchange="cambiarMetodoPago()">
+          <option value="wompi">Tarjetas / PSE (Simulación Wompi)</option>
+          <option value="bancolombia">Transferencia o QR Bancolombia</option>
+        </select>
+      </div>
+
+      <!-- Contenedor Dinámico según el Método -->
+      <div id="contenedor-info-pago" class="info-pago-box">
+        <!-- Se llena por JS -->
+      </div>
+
+      <button type="button" class="btn-pagar" onclick="procesarPagoSaaS()">Pagar y Activar Licencia</button>
+    </div>
+  </div>
+
+  <script>
+    let planSeleccionadoGlobal = {};
+
+   
+const CONFIG_GIROS = {
+  abarrotes: {
+    badge: "🛒 Tienda de Abarrotes",
+    redireccion: "abarrotes.html",
+    htmlMenu: `
+      <li><a href="abarrotes.html" class="nav-link" data-module="abarrotes">🛒 Tienda de Abarrotes</a></li>
+      <li><a href="inventario_abarrotes.html" class="nav-link" data-module="inventario">📦 Inventario</a></li>
+      <li><a href="grafico_inventario_abarrotes.html" class="nav-link sub-link" data-module="grafico-inventario">📈 Gráficos Inventario</a></li>
+      <li><a href="facturacion_abarrotes.html" class="nav-link" data-module="facturacion">🧾 Facturación / POS</a></li>
+      <li><a href="contabilidad_abarrotes.html" class="nav-link" data-module="contabilidad">💰 Contabilidad</a></li>
+      <li><a href="grafico_contabilidad_abarrotes.html" class="nav-link sub-link" data-module="grafico-contabilidad">📈 Gráficos Contabilidad</a></li>
+      <li><a href="facturacion_electronica.html" class="nav-link" data-module="facturacion-electronica">🧾 Facturación Electrónica DIAN</a></li>
+      <li><a href="nomina_electronica.html" class="nav-link" data-module="nomina-electronica">👥 Nómina Electrónica</a></li>
+      <li><a href="contador.html" class="nav-link" data-module="portal-contador">📊 Portal del Contador</a></li>
+    `
+  },
+
+  ferreteria: {
+    badge: "🔧 Ferretería",
+    redireccion: "ferreteria.html",
+    htmlMenu: `
+      <li><a href="ferreteria.html" class="nav-link" data-module="ferreteria">🔧 Ferretería</a></li>
+      <li><a href="inventario_ferreteria.html" class="nav-link" data-module="inventario-ferreteria">📦 Reporte Inventario</a></li>
+      <li><a href="facturacion_ferreteria.html" class="nav-link" data-module="facturacion-ferreteria">🧾 Facturación / POS</a></li>
+      <li><a href="contabilidad_ferreteria.html" class="nav-link" data-module="contabilidad-ferreteria">💰 Reporte Contabilidad</a></li>
+      <li><a href="facturacion_electronica.html" class="nav-link" data-module="facturacion-electronica">🧾 Facturación Electrónica DIAN</a></li>
+      <li><a href="nomina_electronica.html" class="nav-link" data-module="nomina-electronica">👥 Nómina Electrónica</a></li>
+      <li><a href="contador.html" class="nav-link" data-module="portal-contador">📊 Portal del Contador</a></li>
+    `
+  },
+
+  retail: {
+    badge: "🏪 Tienda Ropa y Accesorios",
+    redireccion: "ropa.html",
+    htmlMenu: `
+      <li><a href="ropa.html" class="nav-link nav-link-externo">🛍️ Vitrina</a></li>
+      <li><a href="inventario_ropa.html" class="nav-link nav-link-externo">📋 Inventario y Tallas</a></li>
+      <li><a href="graficos_inventario_ropa.html" class="nav-link nav-link-externo">📈 Gráficos Inventario</a></li>
+      <li><a href="facturacion_ropa.html" class="nav-link nav-link-externo">🧾 Facturación POS</a></li>
+      <li><a href="contabilidad_ropa.html" class="nav-link nav-link-externo">💰 Registros Contabilidad Financiera</a></li>
+      <li><a href="facturacion_electronica.html" class="nav-link nav-link-externo">🧾 Facturación Electrónica DIAN</a></li>
+      <li><a href="nomina_electronica.html" class="nav-link nav-link-externo">👥 Nómina Electrónica</a></li>
+      <li><a href="contador.html" class="nav-link nav-link-externo">📊 Portal del Contador</a></li>
+    `
+  },
+
+  restaurante: {
+    badge: "🍔 Gastrobar - Restaurante",
+    redireccion: "restaurante.html",
+    htmlMenu: `
+      <li><a href="restaurante.html" class="nav-link nav-link-externo">🍽️ Mesas y Comandas</a></li>
+      <li><a href="menu_restaurante.html" class="nav-link nav-link-externo">📋 Menú Digital</a></li>
+      <li><a href="inventario_restaurante.html" class="nav-link nav-link-externo">📦 Insumos / Cocina</a></li>
+      <li><a href="facturacion_restaurante.html" class="nav-link nav-link-externo">🧾 Caja Rápida POS</a></li>
+      <li><a href="contabilidad_restaurante.html" class="nav-link nav-link-externo">💰 Contabilidad</a></li>
+      <li><a href="grafico_contabilidad_restaurante.html" class="nav-link nav-link-externo">📈 Gráficos Contabilidad</a></li>
+      <li><a href="grafico_inventario_restaurante.html" class="nav-link nav-link-externo">📊 Gráficos Inventario</a></li>
+      <li><a href="facturacion_electronica.html" class="nav-link nav-link-externo">🧾 Facturación Electrónica DIAN</a></li>
+      <li><a href="nomina_electronica.html" class="nav-link nav-link-externo">👥 Nómina Electrónica</a></li>
+      <li><a href="contador.html" class="nav-link nav-link-externo">📊 Portal del Contador</a></li>
+    `
+  },
+
+  parqueadero: {
+    badge: "🏍️ Parqueadero",
+    redireccion: "parqueadero.html",
+    htmlMenu: `
+      <li><a href="parqueadero.html" class="nav-link" data-module="parqueadero">🚘 Control de Parqueadero</a></li>
+      <li><a href="ticket_parqueadero.html" class="nav-link sub-link" data-module="ticket-parqueadero">🧾 Ticket y Caja</a></li>
+      <li><a href="facturacion_electronica.html" class="nav-link" data-module="facturacion-electronica">🧾 Facturación Electrónica DIAN</a></li>
+      <li><a href="nomina_electronica.html" class="nav-link" data-module="nomina-electronica">👥 Nómina Electrónica</a></li>
+      <li><a href="contador.html" class="nav-link" data-module="portal-contador">📊 Portal del Contador</a></li>
+    `
+  },
+
+  reciclaje: {
+    badge: "♻️ Reciclaje y Báscula",
+    redireccion: "reciclaje.html",
+    htmlMenu: `
+      <li><a href="caja_reciclaje.html" class="nav-link" data-module="reciclaje">⚖️ Báscula y Compra/Venta</a></li>
+      <li><a href="inventario_reciclaje.html" class="nav-link" data-module="inventario">📦 Stock por Material</a></li>
+      <li><a href="facturacion_electronica.html" class="nav-link" data-module="facturacion-electronica">🧾 Facturación Electrónica DIAN</a></li>
+      <li><a href="nomina_electronica.html" class="nav-link" data-module="nomina-electronica">👥 Nómina Electrónica</a></li>
+      <li><a href="contador.html" class="nav-link" data-module="portal-contador">📊 Portal del Contador</a></li>
+    `
+  },
+
+  // GIRO DE MISCELÁNEA
+  miscelanea: {
+    badge: "🛍️ Miscelánea y Variedades",
+    redireccion: "caja_miscelanea.html",
+    htmlMenu: `
+      <li><a href="caja_miscelanea.html" class="nav-link" data-module="caja-miscelanea">🧾 Caja POS Rápida</a></li>
+      <li><a href="inventario_miscelanea.html" class="nav-link" data-module="inventario-miscelanea">📦 Control de Stock</a></li>
+      <li><a href="contabilidad_miscelanea.html" class="nav-link" data-module="contabilidad-miscelanea">💰 Cierre y Contabilidad</a></li>
+      <li><a href="facturacion_electronica.html" class="nav-link" data-module="facturacion-electronica">🧾 Facturación Electrónica DIAN</a></li>
+      <li><a href="nomina_electronica.html" class="nav-link" data-module="nomina-electronica">👥 Nómina Electrónica</a></li>
+      <li><a href="contador.html" class="nav-link" data-module="portal-contador">📊 Portal del Contador</a></li>
+    `
+  }
+};
+
+    function obtenerTenantActual() {
+      if (typeof TenantStorage !== "undefined" && typeof TenantStorage.getTenantId === "function") {
+        return TenantStorage.getTenantId() || "DEMO_TRIAL";
+      }
+      return localStorage.getItem("saas_active_tenant") || "DEMO_TRIAL";
+    }
+
+    function aplicarMenuGiro(giro) {
+      const config = CONFIG_GIROS[giro];
+      if (!config) return;
+
+      const badgeEl = document.getElementById("badge-giro-activo");
+      const menuEl = document.getElementById("menu-dinamico");
+      const contabilidadGeneral = document.getElementById("rutas-contabilidad-general");
+
+      if (badgeEl) badgeEl.textContent = config.badge;
+      if (menuEl && typeof config.htmlMenu === "string") {
+        menuEl.innerHTML = config.htmlMenu;
+      }
+      if (contabilidadGeneral) contabilidadGeneral.classList.add("hidden");
+
+      const selPrincipal = document.getElementById("selector-giro-negocio");
+      const selCheckout = document.getElementById("select-checkout-giro");
+      if (selPrincipal) selPrincipal.value = giro;
+      if (selCheckout) selCheckout.value = giro;
+    }
+
+    function cambiarGiroNegocio(giro) {
+      if (!CONFIG_GIROS[giro]) return;
+
+      const tenant = obtenerTenantActual();
+      localStorage.setItem(`${tenant}_giro_negocio`, giro);
+      localStorage.setItem("ultimo_giro_negocio", giro);
+      aplicarMenuGiro(giro);
+    }
+
+    function activarPlan(nombrePlan, precio, duracion) {
+      planSeleccionadoGlobal = { nombre: nombrePlan, precio: precio, duracion: duracion };
+      document.getElementById("checkout-titulo-plan").textContent = nombrePlan;
+      document.getElementById("checkout-precio-plan").textContent = precio;
+      document.getElementById("checkout-duracion-plan").textContent = duracion;
+
+      const giroActual = document.getElementById("selector-giro-negocio").value || "retail";
+      const selCheckout = document.getElementById("select-checkout-giro");
+      if (selCheckout) selCheckout.value = giroActual;
+
+      const modal = document.getElementById("modal-checkout-saas");
+      modal.classList.remove("hidden");
+      modal.classList.add("is-open");
+      cambiarMetodoPago();
+    }
+
+    function cerrarModalCheckout() {
+      const modal = document.getElementById("modal-checkout-saas");
+      modal.classList.remove("is-open");
+      modal.classList.add("hidden");
+    }
+
+    function cambiarMetodoPago() {
+      const metodo = document.getElementById("select-metodo-pago").value;
+      const infoBox = document.getElementById("contenedor-info-pago");
+      if (metodo === "wompi") {
+        infoBox.innerHTML = `💳 <strong>Pasarela Wompi (Simulación Segura):</strong> Al hacer clic en pagar, el sistema simulará la aprobación inmediata de tu tarjeta de crédito o PSE y activará tu cuenta al instante.`;
+      } else {
+        infoBox.innerHTML = `🏦 <strong>Bancolombia (Ahorros / QR):</strong> Realiza tu transferencia a la cuenta de Ahorros N° <strong>123-456789-00</strong> o escanea el QR institucional. Al confirmar, tu cuenta quedará activa.`;
+      }
+    }
+
+    function procesarPagoSaaS() {
+      const nitInput = document.getElementById("input-checkout-nit").value.trim().toUpperCase();
+      const giroElegido = document.getElementById("select-checkout-giro").value;
+      const metodo = document.getElementById("select-metodo-pago").value;
+
+      if (!nitInput) {
+        alert("Por favor ingresa el NIT de tu empresa para asociar la suscripción.");
+        return;
+      }
+
+      alert(`⏳ Procesando pago vía ${metodo === "wompi" ? "Wompi (Tarjeta/PSE)" : "Bancolombia"}...\n\n¡Pago aprobado con éxito!`);
+
+      localStorage.setItem("saas_active_tenant", nitInput);
+      localStorage.setItem(`${nitInput}_plan_activo`, planSeleccionadoGlobal.nombre);
+      localStorage.setItem(`${nitInput}_giro_negocio`, giroElegido);
+
+      const destino = CONFIG_GIROS[giroElegido] ? CONFIG_GIROS[giroElegido].redireccion : null;
+      alert(`🎉 ¡Licencia activada correctamente!\nEmpresa: ${nitInput}\nRubro: ${CONFIG_GIROS[giroElegido] ? CONFIG_GIROS[giroElegido].badge : giroElegido}\nPlan: ${planSeleccionadoGlobal.nombre}`);
+
+      if (destino && (giroElegido === "abarrotes" || giroElegido === "parqueadero")) {
+        window.location.href = destino;
+      } else {
+        window.location.reload();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const tenant = obtenerTenantActual();
+      const giroGuardado =
+        localStorage.getItem(`${tenant}_giro_negocio`) ||
+        localStorage.getItem("ultimo_giro_negocio") ||
+        "retail";
+      aplicarMenuGiro(giroGuardado);
+    });
+
+/**
+ * Inicializa el envío del buzón de sugerencias y comentarios hacia edagarmed@gmail.com
+ * mediante FormSubmit sin recargar la página.
+ */
+function inicializarBuzonSugerencias() {
+  const form = document.getElementById("form-sugerencias");
+  const btnEnviar = document.getElementById("btn-enviar-sugerencia");
+  const estadoEl = document.getElementById("estado-sugerencia");
+  const selectorGiro = document.getElementById("selector-giro-negocio");
+
+  if (!form || !btnEnviar || !estadoEl) return;
+
+  form.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const inputNombre = document.getElementById("sug-nombre");
+    const inputMensaje = document.getElementById("sug-mensaje");
+
+    const nombre = inputNombre ? inputNombre.value.trim() : "";
+    const mensaje = inputMensaje ? inputMensaje.value.trim() : "";
+
+    if (!nombre || !mensaje) {
+      estadoEl.textContent = "Por favor escribe tu nombre y tu sugerencia o comentario.";
+      estadoEl.className = "estado-sugerencia es-error";
+      return;
+    }
+
+    btnEnviar.disabled = true;
+    estadoEl.textContent = "Enviando mensaje a edagarmed@gmail.com...";
+    estadoEl.className = "estado-sugerencia";
+
+    const datosFormulario = new FormData(form);
+    const giroActivo = selectorGiro && selectorGiro.value ? selectorGiro.value : "No seleccionado";
+    const tenantActivo = localStorage.getItem("saas_active_tenant") || "DEMO_TRIAL";
+
+    datosFormulario.append("Giro_Negocio_Activo", giroActivo);
+    datosFormulario.append("Tenant_Activo", tenantActivo);
+    datosFormulario.append("URL_Origen", window.location.href);
+
+    try {
+      const respuesta = await fetch(form.action, {
+        method: "POST",
+        body: datosFormulario,
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      if (respuesta.ok) {
+        form.reset();
+        estadoEl.textContent = "¡Listo! Tu comentario fue enviado a edagarmed@gmail.com.";
+        estadoEl.className = "estado-sugerencia es-exito";
+      } else {
+        estadoEl.textContent = "No se pudo enviar en este momento. Intenta nuevamente.";
+        estadoEl.className = "estado-sugerencia es-error";
+      }
+    } catch (error) {
+      estadoEl.textContent = "Hubo un problema de conexión al enviar. Revisa tu internet e intenta otra vez.";
+      estadoEl.className = "estado-sugerencia es-error";
+    } finally {
+      btnEnviar.disabled = false;
+    }
+  });
+}
+// Fin de inicializarBuzonSugerencias
+
+document.addEventListener("DOMContentLoaded", inicializarBuzonSugerencias);
+  </script>
+
+<script src="both_dasboar.js" defer></script>
+<!-- WIDGET COPILOTO SARITA - DASHBOARD HUB -->
+  <div id="bot-widget-container" class="bot-copiloto-hub">
+    <button type="button"
+            id="bot-toggle-btn"
+            class="bot-toggle-btn"
+            aria-label="Abrir guía SARITA">
+      🧭 TUTORIAL DE NAVEGACION
+    </button>
+
+    <section id="bot-window"
+             class="bot-window hidden"
+             aria-label="Asistente de navegación SARITA">
+      <div class="bot-header">
+        <span>🧭 SARITA · Guía REDCOO</span>
+        <button type="button"
+                id="bot-close-btn"
+                class="bot-close-btn"
+                aria-label="Cerrar guía">
+          ✕
+        </button>
+      </div>
+
+      <div id="bot-messages" class="bot-messages"></div>
+
+      <div class="bot-input-area">
+        <input type="text"
+               id="bot-input"
+               class="bot-input"
+               placeholder="Pregunta cómo navegar, elegir giro o usar la demo..."
+               autocomplete="off">
+        <button type="button"
+                id="bot-send"
+                class="bot-send">
+          Enviar
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script src="both_dasboar.js" defer></script>
+</body>
+
+</body>
+</html>

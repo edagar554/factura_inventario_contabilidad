@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Prueba adelante SaaS</title>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 20px; }
+    .oculto { display: none; }
+    input, button { padding: 10px; margin: 6px 0; width: 100%; box-sizing: border-box; }
+    button { cursor: pointer; background: #3ecf8e; border: none; font-weight: bold; }
+    .btn-secundario { background: #e5e7eb; }
+    ul { list-style: none; padding: 0; margin-top: 20px; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; gap: 8px; }
+    .nota-texto { flex: 1; word-break: break-word; }
+    .acciones { display: flex; gap: 6px; }
+    .btn-mini { width: auto; padding: 6px 10px; font-size: 0.85rem; margin: 0; }
+    .btn-editar { background: #fde047; }
+    .btn-borrar { background: #fca5a5; }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA 1: LOGIN Y REGISTRO -->
+  <div id="seccion-auth">
+    <h1>Adelante SaaS</h1>
+    <p>Inicia sesión o crea una cuenta para ver y guardar tus notas.</p>
+    <input type="email" id="email" placeholder="Correo electrónico">
+    <input type="password" id="password" placeholder="Contraseña (mínimo 6 caracteres)">
+    <button onclick="iniciarSesion()">Iniciar Sesión</button>
+    <button class="btn-secundario" onclick="registrarse()">Crear Cuenta Nueva</button>
+  </div>
+
+  <!-- PANTALLA 2: NOTAS PRIVADAS -->
+  <div id="seccion-app" class="oculto">
+    <h1>Mis Notas Privadas</h1>
+    <p id="usuario-actual" style="color: #555; font-size: 0.9rem;"></p>
+    
+    <input id="texto" placeholder="Escribe algo para guardar...">
+    <button onclick="guardarNota()">Guardar en Supabase</button>
+    <button class="btn-secundario" onclick="cerrarSesion()">Cerrar Sesión</button>
+    
+    <ul id="lista"></ul>
+  </div>
+
+  <script>
+    const supabaseUrl = 'https://lfakveommtsvnqnrhasa.supabase.co'
+    const supabaseKey = 'sb_publishable_B00Az12gs3L3F6mAomB2eg_Bxri5R2c'
+    const db = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+    async function revisarSesion() {
+      const { data: { session } } = await db.auth.getSession()
+      if (session) {
+        document.getElementById('seccion-auth').classList.add('oculto')
+        document.getElementById('seccion-app').classList.remove('oculto')
+        document.getElementById('usuario-actual').innerText = 'Conectado como: ' + session.user.email
+        cargarNotas()
+      } else {
+        document.getElementById('seccion-auth').classList.remove('oculto')
+        document.getElementById('seccion-app').classList.add('oculto')
+      }
+    }
+
+    async function registrarse() {
+      const email = document.getElementById('email').value.trim()
+      const password = document.getElementById('password').value.trim()
+      if (!email || !password) return alert('Escribe correo y contraseña.')
+
+      const { error } = await db.auth.signUp({ email, password })
+      if (error) {
+        alert('Error al registrar: ' + error.message)
+      } else {
+        alert('¡Cuenta creada con éxito!')
+        revisarSesion()
+      }
+    }
+
+    async function iniciarSesion() {
+      const email = document.getElementById('email').value.trim()
+      const password = document.getElementById('password').value.trim()
+      if (!email || !password) return alert('Escribe correo y contraseña.')
+
+      const { error } = await db.auth.signInWithPassword({ email, password })
+      if (error) {
+        alert('Error al iniciar sesión: ' + error.message)
+      } else {
+        revisarSesion()
+      }
+    }
+
+    async function cerrarSesion() {
+      await db.auth.signOut()
+      revisarSesion()
+    }
+
+    async function cargarNotas() {
+      const { data, error } = await db.from('notasprueba').select('*').order('id', { ascending: false })
+      if (error) {
+        alert('Error al leer: ' + error.message)
+        return
+      }
+      const lista = document.getElementById('lista')
+      lista.innerHTML = data.map(nota => `
+        <li>
+          <span class="nota-texto">${nota.texto}</span>
+          <div class="acciones">
+            <button class="btn-mini btn-editar" onclick="editarNota(${nota.id}, '${nota.texto.replace(/'/g, "\\'")}')">Editar</button>
+            <button class="btn-mini btn-borrar" onclick="borrarNota(${nota.id})">Borrar</button>
+          </div>
+        </li>
+      `).join('')
+    }
+
+    async function guardarNota() {
+      const input = document.getElementById('texto')
+      const texto = input.value.trim()
+      if (!texto) return
+
+      const { error } = await db.from('notasprueba').insert([{ texto }])
+      if (error) {
+        alert('Error al guardar: ' + error.message)
+      } else {
+        input.value = ''
+        cargarNotas()
+      }
+    }
+
+    async function editarNota(id, textoActual) {
+      const nuevoTexto = prompt('Edita tu nota:', textoActual)
+      if (!nuevoTexto || nuevoTexto.trim() === '' || nuevoTexto === textoActual) return
+
+      const { error } = await db.from('notasprueba').update({ texto: nuevoTexto.trim() }).eq('id', id)
+      if (error) {
+        alert('Error al editar: ' + error.message)
+      } else {
+        cargarNotas()
+      }
+    }
+
+    async function borrarNota(id) {
+      if (!confirm('¿Seguro que quieres borrar esta nota?')) return
+
+      const { error } = await db.from('notasprueba').delete().eq('id', id)
+      if (error) {
+        alert('Error al borrar: ' + error.message)
+      } else {
+        cargarNotas()
+      }
+    }
+
+    revisarSesion()
+  </script>
+</body>
+</html>
