@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda de Abarrotes - Sistema REDCOO</title>
+  <link rel="stylesheet" href="./SaaS.css">
+  <link rel="stylesheet" href="./inventario_abarrotes.css">
+  <link rel="stylesheet"./both_abarrotes.css">
+  <!-- Seguridad, Control Silencioso de 10 Días y Aislamiento Tenant -->
+  <script src="TenantStorage.js" defer></script>
+  <script src="auth-tenant.js" defer></script>
+  
+</head>
+<body>
+
+  <!-- Menú Lateral -->
+ <!-- Menú Lateral -->
+  <aside>
+    <div>
+      <div class="brand">🚀 Sistema REDCOO</div>
+      
+      <!-- Botón de Regreso Rápido al Dashboard / Planes -->
+      <div style="padding: 0 1rem; margin-bottom: 1rem;">
+        <a href="index.html" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--accent-color, #f59e0b); color: #000; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.9rem; transition: opacity 0.3s;">
+          ⬅️ Volver al Dashboard
+        </a>
+      </div>
+
+      <!-- Indicador del Giro de Negocio Activo -->
+      <div class="tenant-badge-container">
+        <span id="badge-giro-activo" class="badge-giro">🛒 Tienda de Abarrotes</span>
+      </div>
+
+      <!-- Menú Dinámico -->
+      <ul id="menu-dinamico" class="menu">
+        <!-- Rutas específicas de la Tienda de Abarrotes -->
+        <div id="rutas-especificas-negocio">
+          <li><a href="inventario_abarrotes.html" class="nav-link" data-module="inventario">📦 Inventario</a></li>
+          <li><a href="grafico_inventario_abarrotes.html" class="nav-link sub-link" data-module="grafico-inventario">📈 Gráficos Inventario</a></li>
+          <li><a href="facturacion_abarrotes.html" class="nav-link" data-module="facturacion">🧾 Facturación / POS</a></li>
+        </div>
+
+        <!-- Contabilidad general -->
+        <div id="rutas-contabilidad-general">
+          <li><a href="contabilidad_abarrotes.html" class="nav-link" data-module="contabilidad">💰 Contabilidad</a></li>
+          <li><a href="grafico_contabilidad_abarrotes.html" class="nav-link sub-link" data-module="grafico-contabilidad">📈 Gráficos Contabilidad</a></li>
+        </div>
+      </ul>
+    </div>
+
+    <!-- Indicador de Tenant / Empresa activa -->
+    <div class="tenant-badge">
+      <div class="tenant-label">Estado de la Empresa:</div>
+      <strong id="lbl-tenant-name" class="tenant-name">Cargando...</strong>
+      <button id="btn-activar-nit" class="btn-tenant-action">Cambiar / Ingresar NIT</button>
+    </div>
+  </aside>
+
+  <!-- Contenido Principal -->
+  <main>
+    <header>
+      <h2 id="module-title">Tienda de Abarrotes - Operación y Caja</h2>
+      <div class="user-info">
+        Usuario: <strong id="lbl-username">Admin</strong>
+      </div>
+    </header>
+
+    <!-- Contenedor donde se renderizan los módulos -->
+    <section id="app-viewport">
+      
+      <!-- Banner de Notificación Modo Demo -->
+      <div id="banner-demo-notificacion" class="banner-demo" style="display: none;">
+        ⚠️ Estás en <strong>Modo Demostración</strong>. Puedes probar todas las funciones, pero los cambios no se guardarán de forma permanente.
+      </div>
+
+      <!-- Banner de Vencimiento de 10 días -->
+      <div id="banner-vencimiento-demo" class="banner-vencimiento" style="display: none;">
+        ⏳ Tu periodo de evaluación ha finalizado. <a href="dashboard.html" style="color: inherit; text-decoration: underline;">Selecciona un plan en el Dashboard</a> para seguir operando sin interrupciones.
+      </div>
+
+      <!-- Tarjeta de Control Operativo de la Tienda -->
+      <div class="card card-bienvenida">
+        <div class="bienvenida-grid">
+          <div>
+            <h3>Control Operativo - Tienda de Abarrotes</h3>
+            <p>Gestiona tu inventario diario, facturación rápida de productos de consumo masivo y control de caja sin salir de tu módulo.</p>
+          </div>
+
+         
+        </div>
+      </div>
+
+      <!-- ZONA DE TRABAJO / SERVICIOS DE LA TIENDA DE ABARROTES -->
+      <div id="modulo-planes" class="modulo-planes-container">
+        <div class="planes-header">
+          <h2>Panel de Operaciones Diarias</h2>
+          <p>Acceso directo a las herramientas principales de tu tienda de abarrotes.</p>
+        </div>
+
+        <div class="planes-grid">
+          <div class="plan-card" style="text-align: center; cursor: pointer;" onclick="window.location.href='facturacion_abarrotes.html'">
+            <h3>🧾 Caja POS Rápida</h3>
+            <p style="color: #94a3b8; margin: 1rem 0;">Realiza ventas con lector de códigos o búsqueda directa de abarrotes y genera tickets impresos o por WhatsApp.</p>
+            <button class="btn-plan btn-pro" style="background-color: #10b981; color: #000; font-weight: bold; border: none; padding: 0.75rem; border-radius: 8px; width: 100%;">Abrir Caja</button>
+          </div>
+
+        <div class="plan-card" style="text-align: center; cursor: pointer;" onclick="window.location.href='inventario_abarrotes.html'">
+  <h3>📦 Control de Stock</h3>
+  <p style="color: #64748b; margin: 1rem 0;">Administra entradas, salidas, precios por mayor/detal y alertas de productos próximos a agotarse.</p>
+  <button class="btn-plan" style="background-color: #10b981; color: #0f172a; border: none; padding: 0.75rem; border-radius: 8px; width: 100%; font-weight: 600;">Ver Inventario</button>
+</div>
+
+<div class="plan-card" style="text-align: center; cursor: pointer;" onclick="window.location.href='contabilidad_abarrotes.html'">
+  <h3>💰 Cierre y Contabilidad</h3>
+  <p style="color: #64748b; margin: 1rem 0;">Consulta ingresos diarios, gastos operativos y balances contables en tiempo real.</p>
+  <button class="btn-plan" style="background-color: #10b981; color: #0f172a; border: none; padding: 0.75rem; border-radius: 8px; width: 100%; font-weight: 600;">Ver Caja / Contabilidad</button>
+</div>
+        </div>
+      </div>
+
+      <!-- GANCHO COMERCIAL DE MARKETING -->
+      <div class="gancho-whatsapp" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center; margin-top: 2rem;">
+        <span style="color: #10b981; font-size: 1.1rem; display: block; margin-bottom: 0.5rem;">📱 <strong>¡Control Total de tu Tienda de Abarrotes!</strong></span>
+        <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">Recuerda que puedes volver al <strong><a href="index.html" style="color: #10b981; text-decoration: underline;">Dashboard Principal</a></strong> en cualquier momento para gestionar licencias o ver los planes del Ecosistema REDCOO.</p>
+      </div>
+
+    </section>
+  </main>
+
+  
+
+  <script src="facturacion_abarrotes.js"></script>
+  <script src="pago_suscripcion.js"></script>
+  <script src="both_abarrotes.js"></script>
+<!-- =========================================================
+     CONTENEDOR COMPLETO COPILOTO SARITA (ABARROTES)
+     ========================================================= -->
+<div id="sarita-copiloto-wrapper">
+    <!-- Botón flotante -->
+    <button
+        type="button"
+        id="bot-toggle-btn"
+        class="bot-toggle-btn"
+        aria-label="Abrir copiloto SARITA para Abarrotes"
+    >
+        🛒 SARITA
+    </button>
+
+    <!-- Ventana de chat -->
+    <div id="bot-window" class="hidden">
+        <div class="bot-header">
+            <span>🛒 SARITA · Copiloto Abarrotes</span>
+            <button
+                type="button"
+                id="bot-close-btn"
+                aria-label="Cerrar chat"
+            >
+                ✕
+            </button>
+        </div>
+
+        <div id="bot-messages"></div>
+
+        <div class="bot-input-area">
+            <input
+                type="text"
+                id="bot-input"
+                placeholder="Escribe tu duda aquí..."
+                autocomplete="off"
+            />
+            <button type="button" id="bot-send">Enviar</button>
+        </div>
+    </div>
+</div>
+<script src="both_abarrotes.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo de Contabilidad - SaaS</title>
+
+  <!-- Estilos y Lógica exclusivos de Contabilidad -->
+  <link rel="stylesheet" href="./contabilidad_abarrotes.css">
+  <!-- Seguridad y Aislamiento Tenant -->
+  <script src="auth-tenant.js" defer></script>
+  <script src="contabilidad_abarrotes.js" defer></script>
+</head>
+<body>
+
+  <main class="contabilidad-container" aria-labelledby="titulo-contabilidad">
+    <!-- Encabezado del Módulo -->
+    <header class="contabilidad-header">
+      <div>
+        <h2 id="titulo-contabilidad">Módulo de Contabilidad</h2>
+        <p>Control de ingresos, egresos y balance financiero</p>
+      </div>
+
+      <!-- Botones de Navegación y Acción -->
+      <nav class="contabilidad-acciones" aria-label="Acciones de contabilidad">
+        <a href="grafico_contabilidad_abarrotes.html" class="btn-secondary">
+          <span aria-hidden="true">📊</span> Ver Gráficos
+        </a>
+        <a href="index.html" class="btn-secondary">
+          <span aria-hidden="true">🏠</span> Volver al Dashboard
+        </a>
+        <button type="button" id="btn-nueva-transaccion" class="btn-primary">
+          + Nueva Transacción
+        </button>
+      </nav>
+    </header>
+
+    <!-- Tarjetas de Resumen Financiero -->
+    <section class="contabilidad-stats" aria-label="Resumen financiero">
+      <article class="stat-card">
+        <span class="stat-title">Ingresos Totales</span>
+        <span class="stat-value income" id="stat-ingresos">$0</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-title">Gastos / Egresos</span>
+        <span class="stat-value expense" id="stat-gastos">$0</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-title">Utilidad Neta</span>
+        <span class="stat-value" id="stat-utilidad">$0</span>
+      </article>
+    </section>
+
+    <!-- Tabla de Transacciones -->
+    <section class="tabla-container" aria-label="Listado de transacciones">
+      <table class="tabla-contabilidad">
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-contabilidad-body">
+          <!-- Renderizado dinámico con contabilidad_abarrotes.js -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+</body>
+</html>

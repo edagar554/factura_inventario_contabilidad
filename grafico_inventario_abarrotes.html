@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gráficos de Inventario - Tienda de Abarrotes</title>
+  <link rel="stylesheet" href="./inventario_abarrotes.css">
+  <style>
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .chart-card h3 {
+      margin-top: 0;
+      color: var(--text-main);
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    canvas {
+      max-height: 350px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="inventario-container">
+    <!-- Cabecera -->
+    <header class="inventario-header">
+      <div>
+        <h2>📊 Gráficos y Estadísticas de Inventario</h2>
+        <p>Análisis visual de stock y distribución de productos en la tienda</p>
+      </div>
+      <div>
+        <a href="inventario_abarrotes.html" class="btn-secondary" style="text-decoration: none;">⬅ Volver al Inventario</a>
+      </div>
+    </header>
+
+    <!-- Estado de carga -->
+    <div id="estadoChart" style="font-weight: 600; color: var(--text-muted); margin-bottom: 1rem;">Cargando datos gráficos...</div>
+
+    <!-- Contenedor de Gráficos -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>📦 Stock Actual por Producto</h3>
+        <canvas id="graficaStock"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h3>💰 Valor del Inventario por Producto ($)</h3>
+        <canvas id="graficaValor"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <!-- Librería Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Script para renderizar las gráficas leyendo el LocalStorage -->
+  <script>
+    window.onload = function () {
+      const estado = document.getElementById("estadoChart");
+      
+      // 🛒 LEER ÚNICAMENTE LOS DATOS DE LA TIENDA DE ABARROTES
+      const productosGuardados = JSON.parse(localStorage.getItem("productosInventarioA")) || [];
+
+      if (!productosGuardados || productosGuardados.length === 0) {
+        if (estado) estado.textContent = "⚠️ No hay productos de abarrotes registrados en el inventario para graficar.";
+        return;
+      }
+
+      const nombres = [];
+      const stocks = [];
+      const valores = [];
+
+      // Procesar los productos de abarrotes
+      productosGuardados.forEach(p => {
+        nombres.push(p.nombre || "Sin nombre");
+        const stock = Number(p.stock) || 0;
+        const precio = Number(p.precio) || 0;
+        stocks.push(stock);
+        valores.push(stock * precio);
+      });
+
+      // 📊 Gráfica 1: Stock de abarrotes (Barras)
+      const ctxStock = document.getElementById("graficaStock");
+      if (ctxStock) {
+        new Chart(ctxStock, {
+          type: "bar",
+          data: {
+            labels: nombres,
+            datasets: [{
+              label: "Unidades en Stock",
+              data: stocks,
+              backgroundColor: "#10b981",
+              borderColor: "#059669",
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      // 💰 Gráfica 2: Valor del inventario de abarrotes (Pastel)
+      const ctxValor = document.getElementById("graficaValor");
+      if (ctxValor) {
+        new Chart(ctxValor, {
+          type: "pie",
+          data: {
+            labels: nombres,
+            datasets: [{
+              label: "Valor Total ($)",
+              data: valores,
+              backgroundColor: [
+                "#10b981", "#3b82f6", "#f59e0b", "#ef4444", 
+                "#8b5cf6", "#ec4899", "#14b8a6", "#6366f1"
+              ]
+            }]
+          },
+          options: {
+            responsive: true
+          }
+        });
+      }
+
+      if (estado) estado.textContent = "✅ Gráficas de abarrotes generadas correctamente.";
+    };
+  </script>
+</body>
+</html>
