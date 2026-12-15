@@ -1,0 +1,484 @@
+document.addEventListener("DOMContentLoaded", () => {
+  // Claves de almacenamiento dedicadas a Miscelánea
+  const CLAVE_INVENTARIO = "productosInventarioMiscelanea";
+  const CLAVE_VENTAS = "ventasMiscelanea";
+  const CLAVE_CONFIG_TICKET = "configTicketMiscelanea";
+
+  // Referencias al DOM
+  const inputBuscar = document.getElementById("pos-buscar");
+  const gridProductos = document.getElementById("pos-productos-grid");
+  const listaCarrito = document.getElementById("cart-items-list");
+  const contadorItems = document.getElementById("cart-item-count");
+  const txtSubtotal = document.getElementById("cart-subtotal");
+  const txtLabelIva = document.getElementById("label-iva-txt");
+  const txtIva = document.getElementById("cart-iva");
+  const txtTotal = document.getElementById("cart-total");
+  const btnCobrar = document.getElementById("btn-cobrar");
+  const btnNuevaVenta = document.getElementById("btn-nueva-venta");
+  const btnConfig = document.getElementById("btn-config");
+  const btnExportarExcel = document.getElementById("btn-exportar-excel");
+
+  // Estado en memoria
+  let inventario = cargarInventario();
+  let carrito = [];
+  let configTicket = cargarConfigTicket();
+
+  // ==========================================
+  // 1. CARGA Y PERSISTENCIA DE DATOS
+  // ==========================================
+  function cargarInventario() {
+    const raw = localStorage.getItem(CLAVE_INVENTARIO);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {
+        console.warn("Error leyendo inventario de miscelánea:", e);
+      }
+    }
+    return [];
+  }
+
+  // --- Fin cargarInventario ---
+
+  function guardarInventario() {
+    localStorage.setItem(CLAVE_INVENTARIO, JSON.stringify(inventario));
+  }
+
+  // --- Fin guardarInventario ---
+
+  function cargarVentas() {
+    const raw = localStorage.getItem(CLAVE_VENTAS);
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // --- Fin cargarVentas ---
+
+  function guardarVentas(ventas) {
+    localStorage.setItem(CLAVE_VENTAS, JSON.stringify(ventas));
+  }
+
+  // --- Fin guardarVentas ---
+
+  function cargarConfigTicket() {
+    const defecto = {
+      negocio: "Miscelánea & Variedades",
+      nit: "NIT: 900.000.000-0",
+      direccion: "Cra. Principal # 00-00",
+      telefono: "Tel: 604 000 0000",
+      ivaPorcentaje: 0
+    };
+    const raw = localStorage.getItem(CLAVE_CONFIG_TICKET);
+    if (!raw) return defecto;
+    try {
+      return { ...defecto, ...JSON.parse(raw) };
+    } catch (e) {
+      return defecto;
+    }
+  }
+
+  // --- Fin cargarConfigTicket ---
+
+  function guardarConfigTicket() {
+    localStorage.setItem(CLAVE_CONFIG_TICKET, JSON.stringify(configTicket));
+  }
+
+  // --- Fin guardarConfigTicket ---
+
+  function formatearMoneda(valor) {
+    return new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    }).format(Number(valor) || 0);
+  }
+
+  // --- Fin formatearMoneda ---
+
+  // ==========================================
+  // 2. RENDERIZADO DEL CATÁLOGO Y BÚSQUEDA
+  // ==========================================
+  function renderizarCatalogo(filtro = "") {
+    if (!gridProductos) return;
+    inventario = cargarInventario();
+
+    const termino = filtro.trim().toLowerCase();
+    const filtrados = inventario.filter((prod) => {
+      const nombre = String(prod.nombre || "").toLowerCase();
+      const codigo = String(prod.codigo || prod.codigoBarras || prod.sku || "").toLowerCase();
+      const categoria = String(prod.categoria || "").toLowerCase();
+      return !termino || nombre.includes(termino) || codigo.includes(termino) || categoria.includes(termino);
+    });
+
+    gridProductos.innerHTML = "";
+
+    if (filtrados.length === 0) {
+      gridProductos.innerHTML = `<p class="cart-empty-msg">No se encontraron productos de miscelánea.</p>`;
+      return;
+    }
+
+    filtrados.forEach((prod, index) => {
+      const idProd = prod.id ?? prod.codigo ?? `${prod.nombre}-${index}`;
+      const nombre = prod.nombre || "Producto sin nombre";
+      const precio = Number(prod.precio) || 0;
+      const stock = Number(prod.stock) || 0;
+      const codigo = prod.codigo || prod.codigoBarras || prod.sku || "";
+
+      const card = document.createElement("div");
+      card.className = "producto-card";
+      card.dataset.id = idProd;
+
+      card.innerHTML = `
+        <div class="prod-nombre">${escaparHTML(nombre)}</div>
+        ${codigo ? `<div class="prod-stock">Cód: ${escaparHTML(String(codigo))}</div>` : ""}
+        <div class="prod-precio">${formatearMoneda(precio)}</div>
+        <div class="prod-stock">Stock: ${stock}</div>
+      `;
+
+      card.addEventListener("click", () => agregarAlCarrito(idProd));
+      gridProductos.appendChild(card);
+    });
+  }
+
+  // --- Fin renderizarCatalogo ---
+
+  function escaparHTML(texto) {
+    return texto
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // --- Fin escaparHTML ---
+
+  // ==========================================
+  // 3. GESTIÓN DEL CARRITO / TICKET
+  // ==========================================
+  function obtenerProductoPorId(idBuscado) {
+    return inventario.find((p, idx) => String(p.id ?? p.codigo ?? `${p.nombre}-${idx}`) === String(idBuscado));
+  }
+
+  // --- Fin obtenerProductoPorId ---
+
+  function agregarAlCarrito(idProd) {
+    const prod = obtenerProductoPorId(idProd);
+    if (!prod) return;
+
+    const stockDisponible = Number(prod.stock) || 0;
+    if (stockDisponible <= 0) {
+      alert(`"${prod.nombre}" no tiene stock disponible.`);
+      return;
+    }
+
+    const existente = carrito.find((item) => String(item.id) === String(idProd));
+    if (existente) {
+      if (existente.cantidad + 1 > stockDisponible) {
+        alert(`Solo hay ${stockDisponible} unidades disponibles de "${prod.nombre}".`);
+        return;
+      }
+      existente.cantidad += 1;
+    } else {
+      carrito.push({
+        id: idProd,
+        nombre: prod.nombre || "Producto",
+        precio: Number(prod.precio) || 0,
+        cantidad: 1,
+        stockMax: stockDisponible
+      });
+    }
+
+    renderizarCarrito();
+  }
+
+  // --- Fin agregarAlCarrito ---
+
+  function cambiarCantidad(idProd, delta) {
+    const idx = carrito.findIndex((item) => String(item.id) === String(idProd));
+    if (idx === -1) return;
+
+    const item = carrito[idx];
+    const nuevaCant = item.cantidad + delta;
+
+    if (nuevaCant <= 0) {
+      carrito.splice(idx, 1);
+    } else if (nuevaCant > item.stockMax) {
+      alert(`Stock máximo disponible: ${item.stockMax}`);
+      return;
+    } else {
+      item.cantidad = nuevaCant;
+    }
+
+    renderizarCarrito();
+  }
+
+  // --- Fin cambiarCantidad ---
+
+  function renderizarCarrito() {
+    if (!listaCarrito) return;
+
+    const totalUnidades = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+    if (contadorItems) {
+      contadorItems.textContent = `${totalUnidades} ${totalUnidades === 1 ? "ítem" : "ítems"}`;
+    }
+
+    if (carrito.length === 0) {
+      listaCarrito.innerHTML = `<p class="cart-empty-msg">El carrito está vacío</p>`;
+      actualizarTotales(0, 0, 0);
+      if (btnCobrar) btnCobrar.disabled = true;
+      return;
+    }
+
+    listaCarrito.innerHTML = "";
+    carrito.forEach((item) => {
+      const subtotalItem = item.precio * item.cantidad;
+      const fila = document.createElement("div");
+      fila.className = "cart-item";
+
+      fila.innerHTML = `
+        <div class="cart-item-info">
+          <span class="cart-item-name">${escaparHTML(item.nombre)}</span>
+          <span class="cart-item-price">${formatearMoneda(subtotalItem)} (${formatearMoneda(item.precio)} c/u)</span>
+        </div>
+        <div class="cart-item-controls">
+          <button type="button" class="btn-cant btn-menos" aria-label="Restar">-</button>
+          <span>${item.cantidad}</span>
+          <button type="button" class="btn-cant btn-mas" aria-label="Sumar">+</button>
+        </div>
+      `;
+
+      fila.querySelector(".btn-menos").addEventListener("click", () => cambiarCantidad(item.id, -1));
+      fila.querySelector(".btn-mas").addEventListener("click", () => cambiarCantidad(item.id, 1));
+      listaCarrito.appendChild(fila);
+    });
+
+    const subtotal = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+    const ivaPct = Number(configTicket.ivaPorcentaje) || 0;
+    const iva = subtotal * (ivaPct / 100);
+    const total = subtotal + iva;
+
+    actualizarTotales(subtotal, iva, total, ivaPct);
+    if (btnCobrar) btnCobrar.disabled = false;
+  }
+
+  // --- Fin renderizarCarrito ---
+
+  function actualizarTotales(subtotal,iva, total, ivaPct = 0) {
+    if (txtSubtotal) txtSubtotal.textContent = formatearMoneda(subtotal);
+    if (txtLabelIva) txtLabelIva.textContent = `Impuestos (IVA ${ivaPct}%)`;
+    if (txtIva) txtIva.textContent = formatearMoneda(iva);
+    if (txtTotal) txtTotal.textContent = formatearMoneda(total);
+  }
+
+  // --- Fin actualizarTotales ---
+
+  function limpiarVenta() {
+    carrito = [];
+    renderizarCarrito();
+    if (inputBuscar) {
+      inputBuscar.value = "";
+      inputBuscar.focus();
+    }
+    renderizarCatalogo("");
+  }
+
+  // --- Fin limpiarVenta ---
+
+  // ==========================================
+  // 4. COBRO, DESCUENTO DE STOCK E IMPRESIÓN
+  // ==========================================
+  function procesarCobro() {
+    if (carrito.length === 0) return;
+
+    const subtotal = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+    const ivaPct = Number(configTicket.ivaPorcentaje) || 0;
+    const iva = subtotal * (ivaPct / 100);
+    const total = subtotal + iva;
+
+    // Descontar stock en el inventario de miscelánea
+    carrito.forEach((itemVenta) => {
+      const prod = obtenerProductoPorId(itemVenta.id);
+      if (prod) {
+        const stockActual = Number(prod.stock) || 0;
+        prod.stock = Math.max(0, stockActual - itemVenta.cantidad);
+      }
+    });
+    guardarInventario();
+
+    // Guardar registro de venta
+    const ventas = cargarVentas();
+    const nuevaVenta = {
+      id: Date.now(),
+      fecha: new Date().toISOString(),
+      items: carrito.map((i) => ({
+        id: i.id,
+        nombre: i.nombre,
+        cantidad: i.cantidad,
+        precio: i.precio,
+        subtotal: i.precio * i.cantidad
+      })),
+      subtotal,
+      iva,
+      total
+    };
+    ventas.push(nuevaVenta);
+    guardarVentas(ventas);
+
+    prepararEImprimirTicket(nuevaVenta, ivaPct);
+    limpiarVenta();
+  }
+
+  // --- Fin procesarCobro ---
+
+  function prepararEImprimirTicket(venta, ivaPct) {
+    const elNegocio = document.getElementById("print-negocio");
+    const elNit = document.getElementById("print-nit");
+    const elDir = document.getElementById("print-dir");
+    const elTel = document.getElementById("print-tel");
+    const elFecha = document.getElementById("print-fecha");
+    const elCuerpo = document.getElementById("print-items-body");
+    const elSubtotal = document.getElementById("print-subtotal");
+    const elLabelIva = document.getElementById("print-label-iva");
+    const elIva = document.getElementById("print-iva");
+    const elTotal = document.getElementById("print-total");
+
+    if (elNegocio) elNegocio.textContent = configTicket.negocio;
+    if (elNit) elNit.textContent = configTicket.nit;
+    if (elDir) elDir.textContent = configTicket.direccion;
+    if (elTel) elTel.textContent = configTicket.telefono;
+    if (elFecha) elFecha.textContent = new Date(venta.fecha).toLocaleString("es-CO");
+
+    if (elCuerpo) {
+      elCuerpo.innerHTML = "";
+      venta.items.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.cantidad} x ${escaparHTML(item.nombre)}</td>
+          <td>${formatearMoneda(item.subtotal)}</td>
+        `;
+        elCuerpo.appendChild(tr);
+      });
+    }
+
+    if (elSubtotal) elSubtotal.textContent = formatearMoneda(venta.subtotal);
+    if (elLabelIva) elLabelIva.textContent = `IVA (${ivaPct}%)`;
+    if (elIva) elIva.textContent = formatearMoneda(venta.iva);
+    if (elTotal) elTotal.textContent = formatearMoneda(venta.total);
+
+    window.print();
+  }
+
+  // --- Fin prepararEImprimirTicket ---
+
+  // ==========================================
+  // 5. CONFIGURACIÓN DE TICKET Y EXPORTAR CSV
+  // ==========================================
+  function configurarTicket() {
+    const negocio = prompt("Nombre de la miscelánea:", configTicket.negocio);
+    if (negocio === null) return;
+
+    const nit = prompt("NIT / Identificación:", configTicket.nit);
+    if (nit === null) return;
+
+    const direccion = prompt("Dirección:", configTicket.direccion);
+    if (direccion === null) return;
+
+    const telefono = prompt("Teléfono:", configTicket.telefono);
+    if (telefono === null) return;
+
+    const ivaInput = prompt("Porcentaje de IVA (ej. 0 o 19):", String(configTicket.ivaPorcentaje));
+    if (ivaInput === null) return;
+
+    configTicket = {
+      negocio: negocio.trim() || configTicket.negocio,
+      nit: nit.trim() || configTicket.nit,
+      direccion: direccion.trim() || configTicket.direccion,
+      telefono: telefono.trim() || configTicket.telefono,
+      ivaPorcentaje: Math.max(0, Number(ivaInput) || 0)
+    };
+    guardarConfigTicket();
+    renderizarCarrito();
+  }
+
+  // --- Fin configurarTicket ---
+
+  function exportarReporteDiarioExcel() {
+    const ventas = cargarVentas();
+    const hoy = new Date().toISOString().slice(0, 10);
+    const ventasHoy = ventas.filter((v) => String(v.fecha || "").startsWith(hoy));
+
+    const filas = [["ID Venta", "Fecha", "Productos", "Subtotal", "IVA", "Total"]];
+    ventasHoy.forEach((v) => {
+      const resumenProds = (v.items || []).map((i) => `${i.cantidad}x ${i.nombre}`).join(" | ");
+      filas.push([
+        v.id,
+        new Date(v.fecha).toLocaleString("es-CO"),
+        resumenProds,
+        v.subtotal ?? 0,
+        v.iva ?? 0,
+        v.total ?? 0
+      ]);
+    });
+
+    const csvContent = filas
+      .map((fila) => fila.map((celda) => `"${String(celda).replace(/"/g, '""')}"`).join(";"))
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = `ventas_miscelanea_${hoy}.csv`;
+    enlace.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Fin exportarReporteDiarioExcel ---
+
+  // ==========================================
+  // 6. EVENTOS (BUSCADOR / ESCÁNER Y BOTONES)
+  // ==========================================
+  if (inputBuscar) {
+    inputBuscar.addEventListener("input", (e) => {
+      renderizarCatalogo(e.target.value);
+    });
+
+    // Lectura rápida por código de barras al presionar Enter
+    inputBuscar.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const texto = inputBuscar.value.trim().toLowerCase();
+        if (!texto) return;
+
+        const coincidenciaExacta = inventario.find((p) => {
+          const cod = String(p.codigo || p.codigoBarras || p.sku || "").toLowerCase();
+          return cod === texto;
+        });
+
+        if (coincidenciaExacta) {
+          const idx = inventario.indexOf(coincidenciaExacta);
+          const idProd = coincidenciaExacta.id ?? coincidenciaExacta.codigo ?? `${coincidenciaExacta.nombre}-${idx}`;
+          agregarAlCarrito(idProd);
+          inputBuscar.value = "";
+          renderizarCatalogo("");
+        }
+      }
+    });
+  }
+
+  if (btnCobrar) btnCobrar.addEventListener("click", procesarCobro);
+  if (btnNuevaVenta) btnNuevaVenta.addEventListener("click", limpiarVenta);
+  if (btnConfig) btnConfig.addEventListener("click", configurarTicket);
+  if (btnExportarExcel) btnExportarExcel.addEventListener("click", exportarReporteDiarioExcel);
+
+  // Render inicial
+  renderizarCatalogo("");
+  renderizarCarrito();
+});

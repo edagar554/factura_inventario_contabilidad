@@ -1,0 +1,237 @@
+/* ==========================================================
+   ====== ESTILOS CONTABILIDAD - FERRETERÍA =================
+   ========================================================== */
+
+:root {
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --accent-green: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+  --border-color: #e2e8f0;
+  --radius: 12px;
+}
+
+body {
+  background-color: var(--bg-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-main);
+  margin: 0;
+  padding: 0;
+}
+
+/* Contenedor principal */
+.contabilidad-container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Encabezado */
+.contabilidad-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.contabilidad-header h2 {
+  color: var(--text-main);
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.contabilidad-header p {
+  color: var(--text-muted);
+  margin: 0.25rem 0 0 0;
+}
+
+.contabilidad-actions {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Tarjetas de Resumen Financiero (3 Columnas) */
+.contabilidad-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stat-title {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.stat-value {
+  color: var(--text-main);
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.stat-value.ingreso {
+  color: #059669;
+}
+
+.stat-value.egreso {
+  color: #dc2626;
+}
+
+.stat-value.saldo {
+  color: #0284c7;
+}
+
+/* Tabla de Movimientos / Transacciones */
+.tabla-container,
+.table-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.tabla-contabilidad {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabla-contabilidad th {
+  background: #f1f5f9;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 1rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tabla-contabilidad td {
+  padding: 1rem;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.95rem;
+}
+
+.tabla-contabilidad tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla-contabilidad tr:hover td {
+  background: #f8fafc;
+}
+
+/* Insignias de tipo de movimiento */
+.badge-tipo {
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.badge-ingreso {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+.badge-egreso {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+/* Botones y Enlaces */
+.btn-primary {
+  background: var(--accent-green);
+  color: #ffffff;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  transition: opacity 0.3s, transform 0.1s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-secondary:hover {
+  background: #f1f5f9;
+}
+
+.btn-grafico {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.btn-grafico:hover {
+  background: #0369a1;
+}
+
+.btn-dashboard {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.btn-dashboard:hover {
+  background: #cbd5e1;
+}
+
+/* Responsividad para móviles */
+@media (max-width: 768px) {
+  .contabilidad-stats {
+    grid-template-columns: 1fr;
+  }
+  .contabilidad-container {
+    padding: 1rem;
+  }
+}

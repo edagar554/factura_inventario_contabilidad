@@ -1,0 +1,235 @@
+/* =========================================================
+   BOTH_RESTAURANTE.CSS
+   Estilos del Tutorial de Navegación SARITA — Restaurante
+   ========================================================= */
+
+:root {
+    --sarita-bg: #14090b;
+    --sarita-panel: #1f0d10;
+    --sarita-borde: #d4af37;
+    --sarita-texto: #f7f3eb;
+    --sarita-texto-suave: #d8cfc0;
+    --sarita-acento: #d4af37;
+    --sarita-acento-oscuro: #9e7e1d;
+    --sarita-user-bg: #2e1217;
+    --sarita-bot-bg: #261418;
+    --sarita-sombra: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Botón flotante para abrir/cerrar SARITA */
+#bot-toggle-btn,
+.bot-toggle-btn {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9998;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: 1.5px solid var(--sarita-borde);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2c0b0e 0%, #14090b 100%);
+    color: var(--sarita-texto);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--sarita-sombra);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+#bot-toggle-btn:hover,
+.bot-toggle-btn:hover {
+    transform: translateY(-2px);
+    border-color: #f0cf65;
+    box-shadow: 0 14px 36px rgba(212, 175, 55, 0.22);
+}
+
+/* Ventana principal del tutorial */
+#bot-window {
+    position: fixed;
+    right: 22px;
+    bottom: 84px;
+    z-index: 9999;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    height: 470px;
+    max-height: calc(100vh - 110px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1.5px solid var(--sarita-borde);
+    border-radius: 14px;
+    background: var(--sarita-bg);
+    color: var(--sarita-texto);
+    font-family: 'Open Sans', sans-serif;
+    box-shadow: var(--sarita-sombra);
+}
+
+#bot-window.hidden {
+    display: none;
+}
+
+/* Cabecera del tutorial */
+.bot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: linear-gradient(90deg, #2c0b0e 0%, #1b0a0d 100%);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.bot-header-title {
+    margin: 0;
+    color: var(--sarita-acento);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.3px;
+}
+
+#bot-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--sarita-texto-suave);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+#bot-close-btn:hover {
+    color: var(--sarita-acento);
+    background: rgba(212, 175, 55, 0.12);
+}
+
+/* Área de mensajes */
+#bot-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--sarita-panel);
+    scrollbar-width: thin;
+    scrollbar-color: var(--sarita-acento-oscuro) transparent;
+}
+
+#bot-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#bot-messages::-webkit-scrollbar-thumb {
+    background: var(--sarita-acento-oscuro);
+    border-radius: 999px;
+}
+
+/* Burbujas de SARITA y del usuario */
+.bot-msg,
+.user-msg {
+    max-width: 88%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 0.87rem;
+    line-height: 1.48;
+    word-wrap: break-word;
+}
+
+.bot-msg {
+    align-self: flex-start;
+    background: var(--sarita-bot-bg);
+    color: var(--sarita-texto);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-bottom-left-radius: 4px;
+}
+
+.user-msg {
+    align-self: flex-end;
+    background: var(--sarita-user-bg);
+    color: #fff8e7;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-bottom-right-radius: 4px;
+}
+
+/* Enlace de WhatsApp dentro del mensaje de SARITA */
+.bot-link {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--sarita-acento);
+    color: #14090b;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.bot-link:hover {
+    background: #ecc956;
+    transform: translateY(-1px);
+}
+
+/* Zona de entrada inferior */
+.bot-input-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #14090b;
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+#bot-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 8px;
+    background: #241014;
+    color: var(--sarita-texto);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.86rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+#bot-input::placeholder {
+    color: #a99b87;
+}
+
+#bot-input:focus {
+    border-color: var(--sarita-acento);
+}
+
+#bot-send {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--sarita-acento);
+    color: #14090b;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#bot-send:hover {
+    background: #ecc956;
+}
+
+/* Resaltado cuando SARITA señala un elemento en la vista */
+.copiloto-highlight {
+    outline: 3px solid var(--sarita-acento) !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.25) !important;
+    border-radius: 8px;
+    transition: outline-offset 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* --- Fin BOTH_RESTAURANTE.CSS --- */

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito de Compras | SAAS tenant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="carrito.css">
+</head>
+<body>
+
+  <!-- ======= CABECERA ======= -->
+  <header>
+    <h1>SAAS tenant</h1>
+    <nav>
+      <a href="indexR.html">Inicio</a>
+      <a href="menuR.html">Menú</a>
+      <a href="carrito.html" class="activo">Carrito</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <!-- ======= SECCIÓN PRINCIPAL DEL CARRITO ======= -->
+  <main class="carrito-container">
+    <h2>Tu Carrito de Compras 🛒</h2>
+
+    <!-- ======= CONTENEDOR DE PRODUCTOS SELECCIONADOS ======= -->
+    <div class="productos-seleccionados-box">
+      <h3>Productos seleccionados</h3>
+      <!-- Aquí el script de carrito.js inyectará dinámicamente los productos -->
+      <div id="mensaje"></div>
+      <ul class="lista-carrito"></ul>
+    </div>
+
+    <div class="carrito-final">
+      <h3>Total a pagar: <span id="total">$0</span></h3>
+
+      <!-- ======= FORMULARIO DEL COMPRADOR ======= -->
+      <div class="form-comprador datos-comprador">
+        <h3>Datos del comprador</h3>
+        <input type="text" id="nombreCliente" placeholder="Nombre completo" required>
+        <input type="text" id="direccionCliente" placeholder="Dirección de entrega" required>
+        <input type="tel" id="telefonoCliente" placeholder="Teléfono / WhatsApp" required>
+      </div>
+
+      <div class="botones-final">
+        <button class="btn-comprar" id="btnComprar">Finalizar compra</button>
+        <button class="btn-whatsapp btn-whatsapp-carrito" id="btnWhatsApp">
+          <i class="fab fa-whatsapp"></i> Enviar pedido por WhatsApp
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======= PIE DE PÁGINA ======= -->
+  <footer>
+    &copy; 2026 SAAS tenant. Todos los derechos reservados.
+  </footer>
+
+  <!-- SCRIPT DEL CARRITO -->
+  <script src="carrito.js"></script>
+</body>
+</html>
