@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo de Contabilidad - Miscelánea SaaS</title>
+  
+  <!-- Estilos y Lógica exclusivos de Contabilidad -->
+  <link rel="stylesheet" href="./contabilidad_miscelanea.css">
+  <!-- Seguridad y Aislamiento Tenant -->
+  <script src="TenantStorage.js" defer></script>
+  <script src="auth-tenant.js" defer></script>
+  <script src="contabilidad_miscelanea.js" defer></script>
+</head>
+<body>
+
+  <main class="contabilidad-container">
+    <!-- Encabezado del Módulo -->
+    <header class="contabilidad-header">
+      <div>
+        <h2>Módulo de Contabilidad - Miscelánea</h2>
+        <p>Control de ingresos, egresos y balance financiero</p>
+      </div>
+      
+      <!-- Botones de Navegación y Acción -->
+      <div class="contabilidad-actions">
+        <a href="grafico_contabilidad_miscelanea.html" class="btn-secondary btn-grafico">📊 Ver Gráficos</a>
+        <a href="miscelanea.html" class="btn-secondary btn-dashboard">🏠 Volver al inicio</a>
+        <button type="button" id="btn-nueva-transaccion" class="btn-primary">+ Nueva Transacción</button>
+      </div>
+    </header>
+
+    <!-- Tarjetas de Resumen Financiero -->
+    <section class="contabilidad-stats">
+      <div class="stat-card">
+        <span class="stat-title">Ingresos Totales</span>
+        <span class="stat-value income" id="stat-ingresos">$0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">Gastos / Egresos</span>
+        <span class="stat-value expense" id="stat-gastos">$0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">Utilidad Neta</span>
+        <span class="stat-value" id="stat-utilidad">$0</span>
+      </div>
+    </section>
+
+    <!-- Tabla de Transacciones -->
+    <section class="tabla-container">
+      <table class="tabla-contabilidad">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Descripción</th>
+            <th>Tipo</th>
+            <th>Categoría</th>
+            <th>Monto</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-contabilidad-body">
+          <!-- Los datos se renderizarán dinámicamente con contabilidad_miscelanea.js -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+</body>
+</html>

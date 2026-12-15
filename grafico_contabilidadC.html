@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Contabilidad - Reciclaje</title>
+    <link rel="stylesheet" href="stilos.css">
+    <style>
+        .chart-container{
+          width: 90%;
+          margin: 20px auto;
+          background: white;
+          padding: 20px;
+          border-radius: 12px;
+          box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        canvas{ max-height: 420px; }
+    </style>
+</head>
+
+<body>
+
+    <a href="caja_reciclaje.html" class="btn print" style="margin: 20px; display: inline-block; text-decoration: none; background: #eee; padding: 10px; border-radius: 5px; color: black;">⬅ Volver a la Caja</a>
+
+    <h2>📊 Reporte Operativo de Contabilidad</h2>
+    <p style="text-align: center;">Comparativa de Compras, Ventas y Utilidad Real</p>
+
+    <div class="chart-container">
+        <h3>📈 Balance General: Ventas vs Compras</h3>
+        <canvas id="graficaContabilidad"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h3>💸 Gasto total por material (Compras)</h3>
+        <canvas id="graficaGastos"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h3>⚖ Kilos comprados por material</h3>
+        <canvas id="graficaKilos"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="grafico_contabilidadC.js"></script> 
+</body>
+</html>

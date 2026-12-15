@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gráficos Financieros - Abarrotes SaaS</title>
+
+  <!-- Estilos del Módulo -->
+  <link rel="stylesheet" href="./contabilidad_abarrotes.css">
+
+  <!-- Seguridad y Aislamiento Tenant -->
+  <script src="auth-tenant.js" defer></script>
+  <!-- Librería de gráficos (opcional, si usas Chart.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <!-- Lógica específica de gráficos -->
+  <script src="grafico_contabilidad_abarrotes.js" defer></script>
+</head>
+<body>
+
+  <main class="contabilidad-container" aria-labelledby="titulo-graficos">
+    <!-- Encabezado -->
+    <header class="contabilidad-header">
+      <div>
+        <h2 id="titulo-graficos">Gráficos de Contabilidad</h2>
+        <p>Visualización de ingresos, egresos y categorías del negocio</p>
+      </div>
+
+      <nav class="contabilidad-acciones" aria-label="Navegación de gráficos">
+        <a href="contabilidad_abarrotes.html" class="btn-secondary">
+          <span aria-hidden="true">📋</span> Ver Transacciones
+        </a>
+        <a href="index.html" class="btn-secondary">
+          <span aria-hidden="true">🏠</span> Volver al Dashboard
+        </a>
+      </nav>
+    </header>
+
+    <!-- Filtros rápidos -->
+    <section class="filtros-graficos" aria-label="Filtros de período">
+      <label for="filtro-periodo">Período:</label>
+      <select id="filtro-periodo">
+        <option value="mes_actual">Mes actual</option>
+        <option value="ultimos_3_meses">Últimos 3 meses</option>
+        <option value="anio_actual">Año actual</option>
+        <option value="todo">Todo el historial</option>
+      </select>
+    </section>
+
+    <!-- Contenedores de Gráficos -->
+    <section class="graficos-grid" aria-label="Gráficos financieros">
+      <article class="grafico-card">
+        <h3>Ingresos vs. Gastos</h3>
+        <div class="canvas-wrapper">
+          <canvas id="chart-ingresos-gastos"></canvas>
+        </div>
+      </article>
+
+      <article class="grafico-card">
+        <h3>Gastos por Categoría</h3>
+        <div class="canvas-wrapper">
+          <canvas id="chart-gastos-categoria"></canvas>
+        </div>
+      </article>
+
+      <article class="grafico-card grafico-ancho-completo">
+        <h3>Evolución de Utilidad Neta</h3>
+        <div class="canvas-wrapper">
+          <canvas id="chart-utilidad-evolucion"></canvas>
+        </div>
+      </article>
+    </section>
+  </main>
+
+</body>
+</html>

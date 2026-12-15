@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gráficas de Inventario</title>
+  <link rel="stylesheet" href="inventario_reciclaje.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="top-actions"><
+    <a href="inventario_reciclaje.html"></a>
+    <a href="caja_reciclaje.html" class="btn print">🏠 Volver a la Caja</a>
+  </div>
+
+  <h2>📊 Reporte Visual de Inventario</h2>
+  <p>Kilos acumulados por material en bodega</p>
+
+  <div style="background:white; padding:20px; border-radius:10px; margin-bottom:20px;">
+    <canvas id="graficoBarras"></canvas>
+  </div>
+
+  <div style="background:white; padding:20px; border-radius:10px;">
+    <canvas id="graficoPastel"></canvas>
+  </div>
+</div>
+
+<script src="inventario_reciclaje.js"></script>
+
+</body>
+</html>
