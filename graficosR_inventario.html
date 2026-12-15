@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gráficos de Inventario | SAAS tenant</title>
+  <link rel="stylesheet" href="inventarioR.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Librería Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ======= CABECERA ======= -->
+  <header>
+    <h1>SAAS tenant</h1>
+    <button class="menu-toggle" id="menu-toggle">&#9776;</button>
+    <nav>
+      <ul id="nav-links">
+        <li><a href="Restaurante.html">Inicio</a></li>
+        <li><a href="carritopapas/carrito.html">Carrito</a></li>
+        <li><a href="menuR.html">Menú</a></li>
+        <li><a href="graficosR_contabilidad.html">Gráficos Contabilidad</a></li>
+        <li><a href="graficosR_inventario.html" class="activo">Gráficos Inventario</a></li>
+        <li><a href="admin.html" class="admin-btn">Admin</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ======= CONTENIDO PRINCIPAL ======= -->
+  <div class="contenido">
+    <h2>Estadísticas de Inventario</h2>
+    <p>Control de stock disponible y productos con mayor movimiento en el sistema.</p>
+
+    <!-- Gráfico 1: Dona por Categoría -->
+    <div class="card-grafico" style="max-width: 500px; margin: 30px auto;">
+      <h3>Distribución de Stock por Categoría</h3>
+      <canvas id="graficoInventario"></canvas>
+    </div>
+
+    <!-- Gráfico 2: Barras por Producto Individual -->
+    <div class="card-grafico" style="max-width: 800px; margin: 30px auto;">
+      <h3>Detalle por Producto Individual</h3>
+      <canvas id="graficoProductos"></canvas>
+    </div>
+  </div>
+
+  <!-- ======= PIE DE PÁGINA ======= -->
+  <footer>
+    &copy; 2026 SAAS tenant. Todos los derechos reservados.
+  </footer>
+
+  <!-- ======= SCRIPT DE CHART.JS (INVENTARIO) ======= -->
+ <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const STORAGE_KEY = "saas_tenant_inventario";
+    const inventario = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    const mapaCategorias = {
+      "cerdo-res": "Carnes Rojas",
+      "lacteos": "Lácteos",
+      "Abarrotes": "Abarrotes Generales",
+      "aves": "Carnes Blancas",
+      "jamon-salchicha-peperoni": "Carnes Frías",
+      "pan-hamburguesa-perros": "Panes",
+      "quesos": "Quesos",
+      "cervezas": "Cervezas",
+      "refrescos y bebidas": "Gaseosas y Refrescantes",
+      "licores": "Licores"
+    };
+
+    const claves = Object.keys(mapaCategorias);
+    const etiquetas = Object.values(mapaCategorias);
+
+    // Sumar stock por categoría
+    const totalesPorCategoria = claves.map(clave => {
+      return inventario
+        .filter(item => item.categoria === clave)
+        .reduce((acum, item) => acum + (Number(item.stock) || 0), 0);
+    });
+
+    const hayStock = totalesPorCategoria.some(valor => valor > 0);
+
+    // === GRÁFICO 1: DONA POR CATEGORÍAS (CON DESGLOSE DE PRODUCTOS EN EL TOOLTIP) ===
+    const ctxInventario = document.getElementById('graficoInventario').getContext('2d');
+    new Chart(ctxInventario, {
+      type: 'doughnut',
+      data: {
+        labels: hayStock ? etiquetas : ['Sin existencias registradas'],
+        datasets: [{
+          label: 'Stock Disponible',
+          data: hayStock ? totalesPorCategoria : [1],
+          backgroundColor: hayStock ? [
+            'rgba(208, 0, 0, 0.85)',
+            'rgba(54, 162, 235, 0.85)',
+            'rgba(247, 198, 0, 0.85)',
+            'rgba(255, 159, 64, 0.85)',
+            'rgba(232, 62, 140, 0.85)',
+            'rgba(210, 140, 60, 0.85)',
+            'rgba(255, 205, 86, 0.85)',
+            'rgba(253, 126, 20, 0.85)',
+            'rgba(40, 167, 69, 0.85)',
+            'rgba(111, 66, 193, 0.85)'
+          ] : ['rgba(200, 200, 200, 0.5)'],
+          borderColor: '#fff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                if (!hayStock) return ' Registra stock en Inventario';
+                return ` Total ${context.label}: ${context.raw} unidades`;
+              },
+              // Muestra cada producto individual (Leche, Yogurt, etc.) dentro de esa categoría
+              afterLabel: function(context) {
+                if (!hayStock) return [];
+                const claveCategoria = claves[context.dataIndex];
+                const productosDeCategoria = inventario.filter(
+                  item => item.categoria === claveCategoria && Number(item.stock) > 0
+                );
+                return productosDeCategoria.map(p => `   • ${p.nombre}: ${p.stock} und`);
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // === GRÁFICO 2: BARRAS POR PRODUCTO INDIVIDUAL (LECHE, YOGURT, ETC.) ===
+    const ctxProductos = document.getElementById('graficoProductos').getContext('2d');
+    const productosConStock = inventario.filter(p => Number(p.stock) > 0);
+
+    new Chart(ctxProductos, {
+      type: 'bar',
+      data: {
+        labels: productosConStock.length > 0 ? productosConStock.map(p => p.nombre) : ['Sin productos'],
+        datasets: [{
+          label: 'Unidades en Stock',
+          data: productosConStock.length > 0 ? productosConStock.map(p => Number(p.stock)) : [0],
+          backgroundColor: productosConStock.map(p =>
+            Number(p.stock) <= 10 ? 'rgba(208, 0, 0, 0.85)' : 'rgba(40, 167, 69, 0.85)'
+          ),
+          borderRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              afterLabel: function(context) {
+                if (productosConStock.length === 0) return '';
+                const prod = productosConStock[context.dataIndex];
+                const nombreCat = mapaCategorias[prod.categoria] || prod.categoria;
+                return `Categoría: ${nombreCat} | Precio: $ ${Number(prod.precio).toLocaleString("es-CO")}`;
+              }
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>

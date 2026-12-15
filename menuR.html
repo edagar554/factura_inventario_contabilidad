@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú | SAAS tenant</title>
+  <link rel="stylesheet" href="menuR.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <header>
+    <h1>SAAS tenant</h1>
+    <nav>
+      <a href="Restaurante.html">Inicio</a>
+      <a href="menuR.html" class="activo">Menú</a>
+      <a href="carrito.html">Carrito</a>
+    </nav>
+  </header>
+
+  <section class="menu">
+    <h2>Menú  SAAS tenant</h2>
+    <!-- Contenedor alerta visual -->
+    <div id="alerta" style="display: none; position: fixed; top: 20px; right: 20px; background: #d4af37; color: #1a0608; padding: 12px 20px; border-radius: 8px; font-weight: bold; z-index: 9999; box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: opacity 0.3s ease;"></div>
+    
+    <div class="menu-container" id="catalogo-dinamico">
+      <!-- Aquí menu.js insertará las tarjetas dinámicamente -->
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-contenido">
+      <div class="footer-logo">
+        <img src="" alt="">
+      </div>
+      <div class="footer-info">
+        <p>&copy; 2026 SAAS tenant. Todos los derechos reservados.</p>
+        <div class="redes">
+          <a href="https://facebook.com" target="_blank" class="facebook">
+            <i class="fab fa-facebook-f"></i><span>Facebook</span>
+          </a>
+          <a href="https://instagram.com" target="_blank" class="instagram">
+            <i class="fab fa-instagram"></i><span>Instagram</span>
+          </a>
+          <a href="https://wa.me/573012492550" target="_blank" class="whatsapp">
+            <i class="fab fa-whatsapp"></i><span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT DEL MENÚ (Asegúrate de que menu.js esté en la misma carpeta que menu.html) -->
+  <script src="menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo de Contabilidad y Analítica Gráfica | SaaS Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="graficos_contabilidad_ropa.css">
+    <!-- Librerías para Gráficas (Chart.js) y Exportación a Excel (SheetJS) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR MÓDULO CONTABLE -->
+    <header class="saas-header">
+        <div class="container header-wrapper">
+            <div class="brand-area">
+                <img src="imagenes/portada1.jpg" alt="Logo" class="brand-logo">
+                <div>
+                    <h1 class="brand-title">Contabilidad & Analítica Financiera</h1>
+                    <span class="tenant-badge">Control Consolidado y Gráficos</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <a href="ropa_facturacionPOST.html" class="btn-outline-sm">⬅️ Volver a Tienda / POS</a>
+                <a href="graficos_inventario_ropa.html" class="btn-outline-sm">📦 Ver Inventario Gráfico</a>
+                <button id="btnExportContabilidadExcel" class="btn-success">📥 Exportar Reporte Excel</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL CONTABILIDAD -->
+    <main class="container" style="padding-top: 30px;">
+        
+        <!-- BARRA DE ACCIÓN Y FILTROS -->
+        <div class="module-top-bar">
+            <div>
+                <h2>📊 Resumen Financiero y Tendencias</h2>
+                <p>Análisis visual en tiempo real de ingresos, costos operacionales y utilidad neta.</p>
+            </div>
+            <div class="export-group">
+                <button id="btnCashClosingGlobal" class="btn-secondary">🔒 Cierre de Caja General</button>
+                <button id="btnClearLedger" class="btn-danger-outline" style="font-size: 0.8rem;">🗑️ Reiniciar Registros</button>
+            </div>
+        </div>
+
+        <!-- TARJETAS DE INDICADORES CLAVE (KPIs) -->
+        <div class="kpi-row">
+            <div class="kpi-card kpi-blue">
+                <span>Ingresos Totales (Ventas)</span>
+                <strong id="globalTotalSales">$0</strong>
+            </div>
+            <div class="kpi-card kpi-orange">
+                <span>Costo Mercancía Vendida (CMV)</span>
+                <strong id="globalTotalCost">$0</strong>
+            </div>
+            <div class="kpi-card kpi-green">
+                <span>Utilidad Neta Real</span>
+                <strong id="globalNetProfit">$0</strong>
+            </div>
+            <div class="kpi-card kpi-purple">
+                <span>Total Facturas Registradas</span>
+                <strong id="globalInvoiceCount">0</strong>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE GRÁFICAS INTERACTIVAS -->
+        <div class="charts-grid">
+            <div class="card-box">
+                <h3>📈 Tendencia de Ventas vs. Utilidad</h3>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="globalSalesProfitChart"></canvas>
+                </div>
+            </div>
+            <div class="card-box">
+                <h3>💳 Ingresos por Método de Pago</h3>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="globalPaymentChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA DETALLADA DE MOVIMIENTOS Y FACTURAS -->
+        <div class="card-box mt-20">
+            <h3>🧾 Libro Mayor de Facturas y Transacciones</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Registro completo de ventas emitidas desde el POS o la tienda web.</p>
+            
+            <div class="table-responsive">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th># Factura</th>
+                            <th>Fecha / Hora</th>
+                            <th>Canal de Venta</th>
+                            <th>Cliente</th>
+                            <th>Detalle de Productos</th>
+                            <th>Método de Pago</th>
+                            <th>Costo ($)</th>
+                            <th>Venta Total ($)</th>
+                            <th>Utilidad ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="globalLedgerTableBody">
+                        <!-- Llenado dinámicamente por JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- SCRIPT DE CONTROL CONTABLE Y GRÁFICAS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            cargarDatosContablesGlobales();
+
+            // Botón exportar Excel
+            document.getElementById("btnExportContabilidadExcel").addEventListener("click", () => {
+                const ventas = JSON.parse(localStorage.getItem("saas_ropa_ventas_v2")) || [];
+                if (ventas.length === 0) {
+                    alert("No hay registros contables para exportar.");
+                    return;
+                }
+
+                const dataToExport = ventas.map(v => ({
+                    "Factura ID": v.id,
+                    "Fecha": v.date,
+                    "Canal": v.channel,
+                    "Cliente": v.customer,
+                    "Método Pago": v.paymentMethod,
+                    "Costo Total ($)": v.cost,
+                    "Venta Total ($)": v.total,
+                    "Utilidad Neta ($)": v.total - v.cost
+                }));
+
+                const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Contabilidad General");
+                XLSX.writeFile(workbook, "Reporte_Contable_General.xlsx");
+            });
+
+            // Cierre de caja
+            document.getElementById("btnCashClosingGlobal").addEventListener("click", () => {
+                const ventas = JSON.parse(localStorage.getItem("saas_ropa_ventas_v2")) || [];
+                let total = ventas.reduce((acc, v) => acc + v.total, 0);
+                alert(`🔒 CIERRE DE CAJA GENERAL\n\nTotal Acumulado: $${total.toLocaleString()}\nTotal Transacciones: ${ventas.length}\n\n¡Caja cuadrada correctamente!`);
+            });
+
+            // Reiniciar registros
+            document.getElementById("btnClearLedger").addEventListener("click", () => {
+                if (confirm("¿Estás seguro de borrar todo el historial contable? Esta acción no se puede deshacer.")) {
+                    localStorage.removeItem("saas_ropa_ventas_v2");
+                    cargarDatosContablesGlobales();
+                    alert("Historial contable reiniciado.");
+                }
+            });
+        });
+
+        function cargarDatosContablesGlobales() {
+            const ventas = JSON.parse(localStorage.getItem("saas_ropa_ventas_v2")) || [];
+
+            let totalSales = 0;
+            let totalCost = 0;
+
+            ventas.forEach(v => {
+                totalSales += v.total;
+                totalCost += v.cost;
+            });
+
+            const netProfit = totalSales - totalCost;
+
+            document.getElementById("globalTotalSales").innerText = `$${totalSales.toLocaleString()}`;
+            document.getElementById("globalTotalCost").innerText = `$${totalCost.toLocaleString()}`;
+            document.getElementById("globalNetProfit").innerText = `$${netProfit.toLocaleString()}`;
+            document.getElementById("globalInvoiceCount").innerText = ventas.length;
+
+            const tbody = document.getElementById("globalLedgerTableBody");
+            tbody.innerHTML = "";
+
+            if (ventas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="empty-msg">No hay transacciones registradas en el sistema.</td></tr>`;
+            } else {
+                ventas.forEach(v => {
+                    const utilidad = v.total - v.cost;
+                    const itemsSummary = v.items.map(i => `${i.qty}x ${i.name} [${i.size || 'Unidad'}]`).join(", ");
+                    
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><strong>${v.id}</strong></td>
+                        <td><small>${v.date}</small></td>
+                        <td><span class="tenant-badge">${v.channel}</span></td>
+                        <td>${v.customer}</td>
+                        <td><small>${itemsSummary}</small></td>
+                        <td>${v.paymentMethod}</td>
+                        <td>$${v.cost.toLocaleString()}</td>
+                        <td><strong>$${v.total.toLocaleString()}</strong></td>
+                        <td style="color: var(--success); font-weight:700;">$${utilidad.toLocaleString()}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            renderGlobalCharts(ventas);
+        }
+
+        function renderGlobalCharts(ventas) {
+            const ultimasVentas = [...ventas].reverse().slice(-7);
+
+            const ctx1 = document.getElementById("globalSalesProfitChart").getContext("2d");
+            if (window.globalSalesChartRef) window.globalSalesChartRef.destroy();
+
+            window.globalSalesChartRef = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ultimasVentas.map(v => v.id),
+                    datasets: [
+                        {
+                            label: 'Venta Total ($)',
+                            data: ultimasVentas.map(v => v.total),
+                            backgroundColor: '#00448D',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Utilidad Neta ($)',
+                            data: ultimasVentas.map(v => v.total - v.cost),
+                            backgroundColor: '#28a745',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const paymentCounts = {};
+            ventas.forEach(v => {
+                paymentCounts[v.paymentMethod] = (paymentCounts[v.paymentMethod] || 0) + 1;
+            });
+
+            const ctx2 = document.getElementById("globalPaymentChart").getContext("2d");
+            if (window.globalPaymentChartRef) window.globalPaymentChartRef.destroy();
+
+            window.globalPaymentChartRef = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(paymentCounts),
+                    datasets: [{
+                        data: Object.values(paymentCounts),
+                        backgroundColor: ['#00448D', '#28a745', '#e67e22', '#8e44ad', '#DB1215']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Inventario — Reciclaje</title>
+<a href="caja_reciclaje.html" class="btn print">📊 Ver Caja</a>
+<link rel="stylesheet" href="inventario_reciclaje.css">
+
+<style>
+  body{font-family:Arial;margin:25px}
+  .container{max-width:850px;margin:auto;border:1px solid #ccc;
+    padding:15px;border-radius:12px}
+  h2{color:green}
+  input{padding:6px;margin:3px}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{border-bottom:1px solid #ddd;padding:6px}
+  .btn{padding:7px 10px;border:none;border-radius:8px;cursor:pointer}
+  .add{background:#2e7d32;color:#fff}
+  .edit{background:#ff9800;color:#fff}
+  .delete{background:#c62828;color:#fff}
+  .save{background:#1976d2;color:#fff}
+  .total{font-size:18px;font-weight:bold;text-align:right;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>📦 Inventario — Centro de Reciclaje</h2>
+
+  <div>
+    <input id="producto" placeholder="Nombre del producto">
+    <input id="cantidad" type="number" placeholder="Cantidad">
+    <input id="precio" type="number" placeholder="Precio de compra">
+    <button class="btn add" onclick="agregar()">Agregar</button>
+  </div>
+
+  <table id="tablaInv">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Cantidad</th>
+        <th>Precio</th>
+        <th>Valor total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="total">
+    Valor total inventario: $ <span id="valorInventario">0</span>
+  </div>
+</div>
+
+<script>
+  let inventario = JSON.parse(localStorage.getItem("inventario")) || [];
+
+  function guardarDatos(){
+    localStorage.setItem("inventario", JSON.stringify(inventario));
+  }
+
+  function agregar(){
+    const m = document.getElementById("producto").value;
+    const c = parseFloat(document.getElementById("cantidad").value);
+    const p = parseFloat(document.getElementById("precio").value);
+
+    if(!m || !c || !p){
+      alert("Completa todos los campos");
+      return;
+    }
+
+    inventario.push({producto:p,cantidad:c,precio:p});
+    guardarDatos();
+    render();
+    limpiar();
+  }
+
+  function limpiar(){
+    producto.value="";
+    cantidad.value="";
+    precio.value="";
+  }
+
+  function eliminar(i){
+    inventario.splice(i,1);
+    guardarDatos();
+    render();
+  }
+
+  function editar(i){
+    const item = inventario[i];
+
+    const nuevoProducto = prompt("Producto:", item.producto);
+    const nuevaCantidad = parseFloat(prompt("Cantidad:", item.cantidad));
+    const nuevoPrecio = parseFloat(prompt("Precio:", item.precio));
+
+    if(!nuevoProducto || !nuevaCantidad || !nuevoPrecio) return;
+
+    inventario[i] = {
+      producto: nuevoProducto,
+      cantidad: nuevaCantidad,
+      precio: nuevoPrecio
+    };
+
+    guardarDatos();
+    render();
+  }
+
+  function render(){
+    const tbody = document.querySelector("#tablaInv tbody");
+    tbody.innerHTML = "";
+
+    let totalInventario = 0;
+
+    inventario.forEach((item,i)=>{
+      const valor = item.cantidad * item.precio;
+      totalInventario += valor;
+
+      tbody.innerHTML += `
+        <tr>
+          <td>${item.producto}</td>
+          <td>${item.cantidad}</td>
+          <td>$${item.precio}</td>
+          <td>$${valor}</td>
+          <td>
+            <button class="btn edit" onclick="editar(${i})">Editar</button>
+            <button class="btn delete" onclick="eliminar(${i})">X</button>
+          </td>
+        </tr>
+      `;
+    });
+
+    document.getElementById("valorInventario").innerText = totalInventario;
+  }
+
+  render();
+</script>
+
+
+
+</body>
+</html>

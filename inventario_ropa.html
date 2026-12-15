@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo de Inventario y Tarjetas | SaaS Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="inventario_ropa.css"> <!-- Reutilizamos nuestra base limpia -->
+    <!-- Librería para Exportar a Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR MÓDULO INVENTARIO -->
+    <header class="saas-header">
+        <div class="container header-wrapper">
+            <div class="brand-area">
+                <img src="imagenes/portada1.jpg" alt="Logo" class="brand-logo">
+                <div>
+                    <h1 class="brand-title">Gestión de Inventario & Tarjetas</h1>
+                    <span class="tenant-badge">Control de Stock y Prendas</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <a href="ropa_facturacionPOST.html" class="btn-outline-sm">⬅️ Volver a Tienda / POS</a>
+                <button id="btnExportInventoryExcel" class="btn-success">📥 Exportar Inventario a Excel</button>
+                <a href="graficos_inventario_ropa.html" class="btn-outline-sm">📦 Ver Analítica de Inventario</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL INVENTARIO -->
+    <main class="container" style="padding-top: 30px;">
+        
+        <!-- BARRA DE ACCIÓN Y TÍTULO -->
+        <div class="module-top-bar">
+            <div>
+                <h2>📦 Control de Stock por Tallas y Catálogo</h2>
+                <p>Administra las tarjetas de prendas, costos de compra, precios de venta y existencias.</p>
+            </div>
+            <button id="btnOpenNewProductModal" class="btn-primary">➕ Agregar Nueva Prenda / Tarjeta</button>
+        </div>
+
+        <!-- TARJETAS DE INDICADORES CLAVE (KPIs INVENTARIO) -->
+        <div class="kpi-row">
+            <div class="kpi-card kpi-blue">
+                <span>Referencias Activas</span>
+                <strong id="invTotalRefs">0</strong>
+            </div>
+            <div class="kpi-card kpi-orange">
+                <span>Unidades Totales en Stock</span>
+                <strong id="invTotalUnits">0</strong>
+            </div>
+            <div class="kpi-card kpi-green">
+                <span>Valor Inventario (Costo)</span>
+                <strong id="invValCost">$0</strong>
+            </div>
+            <div class="kpi-card kpi-purple">
+                <span>Valor Venta Estimado</span>
+                <strong id="invValRetail">$0</strong>
+            </div>
+        </div>
+
+        <!-- TABLA DETALLADA DE INVENTARIO Y TALLAS -->
+        <div class="card-box mt-20">
+            <h3>👗 Listado General de Prendas y Existencias</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Desglose completo del stock por talla para cada tarjeta de producto.</p>
+            
+            <div class="table-responsive">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Prenda / Categoría</th>
+                            <th>Material / Tela</th>
+                            <th>Desglose por Tallas (Stock)</th>
+                            <th>Costo ($)</th>
+                            <th>Precio Venta ($)</th>
+                            <th>Stock Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryManagerTableBody">
+                        <!-- Llenado dinámicamente por JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL CREAR / EDITAR TARJETA DE PRENDA -->
+    <div id="productFormModal" class="modal hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1000; justify-content:center; align-items:center; padding:15px;">
+        <div class="modal-card" style="background:#fff; width:100%; max-width:500px; border-radius:12px; padding:25px; position:relative; max-height:90vh; overflow-y:auto;">
+            <button type="button" class="close-modal" id="btnCloseModal" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:1.1rem; cursor:pointer;">✖</button>
+            <h3 id="productModalTitle" style="margin-bottom:15px;">➕ Nueva Prenda en Catálogo</h3>
+            
+            <form id="productCrudForm" style="display:flex; flex-direction:column; gap:12px;">
+                <input type="hidden" id="prodId">
+                
+                <div class="form-group">
+                    <label style="font-size:0.8rem; font-weight:600;">Nombre de la Prenda *</label>
+                    <input type="text" id="prodName" class="input-field" placeholder="Ej: Leggings High Compression" required>
+                </div>
+
+                <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Categoría *</label>
+                        <select id="prodCategory" class="input-field" required>
+                            <option value="Leggings">Leggings</option>
+                            <option value="Tops">Tops</option>
+                            <option value="Conjuntos">Conjuntos</option>
+                            <option value="Lencería">Lencería</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Material / Tela</label>
+                        <input type="text" id="prodMaterial" class="input-field" placeholder="Ej: Nylon + Spandex">
+                    </div>
+                </div>
+
+                <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Costo de Compra ($ COP) *</label>
+                        <input type="number" id="prodCost" class="input-field" placeholder="Ej: 75000" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Precio de Venta ($ COP) *</label>
+                        <input type="number" id="prodPrice" class="input-field" placeholder="Ej: 149900" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Tallas (separadas por coma) *</label>
+                        <input type="text" id="prodSizes" class="input-field" value="S, M, L, XL" required>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Stock Inicial Total *</label>
+                        <input type="number" id="prodStock" class="input-field" value="20" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label style="font-size:0.8rem; font-weight:600;">Imagen (URL o ruta ej: imagenes/imagen1.jpg)</label>
+                    <input type="text" id="prodImage" class="input-field" value="imagenes/imagen1.jpg" required>
+                    <input type="file" id="prodImageFile" accept="image/*" style="font-size:0.8rem; margin-top:4px;">
+                </div>
+
+                <div class="form-group">
+                    <label style="font-size:0.8rem; font-weight:600;">Descripción corta</label>
+                    <input type="text" id="prodDesc" class="input-field" placeholder="Moldea tu figura y brinda máximo soporte.">
+                </div>
+
+                <button type="submit" class="btn-primary btn-block" style="margin-top:10px;">💾 Guardar Tarjeta de Prenda</button>
+            </form>
+        </div>
+    </div>
+
+    
+    <script src="inventario_ropa.js"></script>
+</body>
+</html>

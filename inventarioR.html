@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Inventario | SAAS tenant</title>
+  <link rel="stylesheet" href="inventarioR.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ======= CABECERA ======= -->
+  <header class="navbar">
+    <h1>SAAS tenant</h1>
+    <button class="menu-toggle" id="menu-toggle">&#9776;</button>
+    <nav>
+      <ul>
+        <li><a href="Restaurante.html">Inicio</a></li>
+        <li><a href="carritopapas/carrito.html">Carrito</a></li>
+        <li><a href="menuR.html">Menú</a></li>
+        <li><a href="recibos.html">facturacion</a></li>
+        
+        <li><a href="graficosR_contabilidad.html">Gráficos Contabilidad</a></li>
+        <li><a href="graficosR_inventario.html">Gráficos Inventario</a></li>
+        <li><a href="inventarioR.html" class="activo">Inventario</a></li>
+        <li><a href="admin.html" class="admin-btn">Admin</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ======= CONTENIDO PRINCIPAL ======= -->
+  <div class="container">
+    <h2>Control de Inventario y Stock</h2>
+    <p>Administra las existencias de productos, registra entradas y salidas en tiempo real.</p>
+
+   <!-- Formulario para agregar / actualizar producto -->
+    <div class="formulario">
+      <h3>Registrar / Actualizar Producto</h3>
+      <form id="formInventario">
+        <input type="text" id="nombreProducto" placeholder="Nombre del producto" required>
+        <select id="categoriaProducto" required>
+          <option value="">Seleccione Categoría</option>
+          <option value="cerdo-res">carnes rojas</option>
+          <option value="lacteos">lacteos</option>
+          <option value="Abarrotes">abarrotes generales</option>
+          <option value="aves"> carnes blancas</option>
+          <option value="jamon-salchicha-peperoni">carnes frias</option>
+          <option value="pan-hamburguesa-perros">panes</option>
+          <option value="quesos">quesos</option>
+          <option value="cervezas">cervezas</option>
+          <option value="refrescos y bebidas">gaseosas-energizantes-refrescantes</option>
+          <option value="licores">licores</option>
+        </select>
+        <input type="number" id="stockProducto" placeholder="Cantidad en stock" min="0" required>
+        <input type="number" id="precioProducto" placeholder="Precio unitario ($)" step="any" min="0" required>
+        <button type="submit" class="btn">Guardar Producto</button>
+      </form>
+    </div>
+
+    <!-- Tabla de inventario actual -->
+    <div class="resumen">
+      <h3>Existencias Actuales</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Stock Actual</th>
+            <th>Precio Unitario</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaInventarioBody">
+          <tr>
+            <td>PROD-001</td>
+            <td>Producto Ejemplo 1</td>
+            <td>carnicos</td>
+            <td>0</td>
+            <td>$ 0</td>
+            <td><span class="stock-bajo">Sin Stock</span></td>
+            <td><button class="btn" style="padding: 4px 8px; font-size: 12px;">Editar</button></td>
+          </tr>
+          <tr>
+            <td>PROD-002</td>
+            <td>Producto Ejemplo 2</td>
+            <td>cervezas</td>
+            <td>0</td>
+            <td>$ 0</td>
+            <td><span class="stock-bajo">Sin Stock</span></td>
+            <td><button class="btn" style="padding: 4px 8px; font-size: 12px;">Editar</button></td>
+          </tr>
+          <tr>
+            <td>PROD-003</td>
+            <td>Producto Ejemplo 3</td>
+            <td>refrescos y bebidas</td>
+            <td>0</td>
+            <td>$ 0</td>
+            <td><span class="stock-bajo">Sin Stock</span></td>
+            <td><button class="btn" style="padding: 4px 8px; font-size: 12px;">Editar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <a href="graficos_inventario.html" class="volver">Ver Gráficos de Inventario</a>
+    </div>
+  </div>
+
+  <!-- ======= PIE DE PÁGINA ======= -->
+  <footer>
+    &copy; 2026 SAAS tenant. Todos los derechos reservados.
+  </footer>
+<script src="inventario.js"></script>
+
+</body>
+</html>

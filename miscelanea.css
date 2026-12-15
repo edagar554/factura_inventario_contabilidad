@@ -1,0 +1,389 @@
+/* ==========================================================
+   ========== ESTILOS COMPLETOS MÓDULO - MISCELÁNEA =========
+   ========================================================== */
+
+:root {
+  --bg-main: #f1f5f9;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-hover: #1e293b;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-light: #f8fafc;
+  --text-sidebar-muted: #94a3b8;
+  --accent-primary: #0284c7;
+  --accent-primary-hover: #0369a1;
+  --accent-green: #10b981;
+  --accent-amber: #f59e0b;
+  --border-color: #e2e8f0;
+  --border-sidebar: #1e293b;
+  --radius: 12px;
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ==========================================================
+   MENÚ LATERAL (SIDEBAR)
+   ========================================================== */
+
+aside {
+  width: 270px;
+  min-height: 100vh;
+  background-color: var(--bg-sidebar);
+  color: var(--text-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem 1rem;
+  gap: 1.5rem;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  padding: 0.4rem 0.6rem 1rem;
+  border-bottom: 1px solid var(--border-sidebar);
+}
+
+.tenant-badge-container {
+  margin: 1rem 0;
+  padding: 0 0.4rem;
+}
+
+.badge-giro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: rgba(2, 132, 199, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+}
+
+.menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+#rutas-especificas-negocio,
+#rutas-contabilidad-general {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+#rutas-contabilidad-general {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-sidebar);
+}
+
+.menu li a.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.menu li a.nav-link.sub-link {
+  padding-left: 1.65rem;
+  font-size: 0.88rem;
+  color: var(--text-sidebar-muted);
+}
+
+.menu li a.nav-link:hover,
+.menu li a.nav-link.active {
+  background-color: var(--bg-sidebar-hover);
+  color: #ffffff;
+}
+
+/* Indicador de Tenant / Empresa activa */
+.tenant-badge {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: var(--radius);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tenant-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-sidebar-muted);
+  font-weight: 600;
+}
+
+.tenant-name {
+  font-size: 0.95rem;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.btn-tenant-action {
+  margin-top: 0.25rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-tenant-action:hover {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+/* ==========================================================
+   CONTENIDO PRINCIPAL Y CABECERA
+   ========================================================== */
+
+main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  padding: 1rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+#module-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.user-info {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+}
+
+.user-info strong {
+  color: var(--text-main);
+}
+
+/* ==========================================================
+   VIEWPORT Y SECCIONES DE MISCELÁNEA
+   ========================================================== */
+
+#app-viewport {
+  padding: 1.75rem;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.banner-demo {
+  background-color: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-bienvenida {
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.bienvenida-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.bienvenida-grid h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+  color: var(--text-main);
+}
+
+.bienvenida-grid p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* Panel de Operaciones Diarias */
+.modulo-planes-container {
+  margin-bottom: 1.5rem;
+}
+
+.planes-header {
+  margin-bottom: 1rem;
+}
+
+.planes-header h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  color: var(--text-main);
+}
+
+.planes-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.93rem;
+}
+
+.planes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.25rem;
+}
+
+.plan-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.95rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.plan-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.plan-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: var(--text-main);
+}
+
+.plan-card p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.btn-plan {
+  align-self: flex-start;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.58rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-plan:hover {
+  background-color: #e2e8f0;
+}
+
+.btn-plan.btn-pro {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.btn-plan.btn-pro:hover {
+  background-color: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+}
+
+/* Gancho comercial */
+.gancho-whatsapp {
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: var(--radius);
+  padding: 1.1rem 1.35rem;
+  color: var(--text-main);
+}
+
+.gancho-titulo {
+  display: block;
+  font-size: 0.98rem;
+  color: #0369a1;
+}
+
+.gancho-whatsapp p {
+  margin: 0.35rem 0 0;
+  color: #334155;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.gancho-whatsapp a {
+  color: var(--accent-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.gancho-whatsapp a:hover {
+  text-decoration: underline;
+}

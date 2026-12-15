@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo de Inventario y Analítica Gráfica | SaaS Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="graficos_inventario_ropa.css">
+    <!-- Librerías para Gráficas (Chart.js) y Exportación a Excel (SheetJS) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR MÓDULO INVENTARIO -->
+    <header class="saas-header">
+        <div class="container header-wrapper">
+            <div class="brand-area">
+                <img src="imagenes/portada1.jpg" alt="Logo" class="brand-logo">
+                <div>
+                    <h1 class="brand-title">Gestión de Inventario & Analítica</h1>
+                    <span class="tenant-badge">Control de Stock y Gráficos</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <a href="ropa_facturacionPOST.html" class="btn-outline-sm">⬅️ Volver a Tienda / POS</a>
+                <button id="btnExportInventoryExcel" class="btn-success">📥 Exportar Inventario a Excel</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL INVENTARIO -->
+    <main class="container" style="padding-top: 30px;">
+        
+        <!-- BARRA DE ACCIÓN Y TÍTULO -->
+        <div class="module-top-bar">
+            <div>
+                <h2>📦 Analítica Visual de Stock y Catálogo</h2>
+                <p>Monitorea existencias por tallas, valoración de bodegas y distribución por categorías.</p>
+            </div>
+            <button id="btnOpenNewProductModal" class="btn-primary">➕ Agregar Nueva Prenda / Tarjeta</button>
+        </div>
+
+        <!-- TARJETAS DE INDICADORES CLAVE (KPIs INVENTARIO) -->
+        <div class="kpi-row">
+            <div class="kpi-card kpi-blue">
+                <span>Referencias Activas</span>
+                <strong id="invTotalRefs">0</strong>
+            </div>
+            <div class="kpi-card kpi-orange">
+                <span>Unidades Totales en Stock</span>
+                <strong id="invTotalUnits">0</strong>
+            </div>
+            <div class="kpi-card kpi-green">
+                <span>Valor Inventario (Costo)</span>
+                <strong id="invValCost">$0</strong>
+            </div>
+            <div class="kpi-card kpi-purple">
+                <span>Valor Venta Estimado</span>
+                <strong id="invValRetail">$0</strong>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE GRÁFICAS DE INVENTARIO -->
+        <div class="charts-grid" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; margin-bottom: 25px;">
+            <div class="card-box" style="height: 380px; display: flex; flex-direction: column;">
+                <h3>📊 Unidades en Stock por Categoría</h3>
+                <div style="position: relative; flex-grow: 1;">
+                    <canvas id="inventoryStockBarChart"></canvas>
+                </div>
+            </div>
+            <div class="card-box" style="height: 380px; display: flex; flex-direction: column;">
+                <h3>💰 Valorización de Inventario por Categoría (Costo)</h3>
+                <div style="position: relative; flex-grow: 1; display: flex; justify-content: center; align-items: center;">
+                    <canvas id="inventoryValueDoughnutChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA DETALLADA DE INVENTARIO Y TALLAS -->
+        <div class="card-box mt-20">
+            <h3>👗 Listado General de Prendas y Existencias</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Desglose completo del stock por talla para cada tarjeta de producto.</p>
+            
+            <div class="table-responsive">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Prenda / Categoría</th>
+                            <th>Material / Tela</th>
+                            <th>Desglose por Tallas (Stock)</th>
+                            <th>Costo ($)</th>
+                            <th>Precio Venta ($)</th>
+                            <th>Stock Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryManagerTableBody">
+                        <!-- Llenado dinámicamente por JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL CREAR / EDITAR TARJETA DE PRENDA -->
+    <div id="productFormModal" class="modal hidden">
+        <div class="modal-card">
+            <button class="close-modal" id="btnCloseModal">✖</button>
+            <h3 id="productModalTitle" style="margin-bottom:15px;">➕ Nueva Prenda en Catálogo</h3>
+            
+            <form id="productCrudForm" style="display:flex; flex-direction:column; gap:12px;">
+                <input type="hidden" id="prodId">
+                
+                <div class="form-group">
+                    <label style="font-size:0.8rem; font-weight:600;">Nombre de la Prenda *</label>
+                    <input type="text" id="prodName" class="input-field" placeholder="Ej: Leggings High Compression" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Categoría *</label>
+                        <select id="prodCategory" class="input-field" required>
+                            <option value="Leggings">Leggings</option>
+                            <option value="Tops">Tops</option>
+                            <option value="Conjuntos">Conjuntos</option>
+                            <option value="Lencería">Lencería</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Material / Tela</label>
+                        <input type="text" id="prodMaterial" class="input-field" placeholder="Ej: Nylon + Spandex">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Costo de Compra ($ COP) *</label>
+                        <input type="number" id="prodCost" class="input-field" placeholder="Ej: 75000" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Precio de Venta ($ COP) *</label>
+                        <input type="number" id="prodPrice" class="input-field" placeholder="Ej: 149900" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Tallas (separadas por coma) *</label>
+                        <input type="text" id="prodSizes" class="input-field" value="S, M, L, XL" required>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.8rem; font-weight:600;">Stock Inicial Total *</label>
+                        <input type="number" id="prodStock" class="input-field" value="20" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label style="font-size:0.8rem; font-weight:600;">Imagen (URL o ruta ej: imagenes/imagen1.jpg)</label>
+                    <input type="text" id="prodImage" class="input-field" value="imagenes/imagen1.jpg" required>
+                    <input type="file" id="prodImageFile" accept="image/*" style="font-size:0.8rem; margin-top:4px;">
+                </div>
+
+                <div class="form-group">
+                    <label style="font-size:0.8rem; font-weight:600;">Descripción corta</label>
+                    <input type="text" id="prodDesc" class="input-field" placeholder="Moldea tu figura y brinda máximo soporte.">
+                </div>
+
+                <button type="submit" class="btn-primary btn-block" style="margin-top:10px;">💾 Guardar Tarjeta de Prenda</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE GESTIÓN Y GRÁFICAS DE INVENTARIO -->
+    <script>
+        const STORAGE_KEY_PRODS = "saas_ropa_productos_v2";
+        let stockBarChartRef = null;
+        let valueDoughnutChartRef = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            cargarInventarioGeneral();
+
+            document.getElementById("btnOpenNewProductModal").addEventListener("click", () => {
+                document.getElementById("productModalTitle").innerText = "➕ Nueva Prenda en Catálogo";
+                document.getElementById("productCrudForm").reset();
+                document.getElementById("prodId").value = "";
+                document.getElementById("productFormModal").classList.remove("hidden");
+            });
+
+            document.getElementById("btnCloseModal").addEventListener("click", () => {
+                document.getElementById("productFormModal").classList.add("hidden");
+            });
+
+            document.getElementById("productCrudForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                let productos = JSON.parse(localStorage.getItem(STORAGE_KEY_PRODS)) || [];
+
+                const id = document.getElementById("prodId").value;
+                const name = document.getElementById("prodName").value;
+                const category = document.getElementById("prodCategory").value;
+                const material = document.getElementById("prodMaterial").value;
+                const cost = parseFloat(document.getElementById("prodCost").value);
+                const price = parseFloat(document.getElementById("prodPrice").value);
+                const sizesArr = document.getElementById("prodSizes").value.split(",").map(s => s.trim());
+                const stockTotal = parseInt(document.getElementById("prodStock").value) || 10;
+                const desc = document.getElementById("prodDesc").value;
+                let imageUrl = document.getElementById("prodImage").value;
+
+                const fileInput = document.getElementById("prodImageFile");
+                if (fileInput.files && fileInput.files[0]) {
+                    imageUrl = URL.createObjectURL(fileInput.files[0]);
+                }
+
+                if (id) {
+                    const p = productos.find(item => item.id === id);
+                    if (p) {
+                        p.name = name;
+                        p.category = category;
+                        p.material = material;
+                        p.cost = cost;
+                        p.price = price;
+                        p.sizes = sizesArr;
+                        p.desc = desc;
+                        p.image = imageUrl;
+                    }
+                } else {
+                    let stockObj = {};
+                    const baseQty = Math.floor(stockTotal / sizesArr.length);
+                    sizesArr.forEach(s => { stockObj[s] = baseQty; });
+
+                    const nuevoProd = {
+                        id: "prod_" + Date.now(),
+                        name,
+                        category,
+                        material,
+                        cost,
+                        price,
+                        sizes: sizesArr,
+                        stock: stockObj,
+                        image: imageUrl,
+                        desc
+                    };
+                    productos.push(nuevoProd);
+                }
+
+                localStorage.setItem(STORAGE_KEY_PRODS, JSON.stringify(productos));
+                document.getElementById("productFormModal").classList.add("hidden");
+                cargarInventarioGeneral();
+                alert("¡Inventario actualizado con éxito!");
+            });
+
+            document.getElementById("btnExportInventoryExcel").addEventListener("click", () => {
+                const productos = JSON.parse(localStorage.getItem(STORAGE_KEY_PRODS)) || [];
+                if (productos.length === 0) {
+                    alert("No hay productos en el inventario.");
+                    return;
+                }
+
+                const dataToExport = productos.map(p => {
+                    let totalUnits = Object.values(p.stock).reduce((a, b) => a + b, 0);
+                    return {
+                        "ID": p.id,
+                        "Prenda": p.name,
+                        "Categoría": p.category,
+                        "Material": p.material,
+                        "Costo Unitario ($)": p.cost,
+                        "Precio Venta ($)": p.price,
+                        "Stock Total (Unidades)": totalUnits,
+                        "Valor Total Costo ($)": p.cost * totalUnits,
+                        "Valor Total Venta ($)": p.price * totalUnits
+                    };
+                });
+
+                const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario General");
+                XLSX.writeFile(workbook, "Reporte_Inventario_Moda.xlsx");
+            });
+        });
+
+        function cargarInventarioGeneral() {
+            let productos = JSON.parse(localStorage.getItem(STORAGE_KEY_PRODS)) || [];
+            const tbody = document.getElementById("inventoryManagerTableBody");
+            tbody.innerHTML = "";
+
+            let totalRefs = productos.length;
+            let totalUnits = 0;
+            let valCost = 0;
+            let valRetail = 0;
+
+            // Agrupar datos para gráficas
+            const stockPorCat = {};
+            const costoPorCat = {};
+
+            if (productos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">No hay prendas registradas en el inventario.</td></tr>`;
+            } else {
+                productos.forEach(p => {
+                    let pUnits = 0;
+                    let sizesHtml = "";
+                    
+                    p.sizes.forEach(s => {
+                        let qty = p.stock[s] || 0;
+                        pUnits += qty;
+                        sizesHtml += `<span class="tenant-badge" style="margin-right:4px;">${s}: <b>${qty}</b></span>`;
+                    });
+
+                    totalUnits += pUnits;
+                    valCost += p.cost * pUnits;
+                    valRetail += p.price * pUnits;
+
+                    // Acumuladores para gráficas
+                    stockPorCat[p.category] = (stockPorCat[p.category] || 0) + pUnits;
+                    costoPorCat[p.category] = (costoPorCat[p.category] || 0) + (p.cost * pUnits);
+
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><img src="${p.image}" alt="" style="width:42px; height:42px; border-radius:6px; object-fit:cover;" onerror="this.src='imagenes/portada1.jpg'"></td>
+                        <td><strong>${p.name}</strong><br><small>${p.category}</small></td>
+                        <td>${p.material || 'N/A'}</td>
+                        <td>${sizesHtml}</td>
+                        <td>$${p.cost.toLocaleString()}</td>
+                        <td>$${p.price.toLocaleString()}</td>
+                        <td><strong>${pUnits} un.</strong></td>
+                        <td>
+                            <button class="btn-outline-sm" onclick="editarPrenda('${p.id}')">✏️ Editar</button>
+                            <button class="btn-outline-sm" onclick="eliminarPrenda('${p.id}')" style="color:red; border-color:red;">🗑️</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById("invTotalRefs").innerText = totalRefs;
+            document.getElementById("invTotalUnits").innerText = totalUnits;
+            document.getElementById("invValCost").innerText = `$${valCost.toLocaleString()}`;
+            document.getElementById("invValRetail").innerText = `$${valRetail.toLocaleString()}`;
+
+            // Renderizar gráficas actualizadas
+            renderInventoryCharts(stockPorCat, costoPorCat);
+        }
+
+        function renderInventoryCharts(stockCat, costoCat) {
+            // 1. Gráfica de Barras: Unidades en Stock por Categoría
+            const ctx1 = document.getElementById("inventoryStockBarChart").getContext("2d");
+            if (stockBarChartRef) stockBarChartRef.destroy();
+
+            stockBarChartRef = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(stockCat),
+                    datasets: [{
+                        label: 'Unidades Disponibles',
+                        data: Object.values(stockCat),
+                        backgroundColor: '#00448D',
+                        borderRadius: 6
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // 2. Gráfica de Dona: Valorización por Categoría
+            const ctx2 = document.getElementById("inventoryValueDoughnutChart").getContext("2d");
+            if (valueDoughnutChartRef) valueDoughnutChartRef.destroy();
+
+            valueDoughnutChartRef = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(costoCat),
+                    datasets: [{
+                        data: Object.values(costoCat),
+                        backgroundColor: ['#00448D', '#28a745', '#e67e22', '#8e44ad', '#DB1215']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        window.editarPrenda = function(prodId) {
+            let productos = JSON.parse(localStorage.getItem(STORAGE_KEY_PRODS)) || [];
+            const p = productos.find(item => item.id === prodId);
+            if (!p) return;
+
+            document.getElementById("productModalTitle").innerText = "✏️ Editar Prenda";
+            document.getElementById("prodId").value = p.id;
+            document.getElementById("prodName").value = p.name;
+            document.getElementById("prodCategory").value = p.category;
+            document.getElementById("prodMaterial").value = p.material || "";
+            document.getElementById("prodCost").value = p.cost;
+            document.getElementById("prodPrice").value = p.price;
+            document.getElementById("prodSizes").value = p.sizes.join(", ");
+            document.getElementById("prodStock").value = Object.values(p.stock).reduce((a,b)=>a+b,0);
+            document.getElementById("prodDesc").value = p.desc || "";
+            document.getElementById("prodImage").value = p.image;
+
+            document.getElementById("productFormModal").classList.remove("hidden");
+        };
+
+        window.eliminarPrenda = function(prodId) {
+            if (confirm("¿Estás seguro de eliminar esta prenda del inventario?")) {
+                let productos = JSON.parse(localStorage.getItem(STORAGE_KEY_PRODS)) || [];
+                productos = productos.filter(p => p.id !== prodId);
+                localStorage.setItem(STORAGE_KEY_PRODS, JSON.stringify(productos));
+                cargarInventarioGeneral();
+            }
+        };
+    </script>
+</body>
+</html>

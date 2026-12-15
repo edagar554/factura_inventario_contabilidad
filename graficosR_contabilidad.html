@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gráficos de Contabilidad | restaurante</title>
+  <link rel="stylesheet" href="contabilidadR.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Librería Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  
+  <!-- ======= CABECERA ======= -->
+  <header class="navbar">
+    <h1>SAAS tenant</h1>
+    <button class="menu-toggle" id="menu-toggle">&#9776;</button>
+    <nav>
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="carritopapas/carrito.html">Carrito</a></li>
+        <li><a href="menu.html">Menú</a></li>
+        <li><a href="graficos_contabilidad.html" class="activo">Gráficos Contabilidad</a></li>
+        <li><a href="graficos_inventario.html">Gráficos Inventario</a></li>
+        <li><a href="admin.html" class="admin-btn">Admin</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ======= CONTENIDO PRINCIPAL ======= -->
+  <div class="contenido">
+    <h2>Estadísticas de Contabilidad</h2>
+    <p>Comportamiento financiero y flujo de caja en tiempo real.</p>
+
+    <!-- Contenedor del gráfico financiero -->
+    <div style="background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); max-width: 800px; margin: 30px auto;">
+      <canvas id="graficoContabilidad"></canvas>
+    </div>
+  </div>
+
+  <!-- ======= PIE DE PÁGINA ======= -->
+  <footer>
+    &copy; 2026 SAAS tenant. Todos los derechos reservados.
+  </footer>
+
+  <!-- ======= SCRIPT DE CHART.JS (CONTABILIDAD) ======= -->
+  <script>
+    const ctxContabilidad = document.getElementById('graficoContabilidad').getContext('2d');
+    const graficoContabilidad = new Chart(ctxContabilidad, {
+      type: 'bar',
+      data: {
+        labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'],
+        datasets: [{
+          label: 'Ingresos Netos ($)',
+          data: [350000, 420000, 390000, 510000],
+          backgroundColor: 'rgba(212, 175, 55, 0.7)',
+          borderColor: 'rgba(212, 175, 55, 1)',
+          borderWidth: 2,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'top' }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

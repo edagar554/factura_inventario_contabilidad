@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Miscelánea - Sistema REDCOO</title>
+  <link rel="stylesheet" href="./miscelanea.css">
+  <link rel="stylesheet" href="./both_miscelanea.css">
+  <!-- Seguridad, Control Silencioso de 10 Días y Aislamiento Tenant -->
+  <script src="TenantStorage.js" defer></script>
+  <script src="auth-tenant.js" defer></script>
+  <script src="both_miscelanea.js" defer></script>
+</head>
+<body>
+
+  <!-- Menú Lateral -->
+  <aside>
+    <div>
+      <div class="brand">🚀 Sistema REDCOO</div>
+
+      <!-- Indicador del Giro de Negocio Activo -->
+      <div class="tenant-badge-container">
+        <span id="badge-giro-activo" class="badge-giro">🏪 Miscelánea</span>
+      </div>
+
+      <!-- Menú Dinámico -->
+      <ul id="menu-dinamico" class="menu">
+        <!-- Rutas específicas de la Miscelánea -->
+        <div id="rutas-especificas-negocio">
+          <li><a href="inventario_miscelanea.html" class="nav-link" data-module="inventario">📦 Inventario</a></li>
+          <li><a href="grafico_inventario_miscelanea.html" class="nav-link sub-link" data-module="grafico-inventario">📈 Gráficos Inventario</a></li>
+          <li><a href="caja_miscelanea.html" class="nav-link" data-module="facturacion">🧾 Facturación / POS</a></li>
+        </div>
+
+        <!-- Contabilidad general -->
+        <div id="rutas-contabilidad-general">
+          <li><a href="contabilidad_miscelanea.html" class="nav-link" data-module="contabilidad">💰 Contabilidad</a></li>
+          <li><a href="grafico_contabilidad_miscelanea.html" class="nav-link sub-link" data-module="grafico-contabilidad">📈 Gráficos Contabilidad</a></li>
+        </div>
+      </ul>
+    </div>
+
+    <!-- Indicador de Tenant / Empresa activa -->
+    <div class="tenant-badge">
+      <div class="tenant-label">Estado de la Empresa:</div>
+      <strong id="lbl-tenant-name" class="tenant-name">Cargando...</strong>
+      <button id="btn-activar-nit" class="btn-tenant-action">Cambiar / Ingresar NIT</button>
+    </div>
+  </aside>
+
+  <!-- Contenido Principal -->
+  <main>
+    <header>
+      <h2 id="module-title">Miscelánea - Operación y Caja</h2>
+      <div class="user-info">
+        Usuario: <strong id="lbl-username">Admin</strong>
+      </div>
+    </header>
+
+    <!-- Contenedor donde se renderizan los módulos -->
+    <section id="app-viewport">
+      
+      <!-- Banner de Notificación Modo Demo -->
+      <div id="banner-demo-notificacion" class="banner-demo" style="display: none;">
+        ⚠️ Estás en <strong>Modo Demostración</strong>. Puedes probar todas las funciones, pero los cambios no se guardarán de forma permanente.
+      </div>
+
+      <!-- Tarjeta de Control Operativo de la Miscelánea -->
+      <div class="card card-bienvenida">
+        <div class="bienvenida-grid">
+          <div>
+            <h3>Control Operativo - Miscelánea</h3>
+            <p>Gestiona tu inventario diario, facturación rápida de papelería, variedades, regalos y detalles, y el control de caja sin salir de tu módulo.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZONA DE TRABAJO / SERVICIOS DE LA MISCELÁNEA -->
+      <div id="modulo-planes" class="modulo-planes-container">
+        <div class="planes-header">
+          <h2>Panel de Operaciones Diarias</h2>
+          <p>Acceso directo a las herramientas principales de tu miscelánea.</p>
+        </div>
+
+        <div class="planes-grid">
+          <div class="plan-card" onclick="window.location.href='caja_miscelanea.html'">
+            <h3>🧾 Caja POS Rápida</h3>
+            <p>Realiza ventas con lector de códigos o búsqueda directa de artículos y variedades y genera tickets impresos o por WhatsApp.</p>
+            <button type="button" class="btn-plan btn-pro">Abrir Caja</button>
+          </div>
+
+          <div class="plan-card" onclick="window.location.href='inventario_miscelanea.html'">
+            <h3>📦 Control de Stock</h3>
+            <p>Administra entradas, salidas, precios por mayor/detal y alertas de productos próximos a agotarse.</p>
+            <button type="button" class="btn-plan">Ver Inventario</button>
+          </div>
+
+          <div class="plan-card" onclick="window.location.href='contabilidad_miscelanea.html'">
+            <h3>💰 Cierre y Contabilidad</h3>
+            <p>Consulta ingresos diarios, gastos operativos y balances contables en tiempo real.</p>
+            <button type="button" class="btn-plan">Ver Caja / Contabilidad</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GANCHO COMERCIAL DE MARKETING -->
+      <div class="gancho-whatsapp">
+        <span class="gancho-titulo">📱 <strong>¡Control Total de tu Miscelánea!</strong></span>
+        <p>Recuerda que puedes volver al <strong><a href="index.html">Dashboard Principal</a></strong> en cualquier momento para gestionar licencias o ver los planes del Ecosistema REDCOO.</p>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="facturacion_miscelanea.js"></script>
+  <script src="pago_suscripcion.js"></script>
+
+ <!-- Botón y ventana del copiloto SARITA -->
+  <button type="button" id="bot-toggle-btn" class="bot-toggle-btn" aria-label="Abrir guía SARITA">
+    🧭 Tutorial de Navegacion
+  </button>
+
+  <div id="bot-window" class="bot-window hidden" role="dialog" aria-label="Asistente de navegación SARITA">
+    <div class="bot-header">
+      <span>🧭 SARITA - Miscelánea</span>
+      <button type="button" id="bot-close-btn" aria-label="Cerrar guía">✕</button>
+    </div>
+
+    <div id="bot-messages" class="bot-messages"></div>
+
+    <div class="bot-input-area">
+      <input type="text"
+             id="bot-input"
+             placeholder="Escribe tu duda (ej. cobrar, buscar, csv)..."
+             autocomplete="off">
+      <button type="button" id="bot-send">Enviar</button>
+    </div>
+  </div>
+
+</body> 
+</html>
