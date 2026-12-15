@@ -1,0 +1,373 @@
+/* ==========================================
+   ESTILOS DEL MÓDULO DE FACTURACIÓN / POS
+   ========================================== */
+
+body, button, input, select {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.pos-container {
+  padding: 24px;
+  background-color: #121212;
+  color: #e0e0e0;
+  min-height: 100vh;
+}
+
+.pos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #2a2a2a;
+  padding-bottom: 16px;
+}
+
+.pos-header h2 {
+  font-size: 1.5rem;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.pos-header p {
+  color: #888888;
+  font-size: 0.9rem;
+}
+
+.pos-actions-top {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-secondary {
+  background-color: #2a2a2a;
+  color: #ffffff;
+  border: 1px solid #444;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-secondary:hover {
+  background-color: #333;
+}
+
+.pos-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .pos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pos-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.input-search {
+  width: 100%;
+  background-color: #1e1e1e;
+  border: 1px solid #333333;
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-search:focus {
+  border-color: #d97706;
+}
+
+.productos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.producto-card {
+  background-color: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.producto-card:hover {
+  border-color: #d97706;
+  transform: translateY(-2px);
+}
+
+.prod-nombre {
+  font-weight: 600;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.prod-precio {
+  color: #10b981;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.prod-stock {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.pos-cart {
+  background-color: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 150px);
+}
+
+/* ==========================================
+   ESTILOS CORREGIDOS DEL TICKET DE VENTA (POS)
+   ========================================== */
+
+/* 1. Asegurar que el panel lateral del ticket mantenga su altura */
+.ticket-container,
+.cart-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 80vh; /* Controla la altura máxima total del panel */
+  background-color: #121212;
+  border-radius: 8px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #2a2a2a;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  flex-shrink: 0; /* Evita que la cabecera se encoja */
+}
+
+.cart-header h3 {
+  font-size: 1.1rem;
+  color: #ffffff;
+  margin: 0;
+}
+
+.cart-header span {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+/* 2. Lista de productos con scroll corregido y altura mínima */
+.cart-items-container {
+  flex: 1;
+  min-height: 200px; /* Evita que el contenedor colapse en 0px */
+  max-height: 350px; /* Limita la altura antes de mostrar scroll */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-right: 4px; /* Espacio para la barra de scroll */
+}
+
+.cart-empty-msg {
+  text-align: center;
+  color: #666;
+  margin: auto 0; /* Centra el mensaje verticalmente */
+  font-size: 0.9rem;
+}
+
+/* 3. Tarjeta de cada producto en el ticket */
+.cart-item {
+  background-color: #222;
+  padding: 10px 12px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  border: 1px solid #2a2a2a;
+}
+
+.cart-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cart-item-name {
+  color: #fff;
+  font-weight: 500;
+}
+
+.cart-item-price {
+  color: #10b981;
+  font-size: 0.85rem;
+}
+
+/* 4. Estilos de los botones (+ / -) dentro del ítem */
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-item-controls span {
+  color: #fff;
+  font-weight: bold;
+  font-size: 0.9rem;
+  min-width: 16px;
+  text-align: center;
+}
+
+.cart-item-controls .btn-cant {
+  background-color: #333;
+  color: #fff;
+  border: 1px solid #444;
+  border-radius: 4px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.cart-item-controls .btn-cant:hover {
+  background-color: #444;
+}
+
+/* 5. Resumen de totales */
+.cart-summary {
+  border-top: 1px solid #2a2a2a;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-shrink: 0; /* Mantiene fijos los totales abajo */
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #aaa;
+}
+
+.summary-row.total {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #ffffff;
+  border-top: 1px dashed #333;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.btn-primary-pos {
+  background-color: #d97706;
+  color: #ffffff;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  width: 100%;
+}
+
+.btn-primary-pos:hover:not(:disabled) {
+  background-color: #b45309;
+}
+
+.btn-primary-pos:disabled {
+  background-color: #333;
+  color: #666;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   ESTILOS DE IMPRESIÓN DEL TICKET (OCULTO EN PANTALLA)
+   ========================================== */
+.ticket-print-area {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #ticket-impresion, #ticket-impresion * {
+    visibility: visible;
+  }
+  #ticket-impresion {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm; /* Ancho estándar de impresora térmica */
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    color: #000;
+    background: #fff;
+    padding: 10px;
+  }
+  .ticket-header-print h2 {
+    font-size: 16px;
+    text-align: center;
+    margin: 0 0 5px 0;
+  }
+  .ticket-header-print p, .ticket-body-print p {
+    margin: 3px 0;
+    text-align: center;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+  .print-table th, .print-table td {
+    font-size: 11px;
+    text-align: left;
+    padding: 2px 0;
+  }
+  .print-table th:last-child, .print-table td:last-child {
+    text-align: right;
+  }
+  .print-totales {
+    text-align: right;
+    font-size: 12px;
+  }
+  .ticket-footer-text {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 11px;
+  }
+}
