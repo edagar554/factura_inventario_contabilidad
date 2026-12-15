@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nómina Electrónica | SaaS Multi-Tenant</title>
+  <link rel="stylesheet" href="nomina_electronica.css">
+</head>
+<body>
+
+  <!-- Encabezado principal del módulo -->
+  <header class="nomina-header">
+    <div class="nomina-header__info">
+      <h1>Nómina Electrónica</h1>
+      <p id="lblEmpresaActiva" class="nomina-header__empresa">Empresa: Cargando...</p>
+    </div>
+    <div class="nomina-header__badges">
+      <span id="badgeCupoEmpleados" class="badge badge--info">Empleados: 0 / 25 (Mín. 2)</span>
+      <span id="badgeEstadoDian" class="badge badge--warning">DIAN: Modo Preparación</span>
+    </div>
+  </header>
+
+  <!-- Barra de navegación por pestañas -->
+  <nav class="nomina-tabs" aria-label="Secciones de Nómina">
+    <button type="button" class="tab-btn active" data-tab="tab-empleados">1. Empleados y Acumulados</button>
+    <button type="button" class="tab-btn" data-tab="tab-liquidacion">2. Liquidación Automática</button>
+    <button type="button" class="tab-btn" data-tab="tab-prestaciones">3. Prestaciones y Certificados</button>
+    <button type="button" class="tab-btn" data-tab="tab-historial">4. Historial, Bancos y DIAN</button>
+    <button type="button" class="tab-btn" data-tab="tab-dashboard">5. Dashboard</button>
+  </nav>
+
+  <main class="nomina-container">
+
+    <!-- =========================================================
+         PESTAÑA 1: EMPLEADOS Y ACUMULADOS
+         ========================================================= -->
+    <section id="tab-empleados" class="tab-panel active">
+      <div class="grid-dos-columnas">
+
+        <!-- Formulario de registro/edición de empleado -->
+        <article class="card">
+          <div class="card__header">
+            <h2 id="tituloFormEmpleado">Registrar Empleado</h2>
+            <small>Plan PyME: de 2 a 25 empleados activos</small>
+          </div>
+
+          <form id="formEmpleado" class="form-grid">
+            <input type="hidden" id="empId">
+
+            <div class="form-group">
+              <label for="empTipoDoc">Tipo Documento</label>
+              <select id="empTipoDoc" required>
+                <option value="CC">Cédula de Ciudadanía (CC)</option>
+                <option value="CE">Cédula de Extranjería (CE)</option>
+                <option value="PPT">Permiso Protección Temporal (PPT)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="empDocumento">Número Documento *</label>
+              <input type="text" id="empDocumento" placeholder="Ej: 1036654321" required>
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="empNombre">Nombres y Apellidos *</label>
+              <input type="text" id="empNombre" placeholder="Ej: Carlos Andrés Gómez" required>
+            </div>
+
+            <div class="form-group">
+              <label for="empCargo">Cargo *</label>
+              <input type="text" id="empCargo" placeholder="Ej: Auxiliar Operativo" required>
+            </div>
+
+            <div class="form-group">
+              <label for="empTipoContrato">Tipo de Contrato</label>
+              <select id="empTipoContrato">
+                <option value="INDEFINIDO">Término Indefinido</option>
+                <option value="FIJO">Término Fijo</option>
+                <option value="OBRA_LABOR">Obra o Labor</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="empFechaIngreso">Fecha de Ingreso *</label>
+              <input type="date" id="empFechaIngreso" required>
+            </div>
+
+            <div class="form-group">
+              <label for="empSalario">Salario Básico Mensual (COP) *</label>
+              <input type="number" id="empSalario" min="1" step="1000" placeholder="Ej: 1750905" required>
+            </div>
+
+            <div class="form-group">
+              <label for="empAuxTransporte">¿Aplica Aux. Transporte?</label>
+              <select id="empAuxTransporte">
+                <option value="AUTO">Automático (Hasta 2 SMMLV)</option>
+                <option value="SI">Sí, incluir siempre</option>
+                <option value="NO">No aplica</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="empRiesgoArl">Nivel Riesgo ARL</label>
+              <select id="empRiesgoArl">
+                <option value="0.00522">Nivel I (0.522%)</option>
+                <option value="0.01044">Nivel II (1.044%)</option>
+                <option value="0.02436">Nivel III (2.436%)</option>
+                <option value="0.04350">Nivel IV (4.350%)</option>
+                <option value="0.06960">Nivel V (6.960%)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="empEps">EPS</label>
+              <input type="text" id="empEps" placeholder="Ej: Sura / Nueva EPS">
+            </div>
+
+            <div class="form-group">
+              <label for="empPension">Fondo de Pensión</label>
+              <input type="text" id="empPension" placeholder="Ej: Porvenir / Protección">
+            </div>
+
+            <div class="form-group">
+              <label for="empBanco">Banco</label>
+              <input type="text" id="empBanco" placeholder="Ej: Bancolombia / Nequi">
+            </div>
+
+            <div class="form-group">
+              <label for="empCuenta">Número de Cuenta</label>
+              <input type="text" id="empCuenta" placeholder="Ej: 3001234567">
+            </div>
+
+            <div class="form-group">
+              <label for="empTelefono">WhatsApp / Celular</label>
+              <input type="tel" id="empTelefono" placeholder="Ej: 573001234567">
+            </div>
+
+            <div class="form-group">
+              <label for="empCorreo">Correo Electrónico</label>
+              <input type="email" id="empCorreo" placeholder="empleado@correo.com">
+            </div>
+
+            <!-- Bloque de Captura de Acumulados Iniciales -->
+            <div class="form-divider form-group--full">
+              <span>Captura de Acumulados Previos (Opcional - Arrastre año en curso)</span>
+            </div>
+
+            <div class="form-group">
+              <label for="empAcumDiasVac">Días Vacaciones Pendientes</label>
+              <input type="number" id="empAcumDiasVac" min="0" step="0.5" value="0">
+            </div>
+
+            <div class="form-group">
+              <label for="empAcumCesantias">Cesantías Acumuladas (COP)</label>
+              <input type="number" id="empAcumCesantias" min="0" step="100" value="0">
+            </div>
+
+            <div class="form-group">
+              <label for="empAcumPrima">Base Prima Acumulada (COP)</label>
+              <input type="number" id="empAcumPrima" min="0" step="100" value="0">
+            </div>
+
+            <div class="form-group">
+              <label for="empEstado">Estado</label>
+              <select id="empEstado">
+                <option value="ACTIVO">Activo</option>
+                <option value="INACTIVO">Inactivo</option>
+              </select>
+            </div>
+
+            <div class="form-actions form-group--full">
+              <button type="submit" class="btn btn--primary" id="btnGuardarEmpleado">Guardar Empleado</button>
+              <button type="button" class="btn btn--secondary" id="btnCancelarEdicion">Limpiar</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Tabla de empleados registrados -->
+        <article class="card">
+          <div class="card__header">
+            <h2>Nómina de Personal</h2>
+            <input type="search" id="buscarEmpleado" class="input-search" placeholder="Buscar por nombre o cédula...">
+          </div>
+
+          <div id="alertaMinimoEmpleados" class="alerta alerta--warning">
+            Recuerda: este plan opera entre <strong>2 y 25 empleados activos</strong>. Agrega al menos 2 colaboradores para habilitar el cierre oficial.
+          </div>
+
+          <div class="table-responsive">
+            <table class="tabla-datos">
+              <thead>
+                <tr>
+                  <th>Documento</th>
+                  <th>Empleado / Cargo</th>
+                  <th>Salario Base</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyEmpleados">
+                <!-- Renderizado dinámico desde JS -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 2: LIQUIDACIÓN AUTOMÁTICA DE NÓMINA
+         ========================================================= -->
+    <section id="tab-liquidacion" class="tab-panel">
+      <article class="card">
+        <div class="card__header">
+          <h2>Liquidación Automática de Periodo</h2>
+          <div class="periodo-controles">
+            <label for="liqFrecuencia">Frecuencia:</label>
+            <select id="liqFrecuencia">
+              <option value="30">Mensual (30 días)</option>
+              <option value="15">Quincenal (15 días)</option>
+            </select>
+
+            <label for="liqPeriodo">Periodo:</label>
+            <input type="month" id="liqPeriodo">
+
+            <button type="button" id="btnCalcularNomina" class="btn btn--primary">Calcular Nómina</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="tabla-datos">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Días Trab.</th>
+                <th>Salario Prop.</th>
+                <th>Aux. Transp.</th>
+                <th>Horas Ext / Bonos</th>
+                <th>Salud (4%)</th>
+                <th>Pensión (4%)</th>
+                <th>Otras Ded.</th>
+                <th>Neto a Pagar</th>
+                <th>Comprobante</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLiquidacion">
+              <!-- Renderizado dinámico de liquidación -->
+            </tbody>
+            <tfoot>
+              <tr class="fila-totales">
+                <td colspan="2"><strong>TOTALES PERIODO</strong></td>
+                <td id="totSalario">$0</td>
+                <td id="totAuxilio">$0</td>
+                <td id="totExtras">$0</td>
+                <td id="totSalud">$0</td>
+                <td id="totPension">$0</td>
+                <td id="totOtrasDed">$0</td>
+                <td id="totNeto"><strong>$0</strong></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="acciones-barra">
+          <button type="button" id="btnGuardarLiquidacion" class="btn btn--success">Guardar y Cerrar Nómina del Periodo</button>
+          <button type="button" id="btnExportarCsvNomina" class="btn btn--secondary">Exportar Excel / CSV</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 3: PRESTACIONES Y CERTIFICADOS (Base lista para Fase 2)
+         ========================================================= -->
+    <section id="tab-prestaciones" class="tab-panel">
+      <article class="card">
+        <div class="card__header">
+          <h2>Prestaciones Sociales y Certificado Laboral</h2>
+          <span class="badge badge--info">Fase 2 en construcción</span>
+        </div>
+        <p class="texto-guia">Aquí integraremos la liquidación automática y manual de <strong>Prima de Servicios, Cesantías, Intereses a las Cesantías, Libro de Vacaciones, Liquidación de Contratos</strong> y la generación en PDF del <strong>Certificado Laboral</strong> usando los acumulados de cada empleado.</p>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 4: HISTORIAL, BANCOS Y DIAN (Base lista para Fase 3)
+         ========================================================= -->
+    <section id="tab-historial" class="tab-panel">
+      <article class="card">
+        <div class="card__header">
+          <h2>Historial de Nóminas, Archivo Plano Bancos, PILA y DIAN</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="tabla-datos">
+            <thead>
+              <tr>
+                <th>Periodo</th>
+                <th>Frecuencia</th>
+                <th>Empleados Liq.</th>
+                <th>Total Pagado</th>
+                <th>Estado DIAN</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHistorialNominas">
+              <!-- Historial guardado en localStorage -->
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 5: DASHBOARD (Base lista para Fase 3)
+         ========================================================= -->
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span>Empleados Activos</span>
+          <strong id="kpiEmpleadosActivos">0 / 25</strong>
+        </article>
+        <article class="kpi-card">
+          <span>Costo Nómina Mensual Est.</span>
+          <strong id="kpiCostoMensual">$0</strong>
+        </article>
+        <article class="kpi-card">
+          <span>Nóminas Cerradas</span>
+          <strong id="kpiNominasCerradas">0</strong>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal para vista previa e impresión de desprendible de pago -->
+  <div id="modalDesprendible" class="modal" aria-hidden="true">
+    <div class="modal__contenido">
+      <div class="modal__header">
+        <h3>Comprobante de Pago de Nómina</h3>
+        <button type="button" id="btnCerrarModal" class="btn-cerrar">&times;</button>
+      </div>
+      <div id="contenidoDesprendible" class="desprendible-box">
+        <!-- Se llena dinámicamente -->
+      </div>
+      <div class="modal__footer">
+        <button type="button" id="btnImprimirDesprendible" class="btn btn--primary">Imprimir / Guardar PDF</button>
+        <button type="button" id="btnEnviarWhatsappDesprendible" class="btn btn--success">Enviar por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="nomina_config.js"></script>
+  <script src="nomina_electronica.js"></script>
+</body>
+</html>

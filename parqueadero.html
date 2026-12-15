@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="saas-platform" content="SAAS tenant">
+    <meta name="saas-module" content="parqueadero">
+    <meta name="saas-tenant" content="lupita">
+    <title>Sistema de Parqueadero | SaaS Tenant</title>
+    <link rel="stylesheet" href="lupita.css">
+    <link rel="stylesheet" href="both_lupita.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 Control de Parqueadero </h1>
+
+    <div class="resumen-total">
+        <div class="resumen-card">
+            <span>Total Automóviles</span>
+            <h2 id="sumaAutomoviles">$ 0</h2>
+        </div>
+        <div class="resumen-card">
+            <span>Total Motos</span>
+            <h2 id="sumaMotos">$ 0</h2>
+        </div>
+        <div class="resumen-card total-dia">
+            <span>Gran Total del Día</span>
+            <h1 id="sumaTotal">$ 0</h1>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="input-box">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha">
+        </div>
+        <div class="input-box">
+            <label for="cliente">Cliente (Nombre/Apellido)</label>
+            <input type="text" id="cliente" placeholder="Ingrese nombre y apellido">
+        </div>
+        <div class="input-box">
+            <label for="placa"># Placa</label>
+            <input type="text" id="placa" placeholder="Ingrese la placa">
+        </div>
+        <div class="input-box">
+            <label for="ingresoAutomoviles">Ingreso Automóvil</label>
+            <input type="number" id="ingresoAutomoviles" placeholder="$ 0.00">
+        </div>
+        <div class="input-box">
+            <label for="ingresoMotos">Ingreso Moto</label>
+            <input type="number" id="ingresoMotos" placeholder="$ 0.00">
+        </div>
+        <button type="button" onclick="registrarDatos()" class="btn-save">Guardar Registro</button>
+        <button type="button" onclick="imprimirTicket()" class="btn-ticket">
+            🧾 Imprimir Ticket
+        </button>
+        <button type="button" onclick="toggleConfigTicket()" class="btn-config-ticket">
+            ⚙️ Personalizar Ticket
+        </button>
+    </div>
+
+    <div id="panelConfigTicket" class="ticket-config-panel hidden">
+        <h3>⚙️ Personalización del Ticket (SaaS)</h3>
+        <div class="ticket-config-grid">
+            <div class="input-box">
+                <label for="cfgNombreNegocio">Nombre del Parqueadero</label>
+                <input type="text" id="cfgNombreNegocio" placeholder="Ej: Parqueadero Lupita">
+            </div>
+            <div class="input-box">
+                <label for="cfgNit">NIT / Identificación</label>
+                <input type="text" id="cfgNit" placeholder="Ej: NIT 900.123.456-7">
+            </div>
+            <div class="input-box">
+                <label for="cfgDireccion">Dirección / Teléfono</label>
+                <input type="text" id="cfgDireccion" placeholder="Ej: Cra 45 # 12-30 • Itagüí">
+            </div>
+            <div class="input-box">
+                <label for="cfgTituloTicket">Encabezado del Ticket</label>
+                <input type="text" id="cfgTituloTicket" placeholder="Ej: Ticket de Ingreso">
+            </div>
+            <div class="input-box">
+                <label for="cfgMensajePie">Mensaje Final</label>
+                <input type="text" id="cfgMensajePie" placeholder="Ej: Gracias por su visita">
+            </div>
+        </div>
+        <div class="ticket-config-actions">
+            <button type="button" onclick="guardarConfigTicket()" class="btn-save">Guardar Plantilla</button>
+            <button type="button" onclick="restablecerConfigTicket()" class="btn-ticket">Restablecer por Defecto</button>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-box">
+            <canvas id="graficaBarras"></canvas>
+        </div>
+        <div class="chart-box">
+            <canvas id="graficaPastel"></canvas>
+        </div>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="buscador" placeholder="🔍 Buscar por placa, cliente o fecha...">
+    </div>
+
+    <h3>Historial de Movimientos Detallado</h3>
+    <div class="table-wrapper">
+        <table id="tablaHistorial">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Placa</th>
+                    <th>Automóviles</th>
+                    <th>Motos</th>
+                    <th>Total</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="actions">
+        <button type="button" onclick="cerrarCaja()" class="btn-cierre">
+            🔒 Cerrar Caja
+        </button>
+        <button type="button" onclick="exportarExcel()" class="btn-excel">
+            Descargar Reporte Excel 📊
+        </button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="lupita.js"></script>
+<script src="both_lupita.js"></script>
+
+<!-- Botón flotante del Copiloto SARITA -->
+<button type="button" id="bot-toggle-btn" class="bot-toggle-btn" title="Abrir tutorial de navegación SARITA">
+    <span class="bot-toggle-icon">🧭</span>
+    <span class="bot-toggle-label">Tutorial de navegacion </span>
+</button>
+
+<!-- Ventana del Copiloto SARITA -->
+<div id="bot-window" class="bot-window hidden">
+    <div class="bot-header">
+        <span>🧭 SARITA • Tutorial Parqueadero</span>
+        <button type="button" id="bot-close-btn" class="bot-close-btn" title="Cerrar guía">✕</button>
+    </div>
+    <div id="bot-messages" class="bot-messages"></div>
+    <div class="bot-input-area">
+        <input type="text" id="bot-input" placeholder="Ej: cerrar caja, ticket, excel...">
+        <button type="button" id="bot-send" class="bot-send-btn">Enviar</button>
+    </div>
+</div>
+
+<a href="index.html" class="btn-volver-al-inicio">← Volver al inicio</a>
+</body>
+</html>

@@ -1,0 +1,632 @@
+
+/* =====================================================
+   EDGAR SAAS TENANT
+   FACTURACIÓN ELECTRÓNICA DIAN
+   Diseño oscuro + dorado + verde pastel
+===================================================== */
+
+/* VARIABLES GENERALES */
+
+:root {
+  --fe-bg: #100d12;
+  --fe-container: #19151d;
+  --fe-card: #211b25;
+  --fe-card-hover: #29222e;
+
+  --fe-gold: #d4af37;
+  --fe-gold-light: #f1d77a;
+
+  --fe-green: #b8d8bd;
+  --fe-green-dark: #7da88a;
+
+  --fe-text: #f4f0e8;
+  --fe-muted: #aaa1ad;
+
+  --fe-border: rgba(212, 175, 55, 0.22);
+  --fe-danger: #e58b8b;
+  --fe-success: #9dd6a8;
+
+  --fe-radius: 14px;
+  --fe-shadow: 0 8px 25px rgba(0, 0, 0, 0.28);
+}
+
+
+/* RESET */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(212, 175, 55, 0.07),
+      transparent 35%
+    ),
+    var(--fe-bg);
+
+  color: var(--fe-text);
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+
+/* CONTENEDOR PRINCIPAL */
+
+.fe-container {
+  width: min(1400px, 95%);
+  margin: 0 auto;
+  padding: 30px 0 40px;
+}
+
+
+/* =====================================================
+   ENCABEZADO
+===================================================== */
+
+.fe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+
+  padding: 22px 28px;
+  margin-bottom: 28px;
+
+  background: linear-gradient(
+    135deg,
+    #211923,
+    #17131b
+  );
+
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+  box-shadow: var(--fe-shadow);
+}
+
+.fe-brand h1 {
+  color: var(--fe-gold);
+  font-size: 27px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+
+.fe-brand h1 span {
+  color: var(--fe-green);
+}
+
+.fe-brand p {
+  color: var(--fe-muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.fe-header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+
+/* =====================================================
+   PANEL DE ESTADO
+===================================================== */
+
+.fe-status-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+
+  padding: 25px;
+  margin-bottom: 25px;
+
+  background: linear-gradient(
+    120deg,
+    rgba(212, 175, 55, 0.10),
+    rgba(184, 216, 189, 0.06)
+  );
+
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+}
+
+.fe-status-panel h2 {
+  color: var(--fe-gold-light);
+  font-size: 23px;
+  margin-bottom: 7px;
+}
+
+.fe-status-panel p {
+  color: var(--fe-muted);
+  font-size: 14px;
+}
+
+.fe-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 10px 15px;
+  border-radius: 30px;
+
+  background: rgba(184, 216, 189, 0.09);
+  border: 1px solid rgba(184, 216, 189, 0.25);
+
+  color: var(--fe-green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fe-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fe-gold);
+}
+
+
+/* =====================================================
+   DASHBOARD / INDICADORES
+===================================================== */
+
+.fe-dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.fe-stat-card {
+  padding: 22px;
+  text-align: center;
+
+  background: var(--fe-card);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+
+  box-shadow: var(--fe-shadow);
+  transition: 0.25s ease;
+}
+
+.fe-stat-card:hover {
+  transform: translateY(-4px);
+  background: var(--fe-card-hover);
+  border-color: var(--fe-gold);
+}
+
+.fe-stat-card > span {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 9px;
+}
+
+.fe-stat-card h3 {
+  color: var(--fe-muted);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.fe-stat-card strong {
+  color: var(--fe-gold);
+  font-size: 27px;
+}
+
+
+/* =====================================================
+   TARJETAS PRINCIPALES
+===================================================== */
+
+.fe-card {
+  padding: 28px;
+  margin-bottom: 28px;
+
+  background: var(--fe-container);
+  border: 1px solid var(--fe-border);
+  border-radius: var(--fe-radius);
+
+  box-shadow: var(--fe-shadow);
+}
+
+.fe-section-title {
+  margin-bottom: 24px;
+  padding-bottom: 15px;
+
+  border-bottom: 1px solid var(--fe-border);
+}
+
+.fe-section-title h2 {
+  color: var(--fe-gold);
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+
+.fe-section-title h3 {
+  color: var(--fe-green);
+  font-size: 18px;
+}
+
+.fe-section-title p {
+  color: var(--fe-muted);
+  font-size: 13px;
+}
+
+.fe-subtitle {
+  margin-top: 32px;
+}
+
+
+/* =====================================================
+   FORMULARIOS
+===================================================== */
+
+.fe-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.fe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fe-field label {
+  color: var(--fe-green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fe-field input,
+.fe-field select {
+  width: 100%;
+  min-height: 45px;
+
+  padding: 11px 13px;
+
+  color: var(--fe-text);
+  background: #110e14;
+
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 9px;
+
+  outline: none;
+  font-size: 14px;
+
+  transition: 0.25s ease;
+}
+
+.fe-field input::placeholder {
+  color: #77717d;
+}
+
+.fe-field input:focus,
+.fe-field select:focus {
+  border-color: var(--fe-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.10);
+}
+
+.fe-field select option {
+  background: #211b25;
+  color: var(--fe-text);
+}
+
+
+/* =====================================================
+   TABLAS
+===================================================== */
+
+.fe-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 20px;
+
+  border: 1px solid var(--fe-border);
+  border-radius: 10px;
+}
+
+.fe-table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+}
+
+.fe-table thead {
+  background: #302536;
+}
+
+.fe-table th {
+  padding: 15px 12px;
+
+  color: var(--fe-gold-light);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+
+  white-space: nowrap;
+}
+
+.fe-table td {
+  padding: 14px 12px;
+
+  color: var(--fe-text);
+  font-size: 13px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fe-table tbody tr {
+  transition: 0.2s ease;
+}
+
+.fe-table tbody tr:hover {
+  background: rgba(184, 216, 189, 0.05);
+}
+
+.fe-table tbody td[colspan] {
+  text-align: center;
+  padding: 25px;
+  color: var(--fe-muted);
+}
+
+
+/* =====================================================
+   TOTALES
+===================================================== */
+
+.fe-totales {
+  width: min(100%, 390px);
+  margin: 25px 0 25px auto;
+  padding: 20px;
+
+  background: #18131b;
+  border: 1px solid var(--fe-border);
+  border-radius: 12px;
+}
+
+.fe-totales > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 10px 0;
+
+  color: var(--fe-muted);
+  font-size: 14px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fe-totales strong {
+  color: var(--fe-text);
+  white-space: nowrap;
+}
+
+.fe-totales .fe-total-final {
+  margin-top: 8px;
+  padding-top: 17px;
+
+  border-bottom: none;
+
+  color: var(--fe-green);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.fe-total-final strong {
+  color: var(--fe-gold-light);
+  font-size: 22px;
+}
+
+
+/* =====================================================
+   BOTONES
+===================================================== */
+
+.fe-btn-primary,
+.fe-btn-secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 11px 20px;
+
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.fe-btn-primary {
+  color: #17120b;
+  background: linear-gradient(
+    135deg,
+    var(--fe-gold-light),
+    var(--fe-gold)
+  );
+
+  border: 1px solid var(--fe-gold);
+}
+
+.fe-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 18px rgba(212, 175, 55, 0.25);
+}
+
+.fe-btn-secondary {
+  color: var(--fe-green);
+  background: rgba(184, 216, 189, 0.06);
+
+  border: 1px solid rgba(184, 216, 189, 0.35);
+}
+
+.fe-btn-secondary:hover {
+  background: rgba(184, 216, 189, 0.15);
+  border-color: var(--fe-green);
+}
+
+.fe-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+
+/* =====================================================
+   MENSAJES INFORMATIVOS
+===================================================== */
+
+.fe-disclaimer {
+  margin-top: 22px;
+  padding: 14px;
+
+  color: var(--fe-muted);
+  background: rgba(212, 175, 55, 0.05);
+
+  border-left: 3px solid var(--fe-gold);
+  border-radius: 5px;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* =====================================================
+   PIE DE PÁGINA
+===================================================== */
+
+.fe-footer {
+  padding: 25px 10px;
+  text-align: center;
+
+  border-top: 1px solid var(--fe-border);
+}
+
+.fe-footer p {
+  color: var(--fe-muted);
+  font-size: 12px;
+  margin: 5px 0;
+}
+
+.fe-footer p:first-child {
+  color: var(--fe-gold);
+  font-weight: 700;
+}
+
+
+/* =====================================================
+   RESPONSIVE TABLET
+===================================================== */
+
+@media (max-width: 950px) {
+
+  .fe-dashboard {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .fe-container {
+    width: 94%;
+  }
+
+}
+
+
+/* =====================================================
+   RESPONSIVE MÓVILES
+===================================================== */
+
+@media (max-width: 600px) {
+
+  .fe-container {
+    width: 94%;
+    padding-top: 15px;
+  }
+
+  .fe-header {
+    padding: 18px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fe-header-actions {
+    width: 100%;
+  }
+
+  .fe-header-actions button {
+    width: 100%;
+  }
+
+  .fe-brand h1 {
+    font-size: 23px;
+  }
+
+  .fe-status-panel {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .fe-status-panel h2 {
+    font-size: 19px;
+  }
+
+  .fe-dashboard {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .fe-stat-card {
+    padding: 15px 8px;
+  }
+
+  .fe-stat-card h3 {
+    font-size: 11px;
+  }
+
+  .fe-stat-card strong {
+    font-size: 23px;
+  }
+
+  .fe-card {
+    padding: 17px;
+  }
+
+  .fe-section-title h2 {
+    font-size: 18px;
+  }
+
+  .fe-form-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .fe-actions {
+    flex-direction: column;
+  }
+
+  .fe-actions button {
+    width: 100%;
+  }
+
+  .fe-btn-primary,
+  .fe-btn-secondary {
+    width: 100%;
+  }
+
+  .fe-totales {
+    width: 100%;
+  }
+
+}

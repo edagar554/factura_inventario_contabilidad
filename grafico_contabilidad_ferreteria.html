@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de Contabilidad - Ferretería</title>
+    <link rel="stylesheet" href="graficos_contabilidad_ferreteria.css">
+    
+</head>
+<body>
+
+    <div class="header-reporte">
+        <a href="facturacion_ferreteria.html" class="btn-volver">⬅ Volver a la Caja</a>
+        <h2>📊 Reporte Operativo de Contabilidad - Ferretería</h2>
+        <p class="subtitulo-reporte">Comparativa de Compras, Ventas y Utilidad Real</p>
+    </div>
+
+    <div class="chart-container">
+        <h3>📈 Balance General: Ventas vs Compras</h3>
+        <canvas id="graficaContabilidad"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h3>💸 Inversión / Gasto por Producto o Categoría (Compras)</h3>
+        <canvas id="graficaGastos"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h3>🛠️ Unidades Movidas por Producto</h3>
+        <canvas id="graficaUnidades"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="grafico_contabilidad_ferreteria.js"></script> 
+</body>
+</html>

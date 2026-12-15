@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo de Inventario - Ferretería SaaS</title>
+
+  <link rel="stylesheet" href="./inventario_ferreteria.css">
+  <script src="auth-tenant.js" defer></script>
+  <script src="inventario_ferreteria.js" defer></script>
+</head>
+<body>
+
+  <main class="inventario-container">
+    <!-- Encabezado del Módulo -->
+    <header class="inventario-header">
+      <div>
+        <h2>Módulo de Inventario - Ferretería</h2>
+        <p>Gestión de productos, existencias y precios</p>
+      </div>
+
+      <div class="inventario-acciones-top">
+        <a href="ferreteria.html" class="btn-ferreteria-link">⬅️ Volver-al-inicio</a>
+        <a href="grafico_inventario_ferreteria.html" class="btn-graficos-link">📊 Ver Gráficos</a>
+        <button type="button" id="btn-nuevo-producto" class="btn-primary">+ Nuevo Producto</button>
+      </div>
+    </header>
+
+    <!-- Barra de Filtros y Buscador -->
+    <section class="inventario-toolbar">
+      <input type="text" id="buscar-producto" placeholder="Buscar por código o nombre..." class="input-search">
+      <select id="filtrar-categoria" class="select-filter">
+        <option value="">Todas las categorías</option>
+        <option value="herramientas">Herramientas</option>
+        <option value="construccion">Construcción</option>
+        <option value="electricidad">Electricidad</option>
+        <option value="plomeria">Plomería</option>
+        <option value="tornilleria">Tornillería</option>
+        <option value="general">General</option>
+      </select>
+    </section>
+
+    <!-- Tarjetas de Resumen Rápido -->
+    <section class="inventario-stats">
+      <div class="stat-card">
+        <span class="stat-title">Total Productos</span>
+        <span class="stat-value" id="stat-total-prod">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">Bajo Stock</span>
+        <span class="stat-value warning" id="stat-bajo-stock">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">Valor del Inventario</span>
+        <span class="stat-value" id="stat-valor-total">$0</span>
+      </div>
+    </section>
+
+    <!-- Tabla de Productos -->
+    <section class="tabla-container">
+      <table class="tabla-inventario">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Precio Compra</th>
+            <th>Precio Venta</th>
+            <th>Stock</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-inventario-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <dialog id="modal-producto" class="modal-inventario">
+    <form id="form-producto" method="dialog">
+      <h3 id="modal-titulo">Registrar Nuevo Producto</h3>
+
+      <div class="form-container">
+        <!-- Bloque del Lector de Código de Barras -->
+        <div class="form-group">
+          <label for="prod-codigo-barras">Código de Barras</label>
+          <div class="codigo-barras-grupo">
+            <input type="text"
+                   id="prod-codigo-barras"
+                   name="codigo_barras"
+                   placeholder="Escanea con el lector..."
+                   autofocus
+                   autocomplete="off"
+                   required>
+            <button type="button" id="btn-generar-codigo" class="btn-secondary" title="Generar código interno">🎲 Auto</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="prod-nombre">Nombre del Producto</label>
+          <input type="text" id="prod-nombre" name="nombre" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-categoria">Categoría</label>
+            <select id="prod-categoria" name="categoria" required>
+              <option value="herramientas">Herramientas</option>
+              <option value="construccion">Construcción</option>
+              <option value="electricidad">Electricidad</option>
+              <option value="plomeria">Plomería</option>
+              <option value="tornilleria">Tornillería</option>
+              <option value="general" selected>General</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-precio-compra">Precio Compra ($)</label>
+            <input type="number" id="prod-precio-compra" name="precio_compra" min="0" step="0.01" value="0" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-precio">Precio Venta ($)</label>
+            <input type="number" id="prod-precio" name="precio" min="0" step="0.01" required>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-stock">Stock Inicial</label>
+            <input type="number" id="prod-stock" name="stock" min="0" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-cancelar-modal" class="btn-secondary">Cancelar</button>
+        <button type="submit" class="btn-primary-pos">Guardar Producto</button>
+      </div>
+    </form>
+  </dialog>
+
+<script src="inventario_ferreteria.js"</script>
+
+</body>
+</html>

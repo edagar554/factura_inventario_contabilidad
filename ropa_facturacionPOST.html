@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Moda POS | Tienda, Caja-Facturación</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="menu.css">
+    <link rel="stylesheet" href="ropa_facturacion.css">
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR SAAS / TENANT -->
+    <header class="saas-header">
+        <div class="container header-wrapper">
+            <div class="brand-area">
+                <img src="imagenes/portada1.jpg" alt="Logo" class="brand-logo" id="tenantLogo">
+                <div>
+                    <h1 id="tenantName" class="brand-title">Tu Marca Moda</h1>
+                    <span class="tenant-badge" id="tenantRoleBadge">Facturación y Gestión</span>
+                </div>
+            </div>
+
+            <!-- NAVEGACIÓN ENTRE ARCHIVOS INDEPENDIENTES -->
+            <nav class="saas-nav" id="adminNav" aria-label="Módulos del sistema">
+                <a href="ropa.html" class="nav-link">🛍️ Vitrina Ropa</a>
+                <a href="inventario_ropa.html" class="nav-link">👗 Inventario Ropa</a>
+                <a href="contabilidad_ropa.html" class="nav-link">📊 Contabilidad Ropa</a>
+            </nav>
+
+            <!-- ACCIONES RÁPIDAS -->
+            <div class="header-actions">
+                <button type="button" class="btn-outline-sm" id="btnOpenTicketConfigModal">🎨 Personalizar Ticket</button>
+                <button type="button" class="cart-btn" id="openWebCartBtn">
+                    🛒 <span id="cart-count" class="badge">0</span>
+                    <span id="cart-total-display">$0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MÓDULO 1: TIENDA PÚBLICA (CATÁLOGO DINÁMICO PARA CLIENTES)
+         ========================================================= -->
+    <main id="view-tienda" class="view-section active">
+        <section class="hero-banner">
+            <div class="container hero-inner">
+                <span class="pill-tag">COLECCIÓN ACTUAL</span>
+                <h2>Energía en cada movimiento</h2>
+                <p>Moda deportiva y lencería de alto rendimiento. Elige tu talla y pide directo.</p>
+                <div class="search-bar-hero">
+                    <input type="text" id="publicSearchInput" placeholder="jeans camisas camisetas blusas conjuntos ropa deportiva vestidos dama lenceria">
+                    <select id="publicCategoryFilter">
+                        <option value="todos">Todas las categorías</option>
+                        <option value="jeans">jeans</option>
+                        <option value="camisas">camisas</option>
+                        <option value="camisetas">camisetas</option>
+                        <option value="blusas">blusas</option>
+                        <option value="conjuntos">conjuntos</option>
+                        <option value="ropa deportiva">ropa deportiva</option>
+                        <option value="vestidos dama">vestidos dama</option>
+                        <option value="lenceria">lenceria</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section class="container catalog-section">
+            <div id="publicProductGrid" class="product-grid">
+                <!-- Se llena dinámicamente con las tarjetas creadas por el usuario -->
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         MÓDULO 2: CAJA REGISTRADORA POS (VENTA EN MOSTRADOR)
+         ========================================================= -->
+    <section id="view-pos" class="view-section container">
+        <!-- BARRA DE CONTROL DE TURNO / CAJA -->
+        <div class="card-box shift-control-bar">
+            <div>
+                <h2>🧾 Punto de Venta (POS) y Turno de Caja</h2>
+                <p class="shift-status-text">
+                    Estado actual: <strong id="posCashStatusLabel">Caja Cerrada</strong> · Base: <strong id="posCashBaseDisplay">$0</strong>
+                </p>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="btnOpenShiftModal" class="btn-success">🔓 Abrir Caja</button>
+                <button type="button" id="btnCloseShiftModal" class="btn-danger-outline">🔒 Cerrar Caja</button>
+                <button type="button" id="btnReprintLastTicket" class="btn-secondary">🖨️ Reimprimir Último Ticket</button>
+                <button type="button" id="btnExportSalesExcel" class="btn-secondary">📊 Descargar a Excel</button>
+            </div>
+        </div>
+
+        <div class="pos-layout">
+            <!-- IZQUIERDA: SELECTOR RÁPIDO DE PRENDAS -->
+            <div class="pos-catalog-panel">
+                <div class="panel-header">
+                    <h3>Catálogo Rápido de Venta</h3>
+                    <input type="text" id="posSearchInput" class="input-field" placeholder="🔍 Buscar prenda por nombre o categoría...">
+                </div>
+                <div id="posProductGrid" class="pos-grid">
+                    <!-- Tarjetas compactas para toque rápido en caja -->
+                </div>
+            </div>
+
+            <!-- DERECHA: TICKET DE FACTURACIÓN ACTUAL -->
+            <div class="pos-ticket-panel">
+                <h3>Venta Actual</h3>
+                <div class="pos-items-list" id="posItemsList">
+                    <p class="empty-msg">Selecciona prendas para facturar</p>
+                </div>
+
+                <div class="pos-totals-box">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <strong id="posSubtotal">$0</strong>
+                    </div>
+                    <div class="total-row">
+                        <span>Descuento ($):</span>
+                        <input type="number" id="posDiscount" value="0" min="0" class="input-mini">
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>TOTAL A COBRAR:</span>
+                        <strong id="posGrandTotal">$0</strong>
+                    </div>
+
+                    <div class="payment-controls">
+                        <label for="posPaymentMethod">Método de Pago:</label>
+                        <select id="posPaymentMethod" class="input-field">
+                            <option value="Efectivo">💵 Efectivo</option>
+                            <option value="Nequi / Daviplata">📱 Nequi / Daviplata</option>
+                            <option value="Transferencia Bancolombia">🏦 Transferencia</option>
+                            <option value="Tarjeta / Wompi">💳 Tarjeta / Wompi</option>
+                        </select>
+
+                        <div class="cash-box">
+                            <input type="number" id="posCashReceived" placeholder="Efectivo recibido ($)" class="input-field">
+                            <div class="change-display">Devuelta: <strong id="posChange">$0</strong></div>
+                        </div>
+
+                        <input type="text" id="posCustomerName" placeholder="Cliente (Opcional - Mostrador)" class="input-field">
+                        <input type="tel" id="posCustomerPhone" placeholder="WhatsApp cliente (para enviar recibo)" class="input-field">
+                    </div>
+
+                    <div class="pos-actions">
+                        <button type="button" id="btnCompletePosSale" class="btn-success btn-block">✅ Facturar e Imprimir Ticket</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORIAL DE FACTURAS Y MOVIMIENTOS -->
+        <div class="card-box mt-20">
+            <h3>🧾 Historial de Facturas y Pedidos</h3>
+            <div class="table-responsive">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th># Factura</th>
+                            <th>Fecha / Hora</th>
+                            <th>Canal</th>
+                            <th>Cliente</th>
+                            <th>Detalle Prendas</th>
+                            <th>Método Pago</th>
+                            <th>Total</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         MODALES DEL SISTEMA
+         ========================================================= -->
+
+    <!-- 1. MODAL CREAR / EDITAR TARJETA DE PRENDA -->
+    <div id="productFormModal" class="modal hidden">
+        <div class="modal-card">
+            <button type="button" class="close-modal" data-close="productFormModal">✖</button>
+            <h3 id="productModalTitle">➕ Nueva Prenda en Catálogo</h3>
+            <form id="productCrudForm" class="saas-form">
+                <input type="hidden" id="prodId">
+
+                <div class="form-group">
+                    <label for="prodName">Nombre de la Prenda *</label>
+                    <input type="text" id="prodName" placeholder="Ej: Leggings High Compression" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prodCategory">Categoría *</label>
+                        <select id="prodCategory" required>
+                            <option value="jeans">jeans</option>
+                            <option value="camisas">camisas</option>
+                            <option value="camisetas">camisetas</option>
+                            <option value="blusas">blusas</option>
+                            <option value="conjuntos">conjuntos</option>
+                            <option value="ropa deportiva">ropa deportiva</option>
+                            <option value="vestidos dama">vestidos dama</option>
+                            <option value="lenceria">lenceria</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodMaterial">Material / Tela</label>
+                        <input type="text" id="prodMaterial" placeholder="Ej: Nylon + Spandex">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prodCost">Costo de Compra ($ COP) *</label>
+                        <input type="number" id="prodCost" placeholder="Ej: 75000" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodPrice">Precio de Venta ($ COP) *</label>
+                        <input type="number" id="prodPrice" placeholder="Ej: 149900" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prodSizes">Tallas (separadas por coma) *</label>
+                        <input type="text" id="prodSizes" value="S, M, L, XL" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodStock">Stock Inicial (Unidades) *</label>
+                        <input type="number" id="prodStock" value="10" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prodImage">Imagen (URL o ruta local ej: imagenes/imagen1.jpg)</label>
+                    <input type="text" id="prodImage" value="imagenes/imagen1.jpg" required>
+                    <input type="file" id="prodImageFile" accept="image/*" class="file-input-sm">
+                </div>
+
+                <div class="form-group">
+                    <label for="prodDesc">Descripción corta</label>
+                    <input type="text" id="prodDesc" placeholder="Moldea tu figura y brinda máximo soporte.">
+                </div>
+
+                <button type="submit" class="btn-primary btn-block">💾 Guardar Tarjeta en Tienda</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. MODAL CARRITO TIENDA PÚBLICA (WHATSAPP) -->
+    <div id="orderModal" class="modal hidden">
+        <div class="modal-card">
+            <button type="button" class="close-modal" data-close="orderModal">✖</button>
+            <h3>🛍️ Tu Pedido Online</h3>
+            <div id="orderSummary" class="order-summary"></div>
+            <form id="whatsappForm" class="saas-form">
+                <div class="form-group">
+                    <input type="text" id="custName" class="input-field" placeholder="Tu Nombre Completo" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="custAddress" class="input-field" placeholder="Dirección y Ciudad de entrega" required>
+                </div>
+                <button type="submit" class="btn-success btn-block">📲 Enviar Pedido por WhatsApp</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. MODAL TICKET TÉRMICO DE FACTURA (POS) -->
+    <div id="ticketModal" class="modal hidden">
+        <div class="modal-card ticket-modal-card">
+            <button type="button" class="close-modal" data-close="ticketModal">✖</button>
+            <div id="thermalTicketContent" class="thermal-ticket">
+                <!-- Ticket listo para imprimir en 58mm/80mm o enviar por WhatsApp -->
+            </div>
+            <div class="ticket-modal-actions">
+                <button type="button" id="btnPrintTicket" class="btn-primary">🖨️ Imprimir Ticket</button>
+                <button type="button" id="btnSendTicketWhatsapp" class="btn-success">📲 Enviar por WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MODAL ABRIR / CERRAR CAJA -->
+    <div id="shiftModal" class="modal hidden">
+        <div class="modal-card">
+            <button type="button" class="close-modal" data-close="shiftModal">✖</button>
+            <h3 id="shiftModalTitle">🔓 Abrir Caja</h3>
+            <form id="shiftForm" class="saas-form">
+                <div class="form-group">
+                    <label for="shiftCashier">Cajero / Responsable</label>
+                    <input type="text" id="shiftCashier" class="input-field" placeholder="Ej: Valentina / Mostrador">
+                </div>
+                <div class="form-group">
+                    <label for="shiftOpeningAmount">Base Inicial en Efectivo ($ COP)</label>
+                    <input type="number" id="shiftOpeningAmount" class="input-field" value="0" min="0">
+                </div>
+                <div id="shiftSummaryBox" class="cash-box hidden"></div>
+                <button type="submit" id="btnConfirmShift" class="btn-success btn-block">Confirmar Movimiento de Caja</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. MODAL PERSONALIZAR TICKET -->
+    <div id="ticketConfigModal" class="modal hidden">
+        <div class="modal-card">
+            <button type="button" class="close-modal" data-close="ticketConfigModal">✖</button>
+            <h3>🎨 Personalizar Ticket</h3>
+            <form id="ticketConfigForm" class="saas-form">
+                <div class="form-group">
+                    <label for="cfgStoreName">Nombre de la Tienda</label>
+                    <input type="text" id="cfgStoreName" class="input-field" placeholder="Tu Marca Moda">
+                </div>
+                <div class="form-group">
+                    <label for="cfgStoreNit">NIT / Identificación (Opcional)</label>
+                    <input type="text" id="cfgStoreNit" class="input-field" placeholder="NIT 900.000.000-1">
+                </div>
+                <div class="form-group">
+                    <label for="cfgStoreAddress">Dirección / Ciudad</label>
+                    <input type="text" id="cfgStoreAddress" class="input-field" placeholder="Itagüí / Medellín, Antioquia">
+                </div>
+                <div class="form-group">
+                    <label for="cfgStorePhone">WhatsApp / Teléfono</label>
+                    <input type="text" id="cfgStorePhone" class="input-field" placeholder="+57 300 000 0000">
+                </div>
+                <div class="form-group">
+                    <label for="cfgStoreFooter">Mensaje Final del Ticket</label>
+                    <input type="text" id="cfgStoreFooter" class="input-field" placeholder="¡Gracias por tu compra! Cambios en 8 días con etiqueta.">
+                </div>
+                <button type="submit" class="btn-primary btn-block">💾 Guardar Diseño del Ticket</button>
+            </form>
+        </div>
+    </div>
+
+    
+    <script src="https://checkout.wompi.co/widget.js"></script>
+
+<script>
+    
+
+const STORAGE_KEYS = {
+    PRODUCTS: "saas_ropa_productos_v2",
+    SALES: "saas_moda_ventas_v1",
+    SHIFT: "saas_moda_turno_caja_v1",
+    TICKET_CFG: "saas_moda_ticket_cfg_v1",
+    CART: "saas_moda_carrito_web_v1"
+};
+
+const state = {
+    products: [],
+    sales: [],
+    shift: { isOpen: false, cashier: "", openingAmount: 0, openedAt: null },
+    ticketConfig: { storeName: "", nit: "", address: "", phone: "", footer: "" },
+    webCart: [],
+    posCart: [],
+    lastSale: null,
+    shiftMode: "open"
+};
+
+function formatCOP(value) {
+    return new Intl.NumberFormat("es-CO", {
+        style: "currency", currency: "COP", maximumFractionDigits: 0
+    }).format(Number(value) || 0);
+} // --- Fin formatCOP ---
+
+function loadStateFromStorage() {
+    state.products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || "[]");
+    state.sales = JSON.parse(localStorage.getItem(STORAGE_KEYS.SALES) || "[]");
+    state.shift = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIFT) || JSON.stringify(state.shift));
+    state.ticketConfig = { ...state.ticketConfig, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.TICKET_CFG) || "{}") };
+    state.webCart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "[]");
+} // --- Fin loadStateFromStorage ---
+
+function saveShift() {
+    localStorage.setItem(STORAGE_KEYS.SHIFT, JSON.stringify(state.shift));
+} // --- Fin saveShift ---
+
+function updateTenantHeader() {
+    const nameEl = document.getElementById("tenantName");
+    const statusEl = document.getElementById("posCashStatusLabel");
+    const baseEl = document.getElementById("posCashBaseDisplay");
+    if (nameEl) nameEl.textContent = state.ticketConfig.storeName || "Tu Marca Moda";
+    if (statusEl) {
+        statusEl.textContent = state.shift.isOpen
+            ? `Caja Abierta (${state.shift.cashier || "Mostrador"})`
+            : "Caja Cerrada";
+    }
+    if (baseEl) baseEl.textContent = formatCOP(state.shift.openingAmount);
+} // --- Fin updateTenantHeader ---
+
+function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); } // --- Fin openModal ---
+function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); } // --- Fin closeModal ---
+
+function openShiftModal(mode) {
+    state.shiftMode = mode;
+    const titleEl = document.getElementById("shiftModalTitle");
+    const openingInput = document.getElementById("shiftOpeningAmount");
+    const cashierInput = document.getElementById("shiftCashier");
+    const summaryBox = document.getElementById("shiftSummaryBox");
+    const confirmBtn = document.getElementById("btnConfirmShift");
+
+    if (mode === "open") {
+        if (state.shift.isOpen) return alert("La caja ya está abierta. Ciérrala antes de abrir otro turno.");
+        if (titleEl) titleEl.textContent = "🔓 Abrir Caja";
+        if (cashierInput) cashierInput.value = state.shift.cashier || "";
+        if (openingInput) { openingInput.value = state.shift.openingAmount || 0; openingInput.disabled = false; }
+        if (summaryBox) { summaryBox.classList.add("hidden"); summaryBox.innerHTML = ""; }
+        if (confirmBtn) confirmBtn.textContent = "Confirmar Apertura de Caja";
+    } else {
+        if (!state.shift.isOpen) return alert("No hay ningún turno de caja abierto.");
+        if (titleEl) titleEl.textContent = "🔒 Cerrar Caja";
+        if (cashierInput) cashierInput.value = state.shift.cashier || "Mostrador";
+        if (openingInput) { openingInput.value = state.shift.openingAmount || 0; openingInput.disabled = true; }
+        const totalSales = state.sales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+        const expectedCash = (Number(state.shift.openingAmount) || 0) + totalSales;
+        if (summaryBox) {
+            summaryBox.classList.remove("hidden");
+            summaryBox.innerHTML = `
+                <div>Base inicial: <strong>${formatCOP(state.shift.openingAmount)}</strong></div>
+                <div>Ventas registradas: <strong>${formatCOP(totalSales)}</strong></div>
+                <div>Esperado en caja: <strong>${formatCOP(expectedCash)}</strong></div>
+            `;
+        }
+        if (confirmBtn) confirmBtn.textContent = "Confirmar Cierre de Caja";
+    }
+    openModal("shiftModal");
+} // --- Fin openShiftModal ---
+
+function handleShiftSubmit(event) {
+    event.preventDefault();
+    const cashier = (document.getElementById("shiftCashier")?.value || "").trim() || "Mostrador";
+    const openingAmount = Math.max(0, Number(document.getElementById("shiftOpeningAmount")?.value) || 0);
+    state.shift = state.shiftMode === "open"
+        ? { isOpen: true, cashier, openingAmount, openedAt: new Date().toISOString() }
+        : { isOpen: false, cashier, openingAmount: 0, openedAt: null };
+    saveShift();
+    updateTenantHeader();
+    closeModal("shiftModal");
+    alert(state.shiftMode === "open" ? "Caja abierta correctamente." : "Turno de caja cerrado.");
+} // --- Fin handleShiftSubmit ---
+
+function renderThermalTicket(sale) {
+    const container = document.getElementById("thermalTicketContent");
+    if (!container || !sale) return;
+    const cfg = state.ticketConfig;
+    const rowsHtml = (sale.items || []).map((i) => `
+        <div class="ticket-item-row"><span>${i.qty}x ${i.name} (${i.size})</span><strong>${formatCOP(i.price * i.qty)}</strong></div>
+    `).join("");
+    container.innerHTML = `
+        <div class="ticket-header">
+            <h4>${cfg.storeName || "Tu Marca Moda"}</h4>
+            ${cfg.nit ? `<p>${cfg.nit}</p>` : ""}<p>${cfg.address || ""}</p><p>Tel: ${cfg.phone || ""}</p><hr>
+            <p><strong>Factura #${sale.id}</strong> · ${sale.date}</p><p>Cliente: ${sale.customerName || "Mostrador"}</p>
+        </div>
+        <div class="ticket-body">${rowsHtml}</div><hr>
+        <div class="ticket-totals">
+            <div><span>Subtotal:</span><span>${formatCOP(sale.subtotal)}</span></div>
+            <div><span>Descuento:</span><span>${formatCOP(sale.discount)}</span></div>
+            <div class="ticket-grand"><span>TOTAL:</span><strong>${formatCOP(sale.total)}</strong></div>
+            <div><span>Pago:</span><span>${sale.paymentMethod}</span></div>
+        </div><hr><p class="ticket-footer">${cfg.footer || ""}</p>
+    `;
+} // --- Fin renderThermalTicket ---
+
+function handleReprintLastTicket() {
+    const targetSale = state.lastSale || state.sales[0] || null;
+    if (!targetSale) return alert("Aún no hay ninguna factura registrada para reimprimir.");
+    state.lastSale = targetSale;
+    renderThermalTicket(targetSale);
+    openModal("ticketModal");
+} // --- Fin handleReprintLastTicket ---
+
+function addToPosCart(productId, size = "Única") {
+    const prod = state.products.find((p) => String(p.id) === String(productId));
+    if (!prod) return;
+    const existing = state.posCart.find((i) => String(i.id) === String(prod.id) && i.size === size);
+    if (existing) existing.qty += 1;
+    else state.posCart.push({ id: prod.id, name: prod.name, size, price: Number(prod.price) || 0, qty: 1 });
+    renderPosCart();
+} // --- Fin addToPosCart ---
+
+function updatePosQty(index, delta) {
+    const item = state.posCart[index];
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) state.posCart.splice(index, 1);
+    renderPosCart();
+} // --- Fin updatePosQty ---
+
+function calculatePosTotals() {
+    const subtotal = state.posCart.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+    const discount = Math.max(0, Number(document.getElementById("posDiscount")?.value) || 0);
+    const grandTotal = Math.max(0, subtotal - discount);
+    const cashReceived = Math.max(0, Number(document.getElementById("posCashReceived")?.value) || 0);
+    const change = Math.max(0, cashReceived - grandTotal);
+
+    if (document.getElementById("posSubtotal")) document.getElementById("posSubtotal").textContent = formatCOP(subtotal);
+    if (document.getElementById("posGrandTotal")) document.getElementById("posGrandTotal").textContent = formatCOP(grandTotal);
+    if (document.getElementById("posChange")) document.getElementById("posChange").textContent = formatCOP(change);
+    return { subtotal, discount, grandTotal };
+} // --- Fin calculatePosTotals ---
+
+function renderPosCart() {
+    const listEl = document.getElementById("posItemsList");
+    if (!listEl) return;
+    if (!state.posCart.length) {
+        listEl.innerHTML = `<p class="empty-msg">Selecciona prendas para facturar</p>`;
+        return calculatePosTotals();
+    }
+    listEl.innerHTML = state.posCart.map((item, idx) => `
+        <div class="pos-cart-row">
+            <div><strong>${item.name}</strong><span>Talla: ${item.size} · ${formatCOP(item.price)}</span></div>
+            <div class="qty-controls">
+                <button type="button" class="btn-qty-minus" data-idx="${idx}">-</button>
+                <span>${item.qty}</span>
+                <button type="button" class="btn-qty-plus" data-idx="${idx}">+</button>
+            </div>
+            <strong>${formatCOP(item.price * item.qty)}</strong>
+        </div>
+    `).join("");
+    listEl.querySelectorAll(".btn-qty-minus").forEach((b) => b.addEventListener("click", () => updatePosQty(Number(b.dataset.idx), -1)));
+    listEl.querySelectorAll(".btn-qty-plus").forEach((b) => b.addEventListener("click", () => updatePosQty(Number(b.dataset.idx), 1)));
+    calculatePosTotals();
+} // --- Fin renderPosCart ---
+
+function renderSalesHistory() {
+    const tbody = document.getElementById("salesHistoryBody");
+    if (!tbody) return;
+    if (!state.sales.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">Aún no hay facturas registradas.</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = state.sales.map((sale, idx) => {
+        const detail = (sale.items || []).map((i) => `${i.qty}x ${i.name} (${i.size})`).join(", ");
+        return `<tr>
+            <td>#${sale.id}</td><td>${sale.date}</td><td>${sale.channel || "POS"}</td>
+            <td>${sale.customerName || "Mostrador"}</td><td>${detail}</td><td>${sale.paymentMethod}</td>
+            <td><strong>${formatCOP(sale.total)}</strong></td>
+            <td><button type="button" class="btn-secondary btn-reprint-row" data-sale-idx="${idx}">🖨️ Ticket</button></td>
+        </tr>`;
+    }).join("");
+    tbody.querySelectorAll(".btn-reprint-row").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const sale = state.sales[Number(btn.dataset.saleIdx)];
+            if (!sale) return;
+            state.lastSale = sale;
+            renderThermalTicket(sale);
+            openModal("ticketModal");
+        });
+    });
+} // --- Fin renderSalesHistory ---
+
+
+function exportSalesToExcel() {
+    if (!Array.isArray(state.sales) || !state.sales.length) {
+        return alert("No hay ventas registradas para exportar a Excel.");
+    }
+
+    const headers = [
+        "Factura",
+        "Fecha",
+        "Canal",
+        "Cliente",
+        "Telefono",
+        "Detalle Prendas",
+        "Metodo Pago",
+        "Subtotal",
+        "Descuento",
+        "Total"
+    ];
+
+    const escapeCsvCell = (val) => {
+        const str = String(val ?? "").replace(/"/g, '""');
+        return `"${str}"`;
+    };
+
+    const rows = state.sales.map((sale) => {
+        const detail = (sale.items || [])
+            .map((i) => `${i.qty || 0}x ${i.name || "Prenda"} (${i.size || "Única"})`)
+            .join(" | ");
+
+        return [
+            `#${sale.id || ""}`,
+            sale.date || "",
+            sale.channel || "POS",
+            sale.customerName || "Mostrador",
+            sale.customerPhone || "",
+            detail,
+            sale.paymentMethod || "",
+            Number(sale.subtotal) || 0,
+            Number(sale.discount) || 0,
+            Number(sale.total) || 0
+        ].map(escapeCsvCell).join(";");
+    });
+
+    const csvContent = "\uFEFF" + [headers.map(escapeCsvCell).join(";"), ...rows].join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const fechaArchivo = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.setAttribute("download", `ventas_moda_${fechaArchivo}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+} // --- Fin exportSalesToExcel ---
+function handleCompletePosSale() {
+    if (!state.shift.isOpen) return alert("Primero debes abrir caja antes de facturar.");
+    if (!state.posCart.length) return alert("Agrega al menos una prenda a la venta actual.");
+    const { subtotal, discount, grandTotal } = calculatePosTotals();
+    const newSale = {
+        id: Date.now().toString().slice(-6),
+        date: new Date().toLocaleString("es-CO"),
+        channel: "POS",
+        customerName: (document.getElementById("posCustomerName")?.value || "").trim() || "Mostrador",
+        customerPhone: (document.getElementById("posCustomerPhone")?.value || "").trim(),
+        paymentMethod: document.getElementById("posPaymentMethod")?.value || "Efectivo",
+        items: state.posCart.map((i) => ({ ...i })),
+        subtotal, discount, total: grandTotal
+    };
+    state.sales.unshift(newSale);
+    state.lastSale = newSale;
+    localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(state.sales));
+    state.posCart = [];
+    ["posDiscount", "posCashReceived", "posCustomerName", "posCustomerPhone"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = id === "posDiscount" ? 0 : "";
+    });
+    renderPosCart(); renderSalesHistory(); renderThermalTicket(newSale); openModal("ticketModal");
+} // --- Fin handleCompletePosSale ---
+
+function getTotalStockSafe(stockVal) {
+    if (typeof stockVal === "number") return Math.max(0, stockVal);
+    if (stockVal && typeof stockVal === "object") {
+        return Object.values(stockVal).reduce((acc, v) => acc + (Number(v) || 0), 0);
+    }
+    return 0;
+} // --- Fin getTotalStockSafe ---
+
+function renderPublicCatalog() {
+    const grid = document.getElementById("publicProductGrid");
+    if (!grid) return;
+    const query = (document.getElementById("publicSearchInput")?.value || "").toLowerCase().trim();
+    const category = (document.getElementById("publicCategoryFilter")?.value || "todos").toLowerCase();
+    const filtered = state.products.filter((item) => {
+        const matchesCat = category === "todos" || (item.category || "").toLowerCase() === category;
+        const matchesText = [item.name, item.category, item.desc].some((v) => (v || "").toLowerCase().includes(query));
+        return matchesCat && matchesText;
+    });
+    if (!filtered.length) return (grid.innerHTML = `<p class="empty-msg">No hay prendas disponibles.</p>`);
+
+    grid.innerHTML = filtered.map((item) => {
+        const sizes = Array.isArray(item.sizes) && item.sizes.length ? item.sizes : ["Única"];
+        const totalDisp = getTotalStockSafe(item.stock);
+        const outOfStock = totalDisp <= 0;
+        return `<article class="product-card">
+            <img src="${item.image || "imagenes/imagen1.jpg"}" alt="${item.name}" class="product-img">
+            <div class="product-body">
+                <span class="product-cat">${item.category || "Moda"}</span><h4>${item.name}</h4>
+                <p class="product-desc">${item.desc || ""}</p>
+                <div class="product-meta"><strong class="product-price">${formatCOP(item.price)}</strong><span class="product-stock">Stock: ${totalDisp}</span></div>
+                <select class="input-field size-select" data-size-for="${item.id}" ${outOfStock ? "disabled" : ""}>${sizes.map((s) => `<option value="${s}">${s}</option>`).join("")}</select>
+                <button type="button" class="btn-primary btn-block btn-add-web-cart" data-id="${item.id}" ${outOfStock ? "disabled" : ""}>${outOfStock ? "Agotado" : "Agregar al Carrito"}</button>
+            </div>
+        </article>`;
+    }).join("");
+    grid.querySelectorAll(".btn-add-web-cart").forEach((btn) => btn.addEventListener("click", () => {
+        const sel = grid.querySelector(`[data-size-for="${btn.dataset.id}"]`);
+        addToWebCart(btn.dataset.id, sel ? sel.value : "Única");
+    }));
+} // --- Fin renderPublicCatalog ---
+
+function renderPosCatalog() {
+    const grid = document.getElementById("posProductGrid");
+    if (!grid) return;
+    const query = (document.getElementById("posSearchInput")?.value || "").toLowerCase().trim();
+    const filtered = state.products.filter((i) =>
+        (i.name || "").toLowerCase().includes(query) ||
+        (i.category || "").toLowerCase().includes(query)
+    );
+    if (!filtered.length) {
+        grid.innerHTML = `<p class="empty-msg">Sin prendas en catálogo rápido.</p>`;
+        return;
+    }
+
+    grid.innerHTML = filtered.map((item) => {
+        const size = Array.isArray(item.sizes) && item.sizes.length ? item.sizes[0] : "Única";
+        const totalDisp = getTotalStockSafe(item.stock);
+        const outOfStock = totalDisp <= 0;
+        const imgSrc = item.image || "imagenes/imagen1.jpg";
+        return `<button type="button" class="pos-item-card btn-pos-add" data-id="${item.id}" data-size="${size}" ${outOfStock ? "disabled" : ""}>
+            <img src="${imgSrc}" alt="${item.name}" class="pos-thumb">
+            <div class="pos-item-info">
+                <strong>${item.name}</strong>
+                <span>${item.category || "Moda"} · Talla ${size}</span>
+                <span class="pos-item-price">${formatCOP(item.price)} (${totalDisp} disp.)</span>
+            </div>
+        </button>`;
+    }).join("");
+    grid.querySelectorAll(".btn-pos-add").forEach((b) => {
+        b.addEventListener("click", () => addToPosCart(b.dataset.id, b.dataset.size));
+    });
+} // --- Fin renderPosCatalog ---
+
+function updateWebCartBadge() {
+    const qty = state.webCart.reduce((a, i) => a + (Number(i.qty) || 0), 0);
+    const total = state.webCart.reduce((a, i) => a + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+    if (document.getElementById("cart-count")) document.getElementById("cart-count").textContent = String(qty);
+    if (document.getElementById("cart-total-display")) document.getElementById("cart-total-display").textContent = formatCOP(total);
+} // --- Fin updateWebCartBadge ---
+
+function addToWebCart(productId, size = "Única") {
+    const prod = state.products.find((p) => String(p.id) === String(productId));
+    if (!prod) return;
+    const existing = state.webCart.find((i) => String(i.id) === String(prod.id) && i.size === size);
+    if (existing) existing.qty += 1;
+    else state.webCart.push({ id: prod.id, name: prod.name, size, price: Number(prod.price) || 0, qty: 1 });
+    localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.webCart));
+    updateWebCartBadge();
+} // --- Fin addToWebCart ---
+
+function openWebCartModal() {
+    const el = document.getElementById("orderSummary");
+    if (!el) return;
+    if (!state.webCart.length) el.innerHTML = `<p class="empty-msg">Tu carrito online está vacío.</p>`;
+    else {
+        const total = state.webCart.reduce((a, i) => a + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+        el.innerHTML = `${state.webCart.map((i) => `<div class="ticket-item-row"><span>${i.qty}x ${i.name} (${i.size})</span><strong>${formatCOP(i.price * i.qty)}</strong></div>`).join("")}<hr><div class="ticket-grand"><span>Total:</span><strong>${formatCOP(total)}</strong></div>`;
+    }
+    openModal("orderModal");
+} // --- Fin openWebCartModal ---
+
+function buildWhatsappUrl(phoneRaw, text) {
+    const digits = String(phoneRaw || "").replace(/\D/g, "");
+    return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+} // --- Fin buildWhatsappUrl ---
+
+function handleWhatsappOrderSubmit(e) {
+    e.preventDefault();
+    if (!state.webCart.length) return alert("Agrega prendas al carrito primero.");
+    const total = state.webCart.reduce((a, i) => a + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+    const itemsText = state.webCart.map((i) => `• ${i.qty}x ${i.name} (Talla ${i.size}) - ${formatCOP(i.price * i.qty)}`).join("\n");
+    const msg = `Hola *${state.ticketConfig.storeName || "Tienda"}*, pedido:\n${itemsText}\n*Total:* ${formatCOP(total)}\n*Cliente:* ${document.getElementById("custName")?.value || ""}\n*Entrega:* ${document.getElementById("custAddress")?.value || ""}`;
+    window.open(buildWhatsappUrl(state.ticketConfig.phone, msg), "_blank");
+} // --- Fin handleWhatsappOrderSubmit ---
+
+function handleSendTicketWhatsapp() {
+    const sale = state.lastSale || state.sales[0];
+    if (!sale) return alert("No hay factura disponible para enviar.");
+    const itemsText = (sale.items || []).map((i) => `• ${i.qty}x ${i.name} (${i.size}) - ${formatCOP(i.price * i.qty)}`).join("\n");
+    const msg = `*${state.ticketConfig.storeName || "Factura POS"}* #${sale.id}\nFecha: ${sale.date}\nCliente: ${sale.customerName || "Mostrador"}\n${itemsText}\n*Total:* ${formatCOP(sale.total)} (${sale.paymentMethod})\n${state.ticketConfig.footer || ""}`;
+    window.open(buildWhatsappUrl(sale.customerPhone || state.ticketConfig.phone, msg), "_blank");
+} // --- Fin handleSendTicketWhatsapp ---
+
+function bindAllEvents() {
+    document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
+    document.getElementById("btnOpenShiftModal")?.addEventListener("click", () => openShiftModal("open"));
+    document.getElementById("btnCloseShiftModal")?.addEventListener("click", () => openShiftModal("close"));
+    document.getElementById("btnReprintLastTicket")?.addEventListener("click", handleReprintLastTicket);
+    document.getElementById("btnPrintTicket")?.addEventListener("click", () => window.print());
+    document.getElementById("shiftForm")?.addEventListener("submit", handleShiftSubmit);
+    document.getElementById("btnExportSalesExcel")?.addEventListener("click", exportSalesToExcel);
+    document.getElementById("btnOpenTicketConfigModal")?.addEventListener("click", () => {
+        ["cfgStoreName", "cfgStoreNit", "cfgStoreAddress", "cfgStorePhone", "cfgStoreFooter"].forEach((id) => {
+            const key = { cfgStoreName: "storeName", cfgStoreNit: "nit", cfgStoreAddress: "address", cfgStorePhone: "phone", cfgStoreFooter: "footer" }[id];
+            const el = document.getElementById(id);
+            if (el) el.value = state.ticketConfig[key] || "";
+        });
+        openModal("ticketConfigModal");
+    });
+
+    document.getElementById("ticketConfigForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.ticketConfig = {
+            storeName: document.getElementById("cfgStoreName")?.value.trim() || "Tu Marca Moda",
+            nit: document.getElementById("cfgStoreNit")?.value.trim() || "",
+            address: document.getElementById("cfgStoreAddress")?.value.trim() || "",
+            phone: document.getElementById("cfgStorePhone")?.value.trim() || "",
+            footer: document.getElementById("cfgStoreFooter")?.value.trim() || ""
+        };
+        localStorage.setItem(STORAGE_KEYS.TICKET_CFG, JSON.stringify(state.ticketConfig));
+        updateTenantHeader(); closeModal("ticketConfigModal");
+    });
+
+    document.getElementById("publicSearchInput")?.addEventListener("input", renderPublicCatalog);
+    document.getElementById("publicCategoryFilter")?.addEventListener("change", renderPublicCatalog);
+    document.getElementById("posSearchInput")?.addEventListener("input", renderPosCatalog);
+    document.getElementById("openWebCartBtn")?.addEventListener("click", openWebCartModal);
+    document.getElementById("whatsappForm")?.addEventListener("submit", handleWhatsappOrderSubmit);
+    document.getElementById("btnSendTicketWhatsapp")?.addEventListener("click", handleSendTicketWhatsapp);
+    document.getElementById("posDiscount")?.addEventListener("input", calculatePosTotals);
+    document.getElementById("posCashReceived")?.addEventListener("input", calculatePosTotals);
+    document.getElementById("btnCompletePosSale")?.addEventListener("click", handleCompletePosSale);
+} // --- Fin bindAllEvents ---
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadStateFromStorage(); updateTenantHeader(); updateWebCartBadge();
+    renderPublicCatalog(); renderPosCatalog(); renderPosCart(); renderSalesHistory();
+    bindAllEvents();
+}); // --- Fin DOMContentLoaded ---
+
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El arte de servir con amor | Cocina Gourmet</title>
+    <link rel="stylesheet" href="blog.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a2d9d5c6aa.js" crossorigin="anonymous"></script>
+</head>
+<body class="aparecer">
+
+    <!-- ======= CABECERA Y NAVEGACIÓN ======= -->
+    <header>
+        <div class="logo-titulo">
+            <h1 style="font-family: 'Playfair Display', serif; font-size: 24px; color: #d4af37; margin: 0;">SAAS Tenant</h1>
+        </div>
+
+        <button class="menu-toggle" id="menu-toggle">&#9776;</button>
+
+        <nav>
+            <ul id="nav-links">
+                <li><a href="index.html" class="activo">Inicio</a></li>
+                <li><a href="carrito.html">Carrito</a></li>
+                <li><a href="menuR.html">Menú</a></li>
+                <li><a href="recibos.html">facturacion</a></li>
+                <li><a href="graficosR_contabilidad.html">Gráficos Contabilidad</a></li>
+                <li><a href="contabilidadR.html">Contabilidad</a></li>
+                <li><a href="inventarioR.html">Inventario</a></li>
+                <li><a href="graficosR_inventario.html">Gráficos Inventario</a></li>
+                
+                <!-- Enlace de administración con Tooltip -->
+                <li style="list-style: none;">
+                    <div class="tooltip-admin" style="display: inline-block;">
+                        <div style="background: rgba(44, 11, 14, 0.95); padding: 6px 12px; border: 1px dashed #d4af37; border-radius: 8px; text-align: center;">
+                            <span style="color: #d4af37; font-family: 'Playfair Display', serif; cursor: pointer; font-size: 0.85rem; display: block;" onclick="window.location.href='admin.html'">
+                                ⚙️ Administrar
+                            </span>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Portada principal -->
+    <section class="portada">
+        <!-- Puedes colocar la ruta de tu imagen aquí -->
+        <img src="" alt="Portada Cocina Gourmet">
+        <div class="texto-portada">
+            <h1>El arte de la cocina gourmet</h1>
+            <p>Sabores únicos, crocantes y llenos de pasión.</p>
+        </div>
+    </section>
+
+    <!-- Contenido del blog -->
+    <section class="contenido">
+        <h2>Bienvenido a la cocina gourmet</h2>
+        <p>
+            Aquí descubrirás el mundo de la cocina gourmet como nunca antes. 
+            Recetas exclusivas, curiosidades irresistibles y las combinaciones más deliciosas 
+            para convertir cada bocado en una experiencia gourmet.
+        </p>
+    </section>
+
+    <footer>
+        <p>© 2026 SAAS Tenant | Todos los derechos reservados.</p>
+    </footer>
+      
+    <script>
+        // --- Menú Responsive ---
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+      
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('mostrar');
+        });
+      
+        // Cerrar menú al hacer clic en un enlace en móvil
+        const enlaces = document.querySelectorAll('#nav-links a');
+        enlaces.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('mostrar');
+            });
+        });
+    </script>
+
+</body>
+</html>

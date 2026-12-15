@@ -1,0 +1,396 @@
+/* ================================================= */
+/* ESTILOS GLOBALES - SAAS TENANT POS / RECIBOS      */
+/* ================================================= */
+:root {
+  --bg-main: #120405;
+  --bg-container: rgba(44, 11, 14, 0.85);
+  --color-primary: #d4af37;
+  --color-text: #ffffff;
+  --color-muted: #888888;
+  --border-gold: rgba(212, 175, 55, 0.3);
+  --font-title: 'Playfair Display', serif;
+  --font-body: 'Open Sans', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ================================================= */
+/* CONTENEDOR PRINCIPAL POS                          */
+/* ================================================= */
+.pos-container {
+  max-width: 1400px;
+  width: 100%;
+  margin: 20px auto;
+  padding: 0 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-container);
+  padding: 20px 30px;
+  border-radius: 12px;
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.pos-header h2 {
+  font-family: var(--font-title);
+  color: var(--color-primary);
+  font-size: 1.6rem;
+  margin-bottom: 5px;
+}
+
+.pos-header p {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.pos-actions-top {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ================================================= */
+/* BOTONES Y CONTROLES                               */
+/* ================================================= */
+.btn-secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-secondary:hover {
+  background: rgba(212, 175, 55, 0.15);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+}
+
+.btn-primary-pos {
+  background: linear-gradient(135deg, #d4af37, #aa8c2c);
+  color: #120405;
+  border: none;
+  padding: 14px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  width: 100%;
+  transition: opacity 0.2s;
+}
+
+.btn-primary-pos:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-primary-pos:disabled {
+  background: #444;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.btn-volver {
+    background-color: rgba(255, 255, 255, 0.05); /* Fondo oscuro sutil y semitransparente */
+    color: #e0e0e0; /* Texto gris claro / blanco suave */
+    border: 1px solid #6c757d; /* Borde gris elegante que combina con los demás */
+    border-radius: 6px; /* Mismo redondeo de esquinas que los otros botones */
+    padding: 10px 18px; /* Misma altura y espaciado interno */
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none; /* Por si es una etiqueta <a> */
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+/* Efecto al pasar el mouse (Hover) */
+.btn-volver:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: #f39c12; /* Destello dorado al pasar el cursor */
+    color: #f39c12;
+    transform: translateY(-1px);
+}
+
+/* Variante especial para Excel */
+.btn-excel {
+  border-color: #27ae60;
+  color: #2ecc71;
+}
+
+.btn-excel:hover {
+  background: rgba(39, 174, 96, 0.15);
+  box-shadow: 0 0 10px rgba(39, 174, 96, 0.3);
+}
+
+/* ================================================= */
+/* GRID PRINCIPAL (CATÁLOGO + TICKET)                 */
+/* ================================================= */
+.pos-grid {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 20px;
+  flex: 1;
+}
+
+@media (max-width: 960px) {
+  .pos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pos-catalog, .pos-cart {
+  background: var(--bg-container);
+  border-radius: 12px;
+  border: 1px solid var(--border-gold);
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+}
+
+.pos-toolbar {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-search {
+  width: 100%;
+  padding: 12px 15px;
+  background: #120405;
+  border: 1px solid var(--border-gold);
+  border-radius: 6px;
+  color: var(--color-text);
+  font-size: 1rem;
+  outline: none;
+}
+
+.input-search:focus {
+  border-color: var(--color-primary);
+}
+
+/* Contenedor de Botones de categoría */
+.categorias-container {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-categoria {
+  background: #120405;
+  color: var(--color-muted);
+  border: 1px solid var(--border-gold);
+  padding: 8px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.btn-categoria.activo, .btn-categoria:hover {
+  background: var(--color-primary);
+  color: #120405;
+  font-weight: bold;
+}
+
+/* Grid de productos o platos */
+.productos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 15px;
+  overflow-y: auto;
+  max-height: 550px;
+  padding-right: 5px;
+}
+
+.producto-card {
+  background: #190507;
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.producto-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.producto-card span.categoria-tag {
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.producto-card h4 {
+  font-size: 0.95rem;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.producto-card .precio {
+  color: var(--color-primary);
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+/* ================================================= */
+/* COLUMNA DERECHA: TICKET Y CARRITO                 */
+/* ================================================= */
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-gold);
+  padding-bottom: 12px;
+  margin-bottom: 15px;
+}
+
+.cart-header h3 {
+  font-family: var(--font-title);
+  color: var(--color-primary);
+  font-size: 1.1rem;
+}
+
+#cart-item-count {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.cart-items-container {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 320px;
+  margin-bottom: 15px;
+  padding-right: 5px;
+}
+
+.cart-empty-msg {
+  text-align: center;
+  color: var(--color-muted);
+  padding: 30px 0;
+  font-size: 0.95rem;
+}
+
+.cart-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+  font-size: 0.9rem;
+}
+
+/* Resumen totales */
+.cart-summary {
+  border-top: 1px solid var(--border-gold);
+  padding-top: 12px;
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.summary-row.total {
+  font-size: 1.1rem;
+  color: var(--color-text);
+  font-weight: bold;
+  border-top: 1px dashed var(--border-gold);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.summary-row.total span:last-child {
+  color: var(--color-primary);
+}
+
+/* ================================================= */
+/* TICKET DE IMPRESIÓN TÉRMICA (OCULTO EN PANTALLA)  */
+/* ================================================= */
+.ticket-print-area {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #ticket-impresion, #ticket-impresion * {
+    visibility: visible;
+  }
+  #ticket-impresion {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    background: #fff;
+    color: #000;
+    padding: 10px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+  }
+  .ticket-header-print h2, .ticket-header-print p, .print-totales, .ticket-footer-text {
+    text-align: center;
+    color: #000;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+  .print-table th, .print-table td {
+    padding: 4px;
+    font-size: 11px;
+    text-align: left;
+  }
+  .print-table th:last-child, .print-table td:last-child {
+    text-align: right;
+  }
+}

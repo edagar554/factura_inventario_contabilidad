@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gráficos de Inventario - Ferretería</title>
+  <link rel="stylesheet" href="graficas_inventario_ferreteria.css">
+</head>
+<body>
+
+  <main class="inventario-container">
+    <header class="inventario-header">
+      <div>
+        <h2>📊 Gráficos y Estadísticas de Inventario - Ferretería</h2>
+        <p>Análisis visual de stock y valorización de productos de ferretería</p>
+      </div>
+      <div>
+        <a href="ferreteria.html" class="btn-secondary enlace-accion">⬅ Volver al Inicio</a>
+      </div>
+    </header>
+
+    <div id="estadoChart" class="estado-chart">Cargando datos gráficos...</div>
+
+    <div class="chart-grid">
+  <div class="chart-card">
+    <h3>📦 Stock Actual por Producto</h3>
+    <div class="chart-box">
+      <canvas id="graficaStock"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>💰 Valor del Inventario por Producto ($)</h3>
+    <div class="chart-box">
+      <canvas id="graficaValor"></canvas>
+    </div>
+  </div>
+</div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="graficas_inventario_ferreteria.js"></script>
+</body>
+</html>

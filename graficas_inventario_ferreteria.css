@@ -1,0 +1,136 @@
+/* ==========================================
+   ESTILOS DE GRÁFICAS - FERRETERÍA
+   ========================================== */
+
+.header-reporte {
+  text-align: center;
+  padding: 20px 15px 10px;
+}
+
+.header-reporte h2 {
+  margin: 8px 0 4px;
+  color: var(--text-main, #111827);
+}
+
+.btn-volver,
+.enlace-accion {
+  display: inline-block;
+  margin-bottom: 12px;
+  text-decoration: none;
+  background: var(--bg-btn, #eeeeee);
+  padding: 10px 16px;
+  border-radius: 6px;
+  color: var(--text-btn, #222222);
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-volver:hover,
+.enlace-accion:hover {
+  background: var(--bg-btn-hover, #dcdcdc);
+}
+
+.subtitulo-reporte {
+  text-align: center;
+  color: var(--text-muted, #555555);
+  margin-top: 5px;
+}
+
+.estado-chart {
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-muted, #555555);
+  margin: 12px auto 16px;
+}
+
+/* Contenedor de gráficas apiladas (reporte contabilidad) */
+.chart-container {
+  width: 90%;
+  max-width: 1000px;
+  margin: 20px auto;
+  background: var(--bg-card, #ffffff);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.chart-container h3 {
+  margin: 0 0 15px;
+  color: var(--text-main, #333333);
+}
+
+/* Grilla para gráficas lado a lado (inventario) */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 2rem;
+  width: 90%;
+  max-width: 1200px;
+  margin: 2rem auto;
+  align-items: start;
+  box-sizing: border-box;
+}
+
+.chart-card {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: var(--radius, 12px);
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.chart-card h3 {
+  margin: 0 0 1rem;
+  color: var(--text-main, #111827);
+  font-size: 1.1rem;
+}
+
+.chart-card canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto;
+  pointer-events: auto;
+}
+
+/* Caja fija para evitar que el gráfico de pastel suba y baje */
+.chart-box {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 320px;
+  min-height: 320px;
+  max-height: 320px;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.chart-box canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  pointer-events: auto;
+}
+
+.chart-container canvas {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+}

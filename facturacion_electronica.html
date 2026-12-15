@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Facturación Electrónica DIAN | EDGAR SaaS</title>
+
+  <link rel="stylesheet" href="facturacion_electronica.css">
+
+  <!-- Seguridad y aislamiento Tenant -->
+  <script src="auth-tenant.js" defer></script>
+  <script src="facturacion_electronica.js" defer></script>
+</head>
+
+<body>
+
+  <main class="fe-container">
+
+    <!-- ENCABEZADO -->
+    <header class="fe-header">
+
+      <div class="fe-brand">
+        <h1>EDGAR <span>SAAS</span></h1>
+        <p>Facturación Electrónica DIAN</p>
+      </div>
+
+      <div class="fe-header-actions">
+        <button type="button" id="btn-volver" class="fe-btn-secondary">
+          ← Volver al sistema
+        </button>
+      </div>
+
+    </header>
+
+
+    <!-- ESTADO DE CONFIGURACIÓN -->
+    <section class="fe-status-panel">
+
+      <div>
+        <h2>Centro de Facturación Electrónica</h2>
+        <p>
+          Administra y consulta los documentos electrónicos
+          de tu empresa desde un solo lugar.
+        </p>
+      </div>
+
+      <div class="fe-status">
+        <span class="fe-status-dot"></span>
+        <span id="estado-conexion">Pendiente de configuración</span>
+      </div>
+
+    </section>
+
+
+    <!-- RESUMEN -->
+    <section class="fe-dashboard">
+
+      <article class="fe-stat-card">
+        <span>📄</span>
+        <h3>Facturas generadas</h3>
+        <strong id="total-facturas">0</strong>
+      </article>
+
+      <article class="fe-stat-card">
+        <span>✅</span>
+        <h3>Validadas DIAN</h3>
+        <strong id="facturas-validadas">0</strong>
+      </article>
+
+      <article class="fe-stat-card">
+        <span>⏳</span>
+        <h3>Pendientes</h3>
+        <strong id="facturas-pendientes">0</strong>
+      </article>
+
+      <article class="fe-stat-card">
+        <span>⚠️</span>
+        <h3>Con errores</h3>
+        <strong id="facturas-error">0</strong>
+      </article>
+
+    </section>
+
+
+    <!-- CONFIGURACIÓN DE EMPRESA -->
+    <section class="fe-card">
+
+      <div class="fe-section-title">
+        <h2>🏢 Datos tributarios de la empresa</h2>
+        <p>Información necesaria para emitir documentos electrónicos.</p>
+      </div>
+
+      <div class="fe-form-grid">
+
+        <div class="fe-field">
+          <label for="empresa-nit">NIT de la empresa</label>
+          <input type="text" id="empresa-nit"
+            placeholder="Ej. 900123456">
+        </div>
+
+        <div class="fe-field">
+          <label for="empresa-dv">Dígito de verificación</label>
+          <input type="text" id="empresa-dv"
+            maxlength="1" placeholder="DV">
+        </div>
+
+        <div class="fe-field">
+          <label for="empresa-razon">Razón social</label>
+          <input type="text" id="empresa-razon"
+            placeholder="Nombre legal de la empresa">
+        </div>
+
+        <div class="fe-field">
+          <label for="empresa-regimen">Responsabilidad tributaria</label>
+          <select id="empresa-regimen">
+            <option value="">Seleccionar</option>
+            <option value="O-13">Gran contribuyente</option>
+            <option value="O-15">Autorretenedor</option>
+            <option value="O-23">Agente de retención IVA</option>
+            <option value="O-47">Régimen simple de tributación</option>
+            <option value="R-99-PN">No responsable de IVA</option>
+          </select>
+        </div>
+
+        <div class="fe-field">
+          <label for="empresa-direccion">Dirección</label>
+          <input type="text" id="empresa-direccion"
+            placeholder="Dirección comercial">
+        </div>
+
+        <div class="fe-field">
+          <label for="empresa-correo">Correo electrónico</label>
+          <input type="email" id="empresa-correo"
+            placeholder="correo@empresa.com">
+        </div>
+
+      </div>
+
+      <button type="button" class="fe-btn-primary" id="btn-guardar-empresa">
+        Guardar datos tributarios
+      </button>
+
+    </section>
+
+
+    <!-- NUEVA FACTURA -->
+    <section class="fe-card">
+
+      <div class="fe-section-title">
+        <h2>🧾 Nueva factura electrónica</h2>
+        <p>Preparación de un documento electrónico.</p>
+      </div>
+
+      <div class="fe-form-grid">
+
+        <div class="fe-field">
+          <label for="tipo-documento">Tipo de documento</label>
+          <select id="tipo-documento">
+            <option value="01">Factura electrónica de venta</option>
+            <option value="91">Nota crédito</option>
+            <option value="92">Nota débito</option>
+          </select>
+        </div>
+
+        <div class="fe-field">
+          <label for="cliente-tipo-id">Tipo de identificación</label>
+          <select id="cliente-tipo-id">
+            <option value="13">Cédula de ciudadanía</option>
+            <option value="31">NIT</option>
+            <option value="22">Cédula de extranjería</option>
+            <option value="42">Documento extranjero</option>
+            <option value="50">NIT de otro país</option>
+            <option value="41">Pasaporte</option>
+            <option value="47">PEP</option>
+            <option value="21">Tarjeta de extranjería</option>
+            <option value="11">Registro civil</option>
+            <option value="12">Tarjeta de identidad</option>
+          </select>
+        </div>
+
+        <div class="fe-field">
+          <label for="cliente-documento">Número de identificación</label>
+          <input type="text" id="cliente-documento"
+            placeholder="Identificación del comprador">
+        </div>
+
+        <div class="fe-field">
+          <label for="cliente-nombre">Nombre o razón social</label>
+          <input type="text" id="cliente-nombre"
+            placeholder="Nombre del comprador">
+        </div>
+
+        <div class="fe-field">
+          <label for="cliente-correo">Correo del comprador</label>
+          <input type="email" id="cliente-correo"
+            placeholder="cliente@correo.com">
+        </div>
+
+        <div class="fe-field">
+          <label for="cliente-direccion">Dirección</label>
+          <input type="text" id="cliente-direccion"
+            placeholder="Dirección del comprador">
+        </div>
+
+      </div>
+
+
+      <!-- PRODUCTOS -->
+      <div class="fe-section-title fe-subtitle">
+        <h3>Detalle de productos y servicios</h3>
+      </div>
+
+      <div class="fe-table-wrapper">
+
+        <table class="fe-table">
+
+          <thead>
+            <tr>
+              <th>Descripción</th>
+              <th>Cantidad</th>
+              <th>Valor unitario</th>
+              <th>Impuesto</th>
+              <th>Total</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+
+          <tbody id="fe-productos-body">
+            <tr>
+              <td colspan="6">
+                No hay productos agregados.
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <button type="button" id="btn-agregar-producto"
+        class="fe-btn-secondary">
+        + Agregar producto
+      </button>
+
+
+      <!-- TOTALES -->
+      <div class="fe-totales">
+
+        <div>
+          <span>Subtotal</span>
+          <strong id="fe-subtotal">$0</strong>
+        </div>
+
+        <div>
+          <span>Impuestos</span>
+          <strong id="fe-impuestos">$0</strong>
+        </div>
+
+        <div class="fe-total-final">
+          <span>Total factura</span>
+          <strong id="fe-total">$0</strong>
+        </div>
+
+      </div>
+
+
+      <!-- ACCIONES -->
+      <div class="fe-actions">
+
+        <button type="button" id="btn-guardar-borrador"
+          class="fe-btn-secondary">
+          Guardar borrador
+        </button>
+
+        <button type="button" id="btn-validar-factura"
+          class="fe-btn-primary">
+          Preparar factura electrónica
+        </button>
+
+      </div>
+
+      <p class="fe-disclaimer">
+        Esta interfaz está en fase de desarrollo.
+        Los documentos preparados aquí no se transmiten ni
+        se consideran facturas electrónicas validadas por la DIAN.
+      </p>
+
+    </section>
+
+
+    <!-- HISTORIAL -->
+    <section class="fe-card">
+
+      <div class="fe-section-title">
+        <h2>📚 Historial de documentos electrónicos</h2>
+        <p>Consulta los documentos y sus estados de procesamiento.</p>
+      </div>
+
+      <div class="fe-table-wrapper">
+
+        <table class="fe-table">
+
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>CUFE / Referencia</th>
+            </tr>
+          </thead>
+
+          <tbody id="fe-historial-body">
+            <tr>
+              <td colspan="6">
+                No hay documentos registrados.
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+    <!-- PIE -->
+    <footer class="fe-footer">
+      <p>EDGAR SaaS Tenant · Gestión empresarial integral</p>
+      <p>Facturación electrónica · Tecnología para los siete rubros</p>
+    </footer>
+
+  </main>
+
+</body>
+</html>

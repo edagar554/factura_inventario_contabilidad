@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo de Recibos / POS - SaaS</title>
+  
+  <link rel="stylesheet" href="recibos.css">
+   <link rel="stylesheet" href="both_restaurante.css">
+  <!-- Seguridad y Aislamiento Tenant -->
+  <script src="auth-tenant.js" defer></script>
+  <script src="recibos.js" defer></script>
+  
+</head>
+<body>
+
+  <main class="pos-container">
+   <header class="pos-header">
+      <nav>
+      <div>
+        <h2>Caja </h2>
+        <p>Punto de venta rápido y personalización de comprobantes</p>
+      </div>
+      <div class="pos-actions-top">
+        <button id="btn-config" class="btn-secondary">⚙️ Datos del Ticket</button>
+        <button id="btn-nueva-venta" class="btn-secondary">Nueva Venta</button>
+        <button onclick="exportarReporteDiarioExcel()" class="btn-secondary" style="border-color: #10b981; color: #10b981;">
+          📊 Exportar Excel (.csv)
+        </button>
+        <button class="btn-secondary" onclick="window.location.href='indexR.html'">⬅ Inicio</button>
+      </div>
+      </nav>
+    </header>
+
+    <!-- Contenedor Principal del POS (Sin código de barras) -->
+    <div class="pos-grid">
+      
+      <!-- Columna Izquierda: Catálogo y Buscador por Nombre -->
+      <section class="pos-catalog">
+        <div class="pos-toolbar">
+          <input type="text" 
+                 id="pos-buscar" 
+                 placeholder="🔍 Escribe el nombre del producto o servicio..." 
+                 class="input-search" 
+                 autofocus 
+                 autocomplete="off">
+        </div>
+        <!-- Aquí recibos.js puede inyectar categorías dinámicas si el cliente las tiene -->
+        <div id="pos-categorias-bar" class="categorias-bar"></div>
+        <div class="productos-grid" id="pos-productos-grid"></div>
+      </section>
+
+      <!-- Columna Derecha: Ticket de Venta Unificado -->
+      <aside class="pos-cart">
+        <div class="cart-header">
+          <h3>Recibo de Venta</h3>
+          <span id="cart-item-count">0 ítems</span>
+        </div>
+
+        <!-- Lista de productos con scroll -->
+        <div class="cart-items-container" id="cart-items-list">
+          <p class="cart-empty-msg">El carrito está vacío</p>
+        </div>
+
+        <!-- Resumen de totales -->
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span id="label-iva-txt">Impuestos (IVA 0%)</span>
+            <span id="cart-iva">$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total a Pagar</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Botón de Cobro Principal -->
+        <button id="btn-cobrar" class="btn-primary-pos" disabled>Procesar Pago / Cobrar</button>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Ticket Oculto para Impresión (100% Personalizable por el Cliente) -->
+  <div id="ticket-impresion" class="ticket-print-area">
+    <div class="ticket-header-print">
+      <h2 id="print-negocio"></h2>
+      <p id="print-nit"></p>
+      <p id="print-dir"></p>
+      <p id="print-tel"></p>
+      <hr>
+      <p><strong>Recibo N°:</strong> <span id="print-num-factura"></span></p>
+      <p><strong>Fecha:</strong> <span id="print-fecha"></span></p>
+      <hr>
+    </div>
+    <div class="ticket-body-print">
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>Cant / Desc</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="print-items-body"></tbody>
+      </table>
+      <hr>
+      <div class="print-totales">
+        <p>Subtotal: <span id="print-subtotal">$0</span></p>
+        <p><span id="print-label-iva">Impuesto</span>: <span id="print-iva">$0</span></p>
+        <p><strong>TOTAL: <span id="print-total">$0</span></strong></p>
+      </div>
+      <hr>
+      <p id="print-footer-msg" class="ticket-footer-text"></p>
+    </div>
+  </div>
+<!-- =========================================================
+       WIDGET TUTORIAL SARITA — INSERTAR ANTES DE </body>
+       ========================================================= -->
+  <div id="sarita-tutorial-widget">
+    <button type="button" id="bot-toggle-btn" class="bot-toggle-btn" aria-label="Abrir tutorial SARITA">
+      🧭 TUTORIAL DE NAVEGACION
+    </button>
+
+    <div id="bot-window" class="hidden" role="dialog" aria-label="Tutorial de navegación SARITA">
+      <div class="bot-header">
+        <h3 class="bot-header-title">SARITA · Guía de Caja</h3>
+        <button type="button" id="bot-close-btn" aria-label="Cerrar tutorial">&times;</button>
+      </div>
+
+      <div id="bot-messages"></div>
+
+      <div class="bot-input-area">
+        <input
+          type="text"
+          id="bot-input"
+          placeholder="Escribe: buscar, cobrar, ticket, csv..."
+          autocomplete="off"
+        >
+        <button type="button" id="bot-send">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="both_restaurante.js" defer></script>
+</body>
+
+</body>
+</html>
