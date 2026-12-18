@@ -1,0 +1,221 @@
+/* =========================================================
+   BOTH_FERRETERIA.CSS
+   Estilos del Copiloto de Navegación SARITA (Ferretería)
+   ========================================================= */
+
+#sarita-copiloto-wrapper {
+    position: relative;
+    z-index: 9998;
+}
+
+/* Botón flotante para abrir el copiloto */
+#bot-toggle-btn,
+.bot-toggle-btn {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 9998;
+    background: linear-gradient(135deg, #1e293b, #334155);
+    color: #ffffff;
+    border: 2px solid #f97316;
+    border-radius: 50px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+#bot-toggle-btn:hover,
+.bot-toggle-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #0f172a, #ea580c);
+    box-shadow: 0 8px 22px rgba(234, 88, 12, 0.38);
+}
+
+/* Ventana principal del chat */
+#bot-window {
+    position: fixed;
+    bottom: 82px;
+    right: 22px;
+    width: 350px;
+    max-width: 92vw;
+    height: 460px;
+    max-height: 75vh;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999;
+    font-family: inherit;
+}
+
+/* Clase de control para ocultar la ventana */
+#bot-window.hidden {
+    display: none;
+}
+
+/* Encabezado del chatbot */
+.bot-header {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #ffffff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 1rem;
+    border-bottom: 3px solid #f97316;
+}
+
+#bot-close-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+#bot-close-btn:hover {
+    background: #ea580c;
+}
+
+/* Contenedor de mensajes */
+#bot-messages {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    background-color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Burbuja de mensaje del bot (SARITA) */
+.bot-msg {
+    align-self: flex-start;
+    max-width: 85%;
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #ea580c;
+    border-radius: 12px 12px 12px 4px;
+    padding: 10px 13px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    word-wrap: break-word;
+}
+
+/* Burbuja de mensaje del usuario */
+.user-msg {
+    align-self: flex-end;
+    max-width: 82%;
+    background-color: #1e293b;
+    color: #ffffff;
+    border-radius: 12px 12px 4px 12px;
+    padding: 10px 13px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    box-shadow: 0 2px 6px rgba(30, 41, 59, 0.24);
+    word-wrap: break-word;
+}
+
+/* Enlace de WhatsApp dentro del chat */
+.bot-link {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 7px 12px;
+    background-color: #25d366;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.bot-link:hover {
+    background-color: #1ebe5d;
+    transform: translateY(-1px);
+}
+
+/* Área inferior de escritura */
+.bot-input-area {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+
+#bot-input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    color: #1e293b;
+    transition: border-color 0.2s ease;
+}
+
+#bot-input:focus {
+    border-color: #ea580c;
+}
+
+#bot-send {
+    background-color: #ea580c;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#bot-send:hover {
+    background-color: #c2410c;
+}
+
+/* =========================================================
+   RESALTADO GUÍA EN INTERFAZ POS (resaltarElementoGuia)
+   ========================================================= */
+
+.copiloto-highlight {
+    outline: 3px solid #f97316;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(249, 115, 22, 0.28);
+    border-radius: 8px;
+    animation: pulsoCopilotoFerreteria 1s ease-in-out infinite;
+    transition: all 0.25s ease;
+}
+
+@keyframes pulsoCopilotoFerreteria {
+    0% {
+        box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.45);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(249, 115, 22, 0.15);
+    }
+    100% {
+        box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.45);
+    }
+}
