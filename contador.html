@@ -33,52 +33,52 @@
       <nav class="contador-nav" aria-label="Navegación contable">
 
         <span class="nav-grupo">GENERAL</span>
-        <button class="nav-item activo" data-vista="dashboard">
+        <button type="button" class="nav-item activo" data-vista="dashboard">
           <span>▦</span> Panel ejecutivo
         </button>
-        <button class="nav-item" data-vista="empresas">
+        <button type="button" class="nav-item" data-vista="empresas">
           <span>▣</span> Empresas y clientes
         </button>
 
         <span class="nav-grupo">CONTABILIDAD</span>
-        <button class="nav-item" data-vista="comprobantes">
+        <button type="button" class="nav-item" data-vista="comprobantes">
           <span>▤</span> Comprobantes
         </button>
-        <button class="nav-item" data-vista="cuentas">
+        <button type="button" class="nav-item" data-vista="cuentas">
           <span>⊞</span> Plan de cuentas PUC
         </button>
-        <button class="nav-item" data-vista="movimientos">
+        <button type="button" class="nav-item" data-vista="movimientos">
           <span>⇄</span> Movimientos
         </button>
-        <button class="nav-item" data-vista="libros">
+        <button type="button" class="nav-item" data-vista="libros">
           <span>▥</span> Libros contables
         </button>
-        <button class="nav-item" data-vista="balance">
+        <button type="button" class="nav-item" data-vista="balance">
           <span>▤</span> Balance de prueba
         </button>
 
         <span class="nav-grupo">INFORMACIÓN FINANCIERA</span>
-        <button class="nav-item" data-vista="estados">
+        <button type="button" class="nav-item" data-vista="estados">
           <span>▧</span> Estados financieros
         </button>
-        <button class="nav-item" data-vista="conciliacion">
+        <button type="button" class="nav-item" data-vista="conciliacion">
           <span>⇆</span> Conciliación bancaria
         </button>
 
         <span class="nav-grupo">CUMPLIMIENTO Y CONTROL</span>
-        <button class="nav-item" data-vista="tributaria">
+        <button type="button" class="nav-item" data-vista="tributaria">
           <span>▦</span> Gestión tributaria
         </button>
-        <button class="nav-item" data-vista="auditoria">
+        <button type="button" class="nav-item" data-vista="auditoria">
           <span>◈</span> Auditoría y cierres
         </button>
 
       </nav>
 
       <div class="sidebar-footer">
-        <span class="estado-conexion"></span>
-        <span>Interfaz de demostración</span>
-        <small>Integración de datos pendiente</small>
+        <span class="estado-conexion" id="estadoConexion"></span>
+        <span id="textoEstadoSistema">Portal contable activo</span>
+        <small id="subtextoEstadoSistema">EDGAR SaaS · Arquitectura modular</small>
       </div>
 
     </aside>
@@ -88,8 +88,7 @@
 
       <header class="contador-topbar">
         <div class="topbar-izquierda">
-          <button type="button" id="btnMenu" class="btn-menu"
-            aria-label="Abrir menú">☰</button>
+          <button type="button" id="btnMenu" class="btn-menu" aria-label="Abrir menú">☰</button>
           <div>
             <span class="migas">EDGAR SaaS / Contabilidad</span>
             <h1 id="tituloVista">Panel ejecutivo</h1>
@@ -99,39 +98,32 @@
         <div class="topbar-derecha">
           <div class="periodo-actual">
             <small>PERIODO DE CONSULTA</small>
-            <strong>Diciembre 2026</strong>
+            <strong id="periodoConsulta">Diciembre 2026</strong>
           </div>
+
           <div class="pais-selector">
-  <label for="selectorPais">PAÍS / REGIÓN</label>
-  <select id="selectorPais" aria-label="Seleccionar país">
-  <option value="CO">🇨🇴 Colombia</option>
-  <option value="CL">🇨🇱 Chile</option>
-  <option value="MX">🇲🇽 México</option>
-  <option value="BR">🇧🇷 Brasil</option>
-  <option value="PE">🇵🇪 Perú</option>
-  <option value="PR">🇵🇷 Puerto Rico</option>
-  <option value="US">🇺🇸 Estados Unidos</option>
-  <option value="AR">🇦🇷 Argentina</option>
-  <option value="EC">🇪🇨 Ecuador</option>
-  <option value="CA">🇨🇦 Canadá</option>
-  <option value="CR">🇨🇷 Costa Rica</option>
-   <option value="PA">🇵🇦 Panamá</option>
-</select>
-</div>
+            <label for="selectorPais">PAÍS / REGIÓN</label>
+            <select id="selectorPais" aria-label="Seleccionar país">
+              <option value="CO">🇨🇴 Colombia</option>
+              <option value="CL">🇨🇱 Chile</option>
+              <option value="MX">🇲🇽 México</option>
+              <option value="BR">🇧🇷 Brasil</option>
+              <option value="PE">🇵🇪 Perú</option>
+              <option value="PR">🇵🇷 Puerto Rico</option>
+              <option value="US">🇺🇸 Estados Unidos</option>
+              <option value="AR">🇦🇷 Argentina</option>
+              <option value="EC">🇪🇨 Ecuador</option>
+              <option value="CA">🇨🇦 Canadá</option>
+              <option value="CR">🇨🇷 Costa Rica</option>
+              <option value="PA">🇵🇦 Panamá</option>
+            </select>
+          </div>
+
           <div class="avatar-contador">C</div>
         </div>
       </header>
 
       <div class="contador-main">
-
-        <div class="aviso-demo">
-          <span>ⓘ</span>
-          <div>
-            <strong>Entorno demostrativo</strong>
-            <p>Los registros visibles son datos de ejemplo. No representan
-              operaciones contables reales ni están conectados todavía a Supabase.</p>
-          </div>
-        </div>
 
         <!-- SELECTOR DE EMPRESA -->
         <section class="empresa-contexto">
@@ -141,7 +133,7 @@
             <span id="nitEmpresa">NIT: 000.000.000-0</span>
           </div>
           <div class="empresa-derecha">
-            <span class="empresa-estado">DEMO</span>
+            <span class="empresa-estado" id="badgeEmpresa">ACTIVA</span>
             <select id="selectorEmpresa" aria-label="Seleccionar empresa">
               <option value="demo">Empresa demostrativa</option>
             </select>
@@ -150,20 +142,18 @@
 
         <!-- DASHBOARD -->
         <section class="vista-contenido activa" id="vista-dashboard">
-
           <div class="seccion-titulo">
             <div>
               <span class="sobretitulo">INFORMACIÓN FINANCIERA</span>
               <h2>Resumen ejecutivo</h2>
               <p>Visión general de los movimientos del periodo seleccionado.</p>
             </div>
-            <button class="btn-secundario" type="button" onclick="window.print()">
+            <button type="button" class="btn-secundario" id="btnImprimirInforme">
               Imprimir informe
             </button>
           </div>
 
           <div class="contador-kpis">
-
             <article class="kpi-card kpi-ingresos">
               <div class="kpi-icono">↗</div>
               <span>Ingresos registrados</span>
@@ -191,11 +181,9 @@
               <strong id="kpiRegistros">0</strong>
               <small>Según filtros aplicados</small>
             </article>
-
           </div>
 
           <div class="panel-grid">
-
             <article class="panel-card">
               <div class="panel-cabecera">
                 <div>
@@ -222,32 +210,9 @@
                 </div>
               </div>
             </article>
-
-            <article class="panel-card">
-              <div class="panel-cabecera">
-                <div>
-                  <span class="sobretitulo">CONTROL FINANCIERO</span>
-                  <h3>Herramientas de consulta</h3>
-                </div>
-              </div>
-              <div class="atajos-grid">
-                <button type="button" data-vista="comprobantes">
-                  <span>▤</span> Comprobantes
-                </button>
-                <button type="button" data-vista="balance">
-                  <span>▥</span> Balance de prueba
-                </button>
-                <button type="button" data-vista="estados">
-                  <span>▧</span> Estados financieros
-                </button>
-                <button type="button" data-vista="auditoria">
-                  <span>◈</span> Auditoría
-                </button>
-              </div>
-            </article>
-
           </div>
 
+          <div id="modulo-dashboard"></div>
         </section>
 
         <!-- EMPRESAS -->
@@ -259,13 +224,7 @@
               <p>Contexto de las unidades empresariales asignadas al contador.</p>
             </div>
           </div>
-          <article class="panel-card">
-            <div class="placeholder-icon">▣</div>
-            <h3>Gestión de cartera empresarial</h3>
-            <p>Preparado para incorporar empresas, NIT, representantes,
-              actividades económicas, permisos y asignaciones contables.</p>
-            <span class="estado-modulo">Pendiente de integración con Supabase</span>
-          </article>
+          <div id="modulo-empresas"></div>
         </section>
 
         <!-- COMPROBANTES -->
@@ -277,26 +236,7 @@
               <p>Administración de documentos que respaldan los asientos contables.</p>
             </div>
           </div>
-          <div class="modulos-grid">
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">↗</span>
-              <h3>Comprobante de ingreso</h3>
-              <p>Registro y soporte de operaciones que generan entradas de recursos.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">↘</span>
-              <h3>Comprobante de egreso</h3>
-              <p>Soportes de pagos, desembolsos y obligaciones canceladas.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">⇄</span>
-              <h3>Comprobante de diario</h3>
-              <p>Asientos de ajustes, reclasificaciones y operaciones contables.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-          </div>
+          <div id="modulo-comprobantes"></div>
         </section>
 
         <!-- PUC -->
@@ -308,23 +248,16 @@
               <p>Catálogo de cuentas parametrizable según el marco aplicable.</p>
             </div>
           </div>
-          <article class="panel-card">
-            <div class="placeholder-icon">⊞</div>
-            <h3>Catálogo de cuentas contables</h3>
-            <p>Se implementará la estructura jerárquica de clases, grupos,
-              cuentas y subcuentas, con naturaleza, estado y nivel de movimiento.</p>
-            <span class="estado-modulo">Pendiente de parametrización</span>
-          </article>
+          <div id="modulo-cuentas"></div>
         </section>
 
         <!-- MOVIMIENTOS -->
         <section class="vista-contenido" id="vista-movimientos">
-
           <div class="seccion-titulo">
             <div>
               <span class="sobretitulo">CONSULTA DE OPERACIONES</span>
               <h2>Movimientos financieros</h2>
-              <p>Consulta de registros demostrativos por fecha y naturaleza.</p>
+              <p>Consulta de registros por fecha y naturaleza.</p>
             </div>
             <button type="button" class="btn-principal" id="btnExportarCsv">
               ↓ Exportar CSV
@@ -393,6 +326,8 @@
               </table>
             </div>
           </article>
+
+          <div id="modulo-movimientos"></div>
         </section>
 
         <!-- LIBROS -->
@@ -404,26 +339,7 @@
               <p>Consulta de registros cronológicos y auxiliares.</p>
             </div>
           </div>
-          <div class="modulos-grid">
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">▤</span>
-              <h3>Libro diario</h3>
-              <p>Registro cronológico de los comprobantes y asientos.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">▥</span>
-              <h3>Libro mayor</h3>
-              <p>Movimientos y saldos agrupados por cuenta contable.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">▧</span>
-              <h3>Libros auxiliares</h3>
-              <p>Detalle por terceros, documentos y cuentas.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-          </div>
+          <div id="modulo-libros"></div>
         </section>
 
         <!-- BALANCE -->
@@ -435,13 +351,7 @@
               <p>Control de saldos y verificación de igualdad entre débitos y créditos.</p>
             </div>
           </div>
-          <article class="panel-card">
-            <div class="placeholder-icon">▥</div>
-            <h3>Balance de comprobación</h3>
-            <p>Se construirá a partir de asientos contabilizados,
-              con saldos iniciales, débitos, créditos y saldos finales.</p>
-            <span class="estado-modulo">Requiere motor de partida doble</span>
-          </article>
+          <div id="modulo-balance"></div>
         </section>
 
         <!-- ESTADOS FINANCIEROS -->
@@ -453,26 +363,7 @@
               <p>Información financiera de propósito general.</p>
             </div>
           </div>
-          <div class="modulos-grid">
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">▧</span>
-              <h3>Situación financiera</h3>
-              <p>Activos, pasivos y patrimonio.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">▤</span>
-              <h3>Estado de resultados</h3>
-              <p>Ingresos, costos, gastos y resultados.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">⇄</span>
-              <h3>Flujos de efectivo</h3>
-              <p>Actividades de operación, inversión y financiación.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-          </div>
+          <div id="modulo-estados"></div>
         </section>
 
         <!-- CONCILIACIÓN -->
@@ -484,13 +375,7 @@
               <p>Comparación de movimientos contables con extractos bancarios.</p>
             </div>
           </div>
-          <article class="panel-card">
-            <div class="placeholder-icon">⇆</div>
-            <h3>Centro de conciliación</h3>
-            <p>Preparado para incorporar cuentas bancarias, extractos,
-              partidas conciliatorias y diferencias pendientes.</p>
-            <span class="estado-modulo">En desarrollo</span>
-          </article>
+          <div id="modulo-conciliacion"></div>
         </section>
 
         <!-- TRIBUTARIA -->
@@ -502,26 +387,7 @@
               <p>Organización de obligaciones fiscales y soportes.</p>
             </div>
           </div>
-          <div class="modulos-grid">
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">%</span>
-              <h3>IVA</h3>
-              <p>Control de operaciones gravadas, exentas y excluidas.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">▤</span>
-              <h3>Retenciones</h3>
-              <p>Seguimiento de retenciones y certificados.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">▦</span>
-              <h3>Obligaciones tributarias</h3>
-              <p>Calendario, vencimientos y soportes fiscales.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-          </div>
+          <div id="modulo-tributaria"></div>
         </section>
 
         <!-- AUDITORÍA -->
@@ -533,20 +399,7 @@
               <p>Seguimiento de operaciones, modificaciones y periodos.</p>
             </div>
           </div>
-          <div class="modulos-grid">
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">◈</span>
-              <h3>Trazabilidad</h3>
-              <p>Registro de usuario, fecha, operación y cambios realizados.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-            <article class="panel-card modulo-card">
-              <span class="modulo-icono">▣</span>
-              <h3>Cierre de periodos</h3>
-              <p>Control de periodos abiertos, cerrados y ajustes autorizados.</p>
-              <span class="estado-modulo">En desarrollo</span>
-            </article>
-          </div>
+          <div id="modulo-auditoria"></div>
         </section>
 
         <footer class="contador-footer">
@@ -559,19 +412,30 @@
   </div>
 
   <script src="contador.js"></script>
-<script src="contador_colombia.js"></script>
-<script src="contador_chile.js"></script>
-<script src="contador_mexico.js"></script>
-<script src="contador_brasil.js"></script>
-<script src="contador_peru.js"></script>
-<script src="puerto_rico.js"></script>
-<script src="contador_estados_unidos.js"></script>
-<script src="contador_argentina.js"></script>
-<script src="contador_ecuador.js"></script>
-<script src="contador_canada.js"></script>
-<script src="contador_costa_rica.js"></script>
-<script src="contador_panama.js"></script>
-<script src="contador_internacional.js"></script>
+  <script src="contador_colombia.js"></script>
+  <script src="contador_chile.js"></script>
+  <script src="contador_mexico.js"></script>
+  <script src="contador_brasil.js"></script>
+  <script src="contador_peru.js"></script>
+  <script src="puerto_rico.js"></script>
+  <script src="contador_estados_unidos.js"></script>
+  <script src="contador_argentina.js"></script>
+  <script src="contador_ecuador.js"></script>
+  <script src="contador_canada.js"></script>
+  <script src="contador_costa_rica.js"></script>
+  <script src="contador_panama.js"></script>
+  <script src="contador_internacional.js"></script>
+  <script src="supabase_contador.js"></script>
+  <script src="contador_empresas.js"></script>
+  <script src="contador_puc.js"></script>
+  <script src="contador_movimientos.js"></script>
+  <script src="contador_libros.js"></script>
+  <script src="contador_balance.js"></script>
+  <script src="contador_estados.js"></script>
+  <script src="contador_conciliacion.js"></script>
+  <script src="contador_gestion.js"></script>
+  <script src="contador_auditoria.js"></script>
+
 
 </body>
 </html>

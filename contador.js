@@ -1,14 +1,13 @@
-
 /* =========================================================
    EDGAR SAAS - PORTAL PROFESIONAL DEL CONTADOR
    contador.js
-   Versión de interfaz demostrativa
+   Interfaz, navegación, filtros, renderizado y exportación
    ========================================================= */
 
 "use strict";
 
 /* =========================================================
-   1. DATOS DEMOSTRATIVOS
+   1. DATOS DEMOSTRATIVOS Y CATÁLOGO DE VISTAS
    ========================================================= */
 
 const movimientosEjemplo = [
@@ -44,35 +43,7 @@ const movimientosEjemplo = [
     monto: 35000,
     estado: "observado"
   }
-];
-
-const CONFIG_PAISES = {
-  CO: { nombre: "Colombia", locale: "es-CO", moneda: "COP", tasaDesdeCOP: 1, decimales: 0 },
-  CL: { nombre: "Chile", locale: "es-CL", moneda: "CLP", tasaDesdeCOP: 0.24, decimales: 0 },
-  MX: { nombre: "México", locale: "es-MX", moneda: "MXN", tasaDesdeCOP: 0.00567, decimales: 2 },
-  BR: { nombre: "Brasil", locale: "pt-BR", moneda: "BRL", tasaDesdeCOP: 0.00145, decimales: 2 },
-  PE: { nombre: "Perú", locale: "es-PE", moneda: "PEN", tasaDesdeCOP: 0.00095, decimales: 2 },
-  PR: { nombre: "Puerto Rico", locale: "en-US", moneda: "USD", tasaDesdeCOP: 1 / 3481.55, decimales: 2 },
-  US: { nombre: "Estados Unidos", locale: "en-US", moneda: "USD", tasaDesdeCOP: 1 / 3481.55, decimales: 2 },
-  AR: { nombre: "Argentina", locale: "es-AR", moneda: "ARS", tasaDesdeCOP: 0.28, decimales: 2 },
-  EC: { nombre: "Ecuador", locale: "es-EC", moneda: "USD", tasaDesdeCOP: 1 / 3481.55, decimales: 2 }
-};
-let paisActual = "CO";
-let formatoMoneda = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 0
-});
-
-function obtenerConfigPais(codigo = paisActual) {
-  return CONFIG_PAISES[codigo] || CONFIG_PAISES.CO;
-} // fin obtenerConfigPais
-
-function convertirMontoDesdeCOP(valorCOP, codigo = paisActual) {
-  const config = obtenerConfigPais(codigo);
-  const numero = Number(valorCOP) || 0;
-  return numero * config.tasaDesdeCOP;
-} // fin convertirMontoDesdeCOP
+]; // fin movimientosEjemplo
 
 const nombresVistas = {
   dashboard: "Panel ejecutivo",
@@ -86,24 +57,32 @@ const nombresVistas = {
   conciliacion: "Conciliación bancaria",
   tributaria: "Gestión tributaria",
   auditoria: "Auditoría y cierres"
-};
+}; // fin nombresVistas
+
+const formatoBaseUI = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0
+});
 
 /* =========================================================
-   3. FILTROS
+   2. FILTROS DE INTERFAZ
    ========================================================= */
 
 function obtenerMovimientosFiltrados(movimientos) {
+  const desdeEl = document.getElementById("fechaDesde");
+  const hastaEl = document.getElementById("fechaHasta");
+  const tipoEl = document.getElementById("filtroTipo");
 
-  const desde = document.getElementById("fechaDesde").value;
-  const hasta = document.getElementById("fechaHasta").value;
-  const tipo = document.getElementById("filtroTipo").value;
+  const desde = desdeEl ? desdeEl.value : "";
+  const hasta = hastaEl ? hastaEl.value : "";
+  const tipo = tipoEl ? tipoEl.value : "todos";
 
   if (desde && hasta && desde > hasta) {
     return [];
   }
 
   return movimientos.filter((item) => {
-
     if (desde && item.fecha < desde) {
       return false;
     }
@@ -117,23 +96,19 @@ function obtenerMovimientosFiltrados(movimientos) {
     }
 
     return true;
-
   });
-
-}
+} // fin obtenerMovimientosFiltrados
 
 /* =========================================================
-   4. CÁLCULOS FINANCIEROS
+   3. RESUMEN E INDICADORES (UI)
    ========================================================= */
 
-function calcularResumenContable(movimientos) {
-
+function calcularResumenUI(movimientos) {
   let ingresos = 0;
   let egresos = 0;
 
   for (const item of movimientos) {
-
-    const valor = convertirMontoDesdeCOP(item.monto, paisActual);
+    const valor = Number(item.monto) || 0;
 
     if (item.tipo === "ingreso") {
       ingresos += valor;
@@ -142,7 +117,6 @@ function calcularResumenContable(movimientos) {
     if (item.tipo === "egreso") {
       egresos += valor;
     }
-
   }
 
   return {
@@ -151,68 +125,32 @@ function calcularResumenContable(movimientos) {
     balance: ingresos - egresos,
     registros: movimientos.length
   };
-
-} // fin calcularResumenContable
-
-/* =========================================================
-   5. ACTUALIZACIÓN DE INDICADORES
-   ========================================================= */
+} // fin calcularResumenUI
 
 function actualizarElemento(id, valor) {
-
   const elemento = document.getElementById(id);
 
   if (elemento) {
     elemento.textContent = valor;
   }
-
 } // fin actualizarElemento
 
 function renderizarKpis(resumen) {
+  actualizarElemento("kpiIngresos", formatoBaseUI.format(resumen.ingresos));
+  actualizarElemento("kpiEgresos", formatoBaseUI.format(resumen.egresos));
+  actualizarElemento("kpiBalance", formatoBaseUI.format(resumen.balance));
+  actualizarElemento("kpiRegistros", resumen.registros);
 
-  actualizarElemento(
-    "kpiIngresos",
-    formatoMoneda.format(resumen.ingresos)
-  );
-
-  actualizarElemento(
-    "kpiEgresos",
-    formatoMoneda.format(resumen.egresos)
-  );
-
-  actualizarElemento(
-    "kpiBalance",
-    formatoMoneda.format(resumen.balance)
-  );
-
-  actualizarElemento(
-    "kpiRegistros",
-    resumen.registros
-  );
-
-  actualizarElemento(
-    "kpiIngresosMovimientos",
-    formatoMoneda.format(resumen.ingresos)
-  );
-
-  actualizarElemento(
-    "kpiEgresosMovimientos",
-    formatoMoneda.format(resumen.egresos)
-  );
-
-  actualizarElemento(
-    "kpiBalanceMovimientos",
-    formatoMoneda.format(resumen.balance)
-  );
-
-}
+  actualizarElemento("kpiIngresosMovimientos", formatoBaseUI.format(resumen.ingresos));
+  actualizarElemento("kpiEgresosMovimientos", formatoBaseUI.format(resumen.egresos));
+  actualizarElemento("kpiBalanceMovimientos", formatoBaseUI.format(resumen.balance));
+} // fin renderizarKpis
 
 /* =========================================================
-   6. CONTROL DE ESTADOS
+   4. ESTADOS DE REVISIÓN Y TABLA
    ========================================================= */
 
 function obtenerClaseEstado(estado) {
-
   if (estado === "revisado") {
     return "badge-estado badge-revisado";
   }
@@ -222,63 +160,39 @@ function obtenerClaseEstado(estado) {
   }
 
   return "badge-estado badge-pendiente";
-
-}
+} // fin obtenerClaseEstado
 
 function renderizarEstadosRevision(movimientos) {
-
-  const pendientes = movimientos.filter(
-    item => item.estado === "pendiente"
-  ).length;
-
-  const revisados = movimientos.filter(
-    item => item.estado === "revisado"
-  ).length;
-
-  const observados = movimientos.filter(
-    item => item.estado === "observado"
-  ).length;
+  const pendientes = movimientos.filter((item) => item.estado === "pendiente").length;
+  const revisados = movimientos.filter((item) => item.estado === "revisado").length;
+  const observados = movimientos.filter((item) => item.estado === "observado").length;
 
   actualizarElemento("totalPendientes", pendientes);
   actualizarElemento("totalRevisados", revisados);
   actualizarElemento("totalObservados", observados);
-
-}
-
-/* =========================================================
-   7. TABLA DE MOVIMIENTOS
-   ========================================================= */
+} // fin renderizarEstadosRevision
 
 function renderizarTabla(movimientos) {
-
   const tbody = document.getElementById("cuerpoMovimientos");
+  if (!tbody) return;
 
   tbody.innerHTML = "";
 
-  actualizarElemento(
-    "contadorResultados",
-    movimientos.length + " registros"
-  );
+  actualizarElemento("contadorResultados", movimientos.length + " registros");
 
   if (movimientos.length === 0) {
-
     const filaVacia = document.createElement("tr");
     const celdaVacia = document.createElement("td");
 
     celdaVacia.colSpan = 6;
-
-    celdaVacia.textContent =
-      "No hay movimientos para los filtros seleccionados.";
+    celdaVacia.textContent = "No hay movimientos para los filtros seleccionados.";
 
     filaVacia.appendChild(celdaVacia);
     tbody.appendChild(filaVacia);
-
     return;
-
   }
 
   for (const item of movimientos) {
-
     const fila = document.createElement("tr");
 
     const celdaFecha = document.createElement("td");
@@ -288,27 +202,19 @@ function renderizarTabla(movimientos) {
     celdaConcepto.textContent = item.concepto;
 
     const celdaTipo = document.createElement("td");
-    celdaTipo.textContent =
-      item.tipo === "ingreso" ? "Ingreso" : "Egreso";
+    celdaTipo.textContent = item.tipo === "ingreso" ? "Ingreso" : "Egreso";
 
     const celdaMedio = document.createElement("td");
     celdaMedio.textContent = item.medioPago || "-";
 
     const celdaMonto = document.createElement("td");
-    celdaMonto.textContent = formatoMoneda.format(
-      Number(item.monto) || 0
-    );
-
-    celdaMonto.className =
-      item.tipo === "ingreso" ? "texto-ingreso" : "texto-egreso";
+    celdaMonto.textContent = formatoBaseUI.format(Number(item.monto) || 0);
+    celdaMonto.className = item.tipo === "ingreso" ? "texto-ingreso" : "texto-egreso";
 
     const celdaEstado = document.createElement("td");
-
     const badge = document.createElement("span");
-
     badge.textContent = item.estado || "pendiente";
     badge.className = obtenerClaseEstado(item.estado);
-
     celdaEstado.appendChild(badge);
 
     fila.append(
@@ -321,17 +227,15 @@ function renderizarTabla(movimientos) {
     );
 
     tbody.appendChild(fila);
-
   }
+} // fin renderizarTabla
 
-}
 
 /* =========================================================
-   8. EXPORTACIÓN CSV
+   5. EXPORTACIÓN CSV
    ========================================================= */
 
 function exportarMovimientosCsv(movimientos) {
-
   if (movimientos.length === 0) {
     alert("No existen movimientos para exportar.");
     return;
@@ -346,265 +250,160 @@ function exportarMovimientosCsv(movimientos) {
     "Estado"
   ];
 
-  const filas = movimientos.map(item => [
-
+  const filas = movimientos.map((item) => [
     item.fecha,
     item.concepto,
     item.tipo,
     item.medioPago || "",
     Number(item.monto) || 0,
     item.estado || "pendiente"
-
   ]);
 
   const contenidoCsv = [encabezados, ...filas]
-    .map(fila =>
+    .map((fila) =>
       fila
-        .map(valor =>
-          `"${String(valor).replace(/"/g, '""')}"`
-        )
+        .map((valor) => `"${String(valor).replace(/"/g, '""')}"`)
         .join(";")
     )
     .join("\r\n");
 
-  const blob = new Blob(
-    ["\uFEFF" + contenidoCsv],
-    { type: "text/csv;charset=utf-8;" }
-  );
+  const blob = new Blob(["\uFEFF" + contenidoCsv], {
+    type: "text/csv;charset=utf-8;"
+  });
 
   const url = URL.createObjectURL(blob);
-
   const enlace = document.createElement("a");
 
   enlace.href = url;
-
-  enlace.download =
-    `reporte_contador_${new Date().toISOString().slice(0, 10)}.csv`;
+  enlace.download = `reporte_contador_${new Date().toISOString().slice(0, 10)}.csv`;
 
   document.body.appendChild(enlace);
-
   enlace.click();
-
   document.body.removeChild(enlace);
 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-}
+} // fin exportarMovimientosCsv
 
 /* =========================================================
-   9. ACTUALIZACIÓN GENERAL
+   6. ACTUALIZACIÓN GENERAL DE INTERFAZ
    ========================================================= */
 
 function actualizarVistaContador(movimientosBase) {
-
-  const filtrados = obtenerMovimientosFiltrados(
-    movimientosBase
-  );
-
-  const resumen = calcularResumenContable(filtrados);
+  const filtrados = obtenerMovimientosFiltrados(movimientosBase);
+  const resumen = calcularResumenUI(filtrados);
 
   renderizarKpis(resumen);
-
   renderizarTabla(filtrados);
-
   renderizarEstadosRevision(filtrados);
-
-}
+} // fin actualizarVistaContador
 
 /* =========================================================
-   10. NAVEGACIÓN ENTRE MÓDULOS
+   7. NAVEGACIÓN ENTRE MÓDULOS
    ========================================================= */
 
 function cambiarVista(nombreVista) {
-
-  const vista = document.getElementById(
-    "vista-" + nombreVista
-  );
+  const vista = document.getElementById("vista-" + nombreVista);
 
   if (!vista || !nombresVistas[nombreVista]) {
     return;
   }
 
-  document.querySelectorAll(".vista-contenido").forEach(
-    elemento => elemento.classList.remove("activa")
-  );
+  document.querySelectorAll(".vista-contenido").forEach((elemento) => {
+    elemento.classList.remove("activa");
+  });
 
-  document.querySelectorAll(".nav-item").forEach(
-    boton => boton.classList.remove("activo")
-  );
+  document.querySelectorAll("[data-vista]").forEach((boton) => {
+    boton.classList.toggle("activo", boton.dataset.vista === nombreVista);
+  });
 
   vista.classList.add("activa");
 
-  document.querySelectorAll(".nav-item").forEach(boton => {
-
-    if (boton.dataset.vista === nombreVista) {
-      boton.classList.add("activo");
-    }
-
-  });
-
-  actualizarElemento(
-    "tituloVista",
-    nombresVistas[nombreVista]
-  );
+  actualizarElemento("tituloVista", nombresVistas[nombreVista]);
 
   const sidebar = document.getElementById("contadorSidebar");
-
-  sidebar.classList.remove("abierto");
+  if (sidebar) {
+    sidebar.classList.remove("abierto");
+  }
 
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
-
-}
+} // fin cambiarVista
 
 /* =========================================================
-   11. NAVEGACIÓN Y EVENTOS
+   8. NAVEGACIÓN Y EVENTOS DE INTERFAZ
    ========================================================= */
 
 function inicializarNavegacion() {
-
-  document.querySelectorAll("[data-vista]").forEach(elemento => {
-
+  document.querySelectorAll("[data-vista]").forEach((elemento) => {
     elemento.addEventListener("click", () => {
-
       cambiarVista(elemento.dataset.vista);
-
     });
-
   });
 
   const btnMenu = document.getElementById("btnMenu");
-
   const sidebar = document.getElementById("contadorSidebar");
 
-  btnMenu.addEventListener("click", () => {
-
-    sidebar.classList.toggle("abierto");
-
-  });
-
-}
-
-/* =========================================================
-   12. INICIALIZACIÓN DEL PORTAL
-   ========================================================= */
-
-/* =========================================================
-   SELECTOR INTERNACIONAL DE PAÍS Y MONEDA
-   ========================================================= */
-
-function inicializarSelectorPais(movimientosTenant) {
-  const selectorPais = document.getElementById("selectorPais");
-
-  if (!selectorPais) return;
-
-  const paisGuardado = localStorage.getItem("edgar_pais");
-
-  paisActual = CONFIG_PAISES[paisGuardado] ? paisGuardado : "CO";
-
-  selectorPais.value = paisActual;
-
-  function aplicarConfiguracionPais(codigo) {
-    const configuracion = CONFIG_PAISES[codigo];
-
-    if (!configuracion) return;
-
-    paisActual = codigo;
-
-    formatoMoneda = new Intl.NumberFormat(configuracion.locale, {
-      style: "currency",
-      currency: configuracion.moneda,
-      maximumFractionDigits: 0
+  if (btnMenu && sidebar) {
+    btnMenu.addEventListener("click", () => {
+      sidebar.classList.toggle("abierto");
     });
+  }
+} // fin inicializarNavegacion
 
-    localStorage.setItem("edgar_pais", codigo);
+/* =========================================================
+   9. INICIALIZACIÓN Y ARRANQUE DEL PORTAL
+   ========================================================= */
 
-    const encabezado = document.getElementById("encabezadoMoneda");
+function inicializarPortalContador(movimientosTenant = movimientosEjemplo) {
+  const fechaDesde = document.getElementById("fechaDesde");
+  const fechaHasta = document.getElementById("fechaHasta");
+  const filtroTipo = document.getElementById("filtroTipo");
+  const btnExportarCsv = document.getElementById("btnExportarCsv");
+  const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
 
-    if (encabezado) {
-      encabezado.textContent = "VALOR " + configuracion.moneda;
-    }
-
-    actualizarVistaContador(movimientosTenant);
+  if (fechaDesde) {
+    fechaDesde.addEventListener("change", () => {
+      actualizarVistaContador(movimientosTenant);
+    });
   }
 
-  aplicarConfiguracionPais(paisActual);
+  if (fechaHasta) {
+    fechaHasta.addEventListener("change", () => {
+      actualizarVistaContador(movimientosTenant);
+    });
+  }
 
-  selectorPais.addEventListener("change", function () {
-    aplicarConfiguracionPais(this.value);
-  });
-}
+  if (filtroTipo) {
+    filtroTipo.addEventListener("change", () => {
+      actualizarVistaContador(movimientosTenant);
+    });
+  }
 
+  if (btnExportarCsv) {
+    btnExportarCsv.addEventListener("click", () => {
+      const filtrados = obtenerMovimientosFiltrados(movimientosTenant);
+      exportarMovimientosCsv(filtrados);
+    });
+  }
 
-function inicializarPortalContador(
-  movimientosTenant = movimientosEjemplo
-) {
+  if (btnLimpiarFiltros) {
+    btnLimpiarFiltros.addEventListener("click", () => {
+      if (fechaDesde) fechaDesde.value = "";
+      if (fechaHasta) fechaHasta.value = "";
+      if (filtroTipo) filtroTipo.value = "todos";
 
-  const fechaDesde = document.getElementById("fechaDesde");
-
-  const fechaHasta = document.getElementById("fechaHasta");
-
-  const filtroTipo = document.getElementById("filtroTipo");
-
-  const btnExportarCsv = document.getElementById("btnExportarCsv");
-
-  const btnLimpiarFiltros = document.getElementById(
-    "btnLimpiarFiltros"
-  );
-
-  fechaDesde.addEventListener("change", () => {
-
-    actualizarVistaContador(movimientosTenant);
-
-  });
-
-  fechaHasta.addEventListener("change", () => {
-
-    actualizarVistaContador(movimientosTenant);
-
-  });
-
-  filtroTipo.addEventListener("change", () => {
-
-    actualizarVistaContador(movimientosTenant);
-
-  });
-
-  btnExportarCsv.addEventListener("click", () => {
-
-    const filtrados = obtenerMovimientosFiltrados(
-      movimientosTenant
-    );
-
-    exportarMovimientosCsv(filtrados);
-
-  });
-
-  btnLimpiarFiltros.addEventListener("click", () => {
-
-    fechaDesde.value = "";
-    fechaHasta.value = "";
-    filtroTipo.value = "todos";
-
-    actualizarVistaContador(movimientosTenant);
-
-  });
+      actualizarVistaContador(movimientosTenant);
+    });
+  }
 
   inicializarNavegacion();
-  inicializarSelectorPais(movimientosTenant);
-
   actualizarVistaContador(movimientosTenant);
-
-}
-
-/* =========================================================
-   13. ARRANQUE
-   ========================================================= */
+} // fin inicializarPortalContador
 
 document.addEventListener("DOMContentLoaded", () => {
-
   inicializarPortalContador();
+}); // fin arranque portal
 
-});
+
