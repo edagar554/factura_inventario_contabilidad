@@ -380,7 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function cerrarModalRecibo() {
+   function cerrarModalRecibo() {
     ultimaVentaConfirmada = null;
     if (modalRecibo) {
       modalRecibo.classList.remove("is-open");
@@ -389,10 +389,12 @@ document.addEventListener("DOMContentLoaded", () => {
     limpiarVenta();
   }
 
-     const ventaConfirmada = { ...ventaPendiente };
-    cerrarFacturaPrevia();
-    abrirModalRecibo(ventaConfirmada);
-
+  if (btnImprimirRecibo) {
+    btnImprimirRecibo.addEventListener("click", () => {
+      if (!ultimaVentaConfirmada) return;
+      prepararEImprimirTicket(ultimaVentaConfirmada, ultimaVentaConfirmada.ivaPct ?? 0);
+    });
+  }
 
   if (btnWhatsappRecibo) {
     btnWhatsappRecibo.addEventListener("click", () => {
@@ -409,7 +411,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (btnCerrarRecibo) btnCerrarRecibo.addEventListener("click", cerrarModalRecibo);
 
-
   function confirmarYGuardarVenta() {
     if (!ventaPendiente) return;
 
@@ -425,21 +426,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Guardar registro de venta
     const ventas = cargarVentas();
-    ventas.push({
+    const ventaConfirmada = {
       id: ventaPendiente.id,
       numeroFactura: ventaPendiente.numeroFactura,
       fecha: ventaPendiente.fecha,
       items: ventaPendiente.items,
       subtotal: ventaPendiente.subtotal,
+      ivaPct: ventaPendiente.ivaPct ?? 0,
       iva: ventaPendiente.iva,
       total: ventaPendiente.total
-    });
+    };
+    ventas.push(ventaConfirmada);
     guardarVentas(ventas);
 
-    const ventaConfirmada = ventaPendiente;
     cerrarFacturaPrevia();
-    prepararEImprimirTicket(ventaConfirmada, ventaConfirmada.ivaPct);
-    limpiarVenta();
+    abrirModalRecibo(ventaConfirmada);
   }
 
   function prepararEImprimirTicket(venta, ivaPct) {
