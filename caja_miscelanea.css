@@ -509,3 +509,12 @@ body {
     display: none;
   }
 }
+
+.modal-factura-actions {
+  flex-shrink: 0;
+}
+
+.modal-factura.is-open {
+  display: flex;
+}
+
