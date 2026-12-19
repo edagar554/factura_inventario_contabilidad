@@ -419,3 +419,93 @@ body {
 .btn-cant:hover {
   background: var(--btn-hover);
 }
+
+/* ==========================================
+   MODAL DE FACTURA PREVIA
+   ========================================== */
+.modal-factura {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.58);
+}
+
+.modal-factura.is-open {
+  display: flex;
+}
+
+.modal-factura-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-factura-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-factura-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.modal-factura-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.94rem;
+}
+
+.modal-factura-body .print-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.modal-factura-body .print-table td {
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.modal-factura-body .print-table td:last-child {
+  text-align: right;
+  font-weight: 600;
+}
+
+.modal-factura-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.modal-factura-actions .btn-primary-pos {
+  width: auto;
+  flex: 1 1 200px;
+}
+
+@media print {
+  .modal-factura,
+  .modal-factura.is-open {
+    display: none;
+  }
+}
