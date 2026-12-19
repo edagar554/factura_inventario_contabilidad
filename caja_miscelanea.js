@@ -336,6 +336,82 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+    const modalRecibo = document.getElementById("modal-recibo-final");
+  const contenedorRecibo = document.getElementById("recibo-final-detalle");
+  const btnImprimirRecibo = document.getElementById("btn-imprimir-recibo");
+  const btnWhatsappRecibo = document.getElementById("btn-whatsapp-recibo");
+  const btnCerrarRecibo = document.getElementById("btn-cerrar-recibo");
+
+  let ultimaVentaConfirmada = null;
+
+  function construirTextoWhatsApp(venta) {
+    const lineas = (venta.items || []).map(
+      (i) => `- ${i.cantidad} x ${i.nombre}: ${formatearMoneda(i.subtotal)}`
+    );
+    return [
+      `*${configTicket.negocio}*`,
+      `${configTicket.nit}`,
+      `Factura: *${venta.numeroFactura}*`,
+      `Fecha: ${new Date(venta.fecha).toLocaleString("es-CO")}`,
+      "",
+      ...lineas,
+      "",
+      `Subtotal: ${formatearMoneda(venta.subtotal)}`,
+      `IVA (${venta.ivaPct ?? 0}%): ${formatearMoneda(venta.iva)}`,
+      `*Total: ${formatearMoneda(venta.total)}*`,
+      "¡Gracias por su compra!"
+    ].join("\n");
+  }
+
+  function abrirModalRecibo(venta) {
+    ultimaVentaConfirmada = venta;
+    if (contenedorRecibo) {
+      contenedorRecibo.innerHTML = `
+        <p><strong>${escaparHTML(configTicket.negocio)}</strong> — ${escaparHTML(venta.numeroFactura)}</p>
+        <p>Total registrado: <strong>${formatearMoneda(venta.total)}</strong></p>
+        <p>Elige si deseas imprimir el ticket o enviarlo por WhatsApp.</p>
+      `;
+    }
+    if (modalRecibo) {
+      modalRecibo.classList.add("is-open");
+      modalRecibo.setAttribute("aria-hidden", "false");
+    } else {
+      prepararEImprimirTicket(venta, venta.ivaPct ?? 0);
+    }
+  }
+
+  function cerrarModalRecibo() {
+    ultimaVentaConfirmada = null;
+    if (modalRecibo) {
+      modalRecibo.classList.remove("is-open");
+      modalRecibo.setAttribute("aria-hidden", "true");
+    }
+    limpiarVenta();
+  }
+
+  if (btnImprimirRecibo) {
+    btnImprimirRecibo.addEventListener("click", () => {
+      if (!ultimaVentaConfirmada) return;
+      prepararEImprimirTicket(ultimaVentaConfirmada, ultimaVentaConfirmada.ivaPct ?? 0);
+    });
+  }
+
+  if (btnWhatsappRecibo) {
+    btnWhatsappRecibo.addEventListener("click", () => {
+      if (!ultimaVentaConfirmada) return;
+      const telRaw = prompt("Número de WhatsApp del cliente (opcional, con indicativo ej. 573001234567):", "57");
+      const digitos = String(telRaw || "").replace(/\D/g, "");
+      const texto = encodeURIComponent(construirTextoWhatsApp(ultimaVentaConfirmada));
+      const url = digitos.length >= 10
+        ? `https://wa.me/${digitos}?text=${texto}`
+        : `https://wa.me/?text=${texto}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  if (btnCerrarRecibo) btnCerrarRecibo.addEventListener("click", cerrarModalRecibo);
+
+
   function confirmarYGuardarVenta() {
     if (!ventaPendiente) return;
 
