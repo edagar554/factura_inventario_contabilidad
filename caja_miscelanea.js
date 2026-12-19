@@ -432,6 +432,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     guardarInventario();
 
+     cerrarFacturaPrevia();
+    abrirModalRecibo(ventaConfirmada);
+    limpiarVenta();
+
+
     // Guardar registro de venta
     const ventas = cargarVentas();
     const ventaConfirmada = {
@@ -460,14 +465,9 @@ document.addEventListener("DOMContentLoaded", () => {
       TenantStorage.set("saas_contabilidad", contabilidad);
     }
 
-    cerrarFacturaPrevia();
-    abrirModalRecibo(ventaConfirmada);
-  }
+    
 
-      cerrarFacturaPrevia();
-    abrirModalRecibo(ventaConfirmada);
-    limpiarVenta();
-
+     
 
   function prepararEImprimirTicket(venta, ivaPct) {
     const elNegocio = document.getElementById("print-negocio");
