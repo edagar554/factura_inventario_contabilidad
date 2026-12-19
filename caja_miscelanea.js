@@ -389,12 +389,10 @@ document.addEventListener("DOMContentLoaded", () => {
     limpiarVenta();
   }
 
-  if (btnImprimirRecibo) {
-    btnImprimirRecibo.addEventListener("click", () => {
-      if (!ultimaVentaConfirmada) return;
-      prepararEImprimirTicket(ultimaVentaConfirmada, ultimaVentaConfirmada.ivaPct ?? 0);
-    });
-  }
+     const ventaConfirmada = { ...ventaPendiente };
+    cerrarFacturaPrevia();
+    abrirModalRecibo(ventaConfirmada);
+
 
   if (btnWhatsappRecibo) {
     btnWhatsappRecibo.addEventListener("click", () => {
