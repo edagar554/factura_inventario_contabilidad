@@ -394,13 +394,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function cerrarModalRecibo() {
+    function cerrarModalRecibo() {
     ultimaVentaConfirmada = null;
     if (modalRecibo) {
       modalRecibo.classList.remove("is-open");
       modalRecibo.setAttribute("aria-hidden", "true");
     }
-    limpiarVenta();
   }
 
   if (btnImprimirRecibo) {
@@ -432,11 +431,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     guardarInventario();
 
-     cerrarFacturaPrevia();
-    abrirModalRecibo(ventaConfirmada);
-    limpiarVenta();
-
-
     // Guardar registro de venta
     const ventas = cargarVentas();
     const ventaConfirmada = {
@@ -465,9 +459,10 @@ document.addEventListener("DOMContentLoaded", () => {
       TenantStorage.set("saas_contabilidad", contabilidad);
     }
 
-    
-
-     
+    cerrarFacturaPrevia();
+    abrirModalRecibo(ventaConfirmada);
+    limpiarVenta();
+  }
 
   function prepararEImprimirTicket(venta, ivaPct) {
     const elNegocio = document.getElementById("print-negocio");
@@ -621,3 +616,4 @@ document.addEventListener("DOMContentLoaded", () => {
   renderizarCatalogo("");
   renderizarCarrito();
 });
+
