@@ -464,6 +464,11 @@ document.addEventListener("DOMContentLoaded", () => {
     abrirModalRecibo(ventaConfirmada);
   }
 
+      cerrarFacturaPrevia();
+    abrirModalRecibo(ventaConfirmada);
+    limpiarVenta();
+
+
   function prepararEImprimirTicket(venta, ivaPct) {
     const elNegocio = document.getElementById("print-negocio");
     const elNit = document.getElementById("print-nit");
