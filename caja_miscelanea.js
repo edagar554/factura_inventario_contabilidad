@@ -344,6 +344,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let ultimaVentaConfirmada = null;
 
+    let ventaPendienteWhatsApp = null;
+  let dispararWhatsAppTrasPrint = false;
+
   function construirTextoWhatsApp(venta) {
     const lineas = (venta.items || []).map(
       (i) => `- ${i.cantidad} x ${i.nombre}: ${formatearMoneda(i.subtotal)}`
@@ -363,6 +366,17 @@ document.addEventListener("DOMContentLoaded", () => {
     ].join("\n");
   }
 
+  function abrirWhatsAppVenta(venta) {
+    if (!venta) return;
+    const telRaw = prompt("Número de WhatsApp del cliente (opcional, con indicativo ej. 573001234567):", "57");
+    const digitos = String(telRaw || "").replace(/\D/g, "");
+    const texto = encodeURIComponent(construirTextoWhatsApp(venta));
+    const url = digitos.length >= 10
+      ? `https://wa.me/${digitos}?text=${texto}`
+      : `https://wa.me/?text=${texto}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
   function abrirModalRecibo(venta) {
     ultimaVentaConfirmada = venta;
     if (contenedorRecibo) {
@@ -380,7 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-   function cerrarModalRecibo() {
+  function cerrarModalRecibo() {
     ultimaVentaConfirmada = null;
     if (modalRecibo) {
       modalRecibo.classList.remove("is-open");
@@ -399,13 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (btnWhatsappRecibo) {
     btnWhatsappRecibo.addEventListener("click", () => {
       if (!ultimaVentaConfirmada) return;
-      const telRaw = prompt("Número de WhatsApp del cliente (opcional, con indicativo ej. 573001234567):", "57");
-      const digitos = String(telRaw || "").replace(/\D/g, "");
-      const texto = encodeURIComponent(construirTextoWhatsApp(ultimaVentaConfirmada));
-      const url = digitos.length >= 10
-        ? `https://wa.me/${digitos}?text=${texto}`
-        : `https://wa.me/?text=${texto}`;
-      window.open(url, "_blank", "noopener,noreferrer");
+      abrirWhatsAppVenta(ultimaVentaConfirmada);
     });
   }
 
@@ -438,6 +446,19 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     ventas.push(ventaConfirmada);
     guardarVentas(ventas);
+
+    // Registro opcional en contabilidad global del tenant (sin pisar Miscelánea)
+    if (typeof TenantStorage !== "undefined" && typeof TenantStorage.get === "function") {
+      const contabilidad = TenantStorage.get("saas_contabilidad") || [];
+      contabilidad.push({
+        fecha: String(ventaConfirmada.fecha).split("T")[0],
+        descripcion: `Venta POS Miscelánea (${ventaConfirmada.numeroFactura}) - ${configTicket.negocio}`,
+        tipo: "ingreso",
+        categoria: "Ventas POS",
+        monto: ventaConfirmada.total
+      });
+      TenantStorage.set("saas_contabilidad", contabilidad);
+    }
 
     cerrarFacturaPrevia();
     abrirModalRecibo(ventaConfirmada);
@@ -478,8 +499,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (elIva) elIva.textContent = formatearMoneda(venta.iva);
     if (elTotal) elTotal.textContent = formatearMoneda(venta.total);
 
+    ventaPendienteWhatsApp = venta;
+    dispararWhatsAppTrasPrint = true;
     window.print();
   }
+
+  window.addEventListener("afterprint", () => {
+    if (!dispararWhatsAppTrasPrint || !ventaPendienteWhatsApp) return;
+    dispararWhatsAppTrasPrint = false;
+    const venta = ventaPendienteWhatsApp;
+    ventaPendienteWhatsApp = null;
+    abrirWhatsAppVenta(venta);
+  });
 
   // ==========================================
   // 5. CONFIGURACIÓN DE TICKET Y EXPORTAR CSV
