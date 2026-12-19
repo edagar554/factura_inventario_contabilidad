@@ -158,6 +158,29 @@
       </div>
     </div>
   </div>
+  <!-- Modal de Recibo Confirmado (Imprimir / WhatsApp) -->
+  <div id="modal-recibo-final" class="modal-factura" aria-hidden="true" role="dialog" aria-label="Recibo de venta">
+    <div class="modal-factura-card">
+      <div class="modal-factura-header">
+        <h3>✅ Recibo Generado</h3>
+        <button type="button" id="btn-cerrar-recibo" class="btn-secondary">✕ Cerrar</button>
+      </div>
+
+      <div id="recibo-final-detalle" class="modal-factura-body"></div>
+
+            <div class="modal-factura-body">
+        <label for="whatsapp-telefono-cliente">WhatsApp del cliente (opcional, ej. 573147509559)</label>
+        <input type="tel" id="whatsapp-telefono-cliente" placeholder="573001234567" />
+      </div>
+
+
+      <div class="modal-factura-actions">
+        <button type="button" id="btn-imprimir-recibo" class="btn-secondary">🖨️ Imprimir</button>
+        <button type="button" id="btn-whatsapp-recibo" class="btn-primary-pos">📱 Enviar por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
 
 </body>
 </html>
