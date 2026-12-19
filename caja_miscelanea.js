@@ -18,10 +18,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnConfig = document.getElementById("btn-config");
   const btnExportarExcel = document.getElementById("btn-exportar-excel");
 
+  // Referencias del modal de factura previa
+  const modalFactura = document.getElementById("modal-factura-previa");
+  const contenedorFactura = document.getElementById("factura-previa-detalle");
+  const btnConfirmarFactura = document.getElementById("btn-confirmar-factura");
+  const btnCancelarFactura = document.getElementById("btn-cancelar-factura");
+  const btnVolverFactura = document.getElementById("btn-volver-factura");
+
   // Estado en memoria
   let inventario = cargarInventario();
   let carrito = [];
   let configTicket = cargarConfigTicket();
+  let ventaPendiente = null;
 
   // ==========================================
   // 1. CARGA Y PERSISTENCIA DE DATOS
@@ -39,13 +47,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return [];
   }
 
-  // --- Fin cargarInventario ---
-
   function guardarInventario() {
     localStorage.setItem(CLAVE_INVENTARIO, JSON.stringify(inventario));
   }
-
-  // --- Fin guardarInventario ---
 
   function cargarVentas() {
     const raw = localStorage.getItem(CLAVE_VENTAS);
@@ -58,13 +62,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // --- Fin cargarVentas ---
-
   function guardarVentas(ventas) {
     localStorage.setItem(CLAVE_VENTAS, JSON.stringify(ventas));
   }
-
-  // --- Fin guardarVentas ---
 
   function cargarConfigTicket() {
     const defecto = {
@@ -83,13 +83,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // --- Fin cargarConfigTicket ---
-
   function guardarConfigTicket() {
     localStorage.setItem(CLAVE_CONFIG_TICKET, JSON.stringify(configTicket));
   }
-
-  // --- Fin guardarConfigTicket ---
 
   function formatearMoneda(valor) {
     return new Intl.NumberFormat("es-CO", {
@@ -100,7 +96,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }).format(Number(valor) || 0);
   }
 
-  // --- Fin formatearMoneda ---
+  function escaparHTML(texto) {
+    return String(texto)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   // ==========================================
   // 2. RENDERIZADO DEL CATÁLOGO Y BÚSQUEDA
@@ -147,26 +149,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // --- Fin renderizarCatalogo ---
-
-  function escaparHTML(texto) {
-    return texto
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  // --- Fin escaparHTML ---
-
   // ==========================================
   // 3. GESTIÓN DEL CARRITO / TICKET
   // ==========================================
   function obtenerProductoPorId(idBuscado) {
     return inventario.find((p, idx) => String(p.id ?? p.codigo ?? `${p.nombre}-${idx}`) === String(idBuscado));
   }
-
-  // --- Fin obtenerProductoPorId ---
 
   function agregarAlCarrito(idProd) {
     const prod = obtenerProductoPorId(idProd);
@@ -198,8 +186,6 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizarCarrito();
   }
 
-  // --- Fin agregarAlCarrito ---
-
   function cambiarCantidad(idProd, delta) {
     const idx = carrito.findIndex((item) => String(item.id) === String(idProd));
     if (idx === -1) return;
@@ -218,8 +204,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderizarCarrito();
   }
-
-  // --- Fin cambiarCantidad ---
 
   function renderizarCarrito() {
     if (!listaCarrito) return;
@@ -268,16 +252,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnCobrar) btnCobrar.disabled = false;
   }
 
-  // --- Fin renderizarCarrito ---
-
-  function actualizarTotales(subtotal,iva, total, ivaPct = 0) {
+  function actualizarTotales(subtotal, iva, total, ivaPct = 0) {
     if (txtSubtotal) txtSubtotal.textContent = formatearMoneda(subtotal);
     if (txtLabelIva) txtLabelIva.textContent = `Impuestos (IVA ${ivaPct}%)`;
     if (txtIva) txtIva.textContent = formatearMoneda(iva);
     if (txtTotal) txtTotal.textContent = formatearMoneda(total);
   }
-
-  // --- Fin actualizarTotales ---
 
   function limpiarVenta() {
     carrito = [];
@@ -289,12 +269,10 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizarCatalogo("");
   }
 
-  // --- Fin limpiarVenta ---
-
   // ==========================================
-  // 4. COBRO, DESCUENTO DE STOCK E IMPRESIÓN
+  // 4. FACTURA PREVIA, COBRO E IMPRESIÓN
   // ==========================================
-  function procesarCobro() {
+  function abrirFacturaPrevia() {
     if (carrito.length === 0) return;
 
     const subtotal = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
@@ -302,8 +280,67 @@ document.addEventListener("DOMContentLoaded", () => {
     const iva = subtotal * (ivaPct / 100);
     const total = subtotal + iva;
 
-    // Descontar stock en el inventario de miscelánea
-    carrito.forEach((itemVenta) => {
+    ventaPendiente = {
+      id: Date.now(),
+      numeroFactura: `FAC-${String(Date.now()).slice(-6)}`,
+      fecha: new Date().toISOString(),
+      items: carrito.map((i) => ({
+        id: i.id,
+        nombre: i.nombre,
+        cantidad: i.cantidad,
+        precio: i.precio,
+        subtotal: i.precio * i.cantidad
+      })),
+      subtotal,
+      ivaPct,
+      iva,
+      total
+    };
+
+    if (contenedorFactura) {
+      const filas = ventaPendiente.items
+        .map(
+          (i) => `
+            <tr>
+              <td>${i.cantidad} x ${escaparHTML(i.nombre)}</td>
+              <td>${formatearMoneda(i.subtotal)}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+      contenedorFactura.innerHTML = `
+        <p><strong>${escaparHTML(configTicket.negocio)}</strong> — ${escaparHTML(ventaPendiente.numeroFactura)}</p>
+        <p>${escaparHTML(configTicket.nit)} | ${escaparHTML(configTicket.direccion)}</p>
+        <table class="print-table">
+          <tbody>${filas}</tbody>
+        </table>
+        <p>Subtotal: ${formatearMoneda(subtotal)} | IVA (${ivaPct}%): ${formatearMoneda(iva)}</p>
+        <p><strong>Total a pagar: ${formatearMoneda(total)}</strong></p>
+      `;
+    }
+
+    if (modalFactura) {
+      modalFactura.classList.add("is-open");
+      modalFactura.setAttribute("aria-hidden", "false");
+    } else {
+      confirmarYGuardarVenta();
+    }
+  }
+
+  function cerrarFacturaPrevia() {
+    ventaPendiente = null;
+    if (modalFactura) {
+      modalFactura.classList.remove("is-open");
+      modalFactura.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function confirmarYGuardarVenta() {
+    if (!ventaPendiente) return;
+
+    // Descontar stock en el inventario de miscelánea solo al confirmar
+    ventaPendiente.items.forEach((itemVenta) => {
       const prod = obtenerProductoPorId(itemVenta.id);
       if (prod) {
         const stockActual = Number(prod.stock) || 0;
@@ -314,28 +351,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Guardar registro de venta
     const ventas = cargarVentas();
-    const nuevaVenta = {
-      id: Date.now(),
-      fecha: new Date().toISOString(),
-      items: carrito.map((i) => ({
-        id: i.id,
-        nombre: i.nombre,
-        cantidad: i.cantidad,
-        precio: i.precio,
-        subtotal: i.precio * i.cantidad
-      })),
-      subtotal,
-      iva,
-      total
-    };
-    ventas.push(nuevaVenta);
+    ventas.push({
+      id: ventaPendiente.id,
+      numeroFactura: ventaPendiente.numeroFactura,
+      fecha: ventaPendiente.fecha,
+      items: ventaPendiente.items,
+      subtotal: ventaPendiente.subtotal,
+      iva: ventaPendiente.iva,
+      total: ventaPendiente.total
+    });
     guardarVentas(ventas);
 
-    prepararEImprimirTicket(nuevaVenta, ivaPct);
+    const ventaConfirmada = ventaPendiente;
+    cerrarFacturaPrevia();
+    prepararEImprimirTicket(ventaConfirmada, ventaConfirmada.ivaPct);
     limpiarVenta();
   }
-
-  // --- Fin procesarCobro ---
 
   function prepararEImprimirTicket(venta, ivaPct) {
     const elNegocio = document.getElementById("print-negocio");
@@ -375,8 +406,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.print();
   }
 
-  // --- Fin prepararEImprimirTicket ---
-
   // ==========================================
   // 5. CONFIGURACIÓN DE TICKET Y EXPORTAR CSV
   // ==========================================
@@ -407,18 +436,17 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizarCarrito();
   }
 
-  // --- Fin configurarTicket ---
-
   function exportarReporteDiarioExcel() {
     const ventas = cargarVentas();
     const hoy = new Date().toISOString().slice(0, 10);
     const ventasHoy = ventas.filter((v) => String(v.fecha || "").startsWith(hoy));
 
-    const filas = [["ID Venta", "Fecha", "Productos", "Subtotal", "IVA", "Total"]];
+    const filas = [["ID Venta", "Factura", "Fecha", "Productos", "Subtotal", "IVA", "Total"]];
     ventasHoy.forEach((v) => {
       const resumenProds = (v.items || []).map((i) => `${i.cantidad}x ${i.nombre}`).join(" | ");
       filas.push([
         v.id,
+        v.numeroFactura || "",
         new Date(v.fecha).toLocaleString("es-CO"),
         resumenProds,
         v.subtotal ?? 0,
@@ -440,8 +468,6 @@ document.addEventListener("DOMContentLoaded", () => {
     URL.revokeObjectURL(url);
   }
 
-  // --- Fin exportarReporteDiarioExcel ---
-
   // ==========================================
   // 6. EVENTOS (BUSCADOR / ESCÁNER Y BOTONES)
   // ==========================================
@@ -450,7 +476,6 @@ document.addEventListener("DOMContentLoaded", () => {
       renderizarCatalogo(e.target.value);
     });
 
-    // Lectura rápida por código de barras al presionar Enter
     inputBuscar.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -473,7 +498,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  if (btnCobrar) btnCobrar.addEventListener("click", procesarCobro);
+  if (btnCobrar) btnCobrar.addEventListener("click", abrirFacturaPrevia);
+  if (btnConfirmarFactura) btnConfirmarFactura.addEventListener("click", confirmarYGuardarVenta);
+  if (btnCancelarFactura) btnCancelarFactura.addEventListener("click", cerrarFacturaPrevia);
+  if (btnVolverFactura) btnVolverFactura.addEventListener("click", cerrarFacturaPrevia);
   if (btnNuevaVenta) btnNuevaVenta.addEventListener("click", limpiarVenta);
   if (btnConfig) btnConfig.addEventListener("click", configurarTicket);
   if (btnExportarExcel) btnExportarExcel.addEventListener("click", exportarReporteDiarioExcel);
