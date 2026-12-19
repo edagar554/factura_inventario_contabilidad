@@ -25,14 +25,12 @@
 
       <!-- Menú Dinámico -->
       <ul id="menu-dinamico" class="menu">
-        <!-- Rutas específicas de la Miscelánea -->
         <div id="rutas-especificas-negocio">
           <li><a href="inventario_miscelanea.html" class="nav-link" data-module="inventario">📦 Inventario</a></li>
           <li><a href="grafico_inventario_miscelanea.html" class="nav-link sub-link" data-module="grafico-inventario">📈 Gráficos Inventario</a></li>
           <li><a href="caja_miscelanea.html" class="nav-link" data-module="facturacion">🧾 Facturación / POS</a></li>
         </div>
 
-        <!-- Contabilidad general -->
         <div id="rutas-contabilidad-general">
           <li><a href="contabilidad_miscelanea.html" class="nav-link" data-module="contabilidad">💰 Contabilidad</a></li>
           <li><a href="grafico_contabilidad_miscelanea.html" class="nav-link sub-link" data-module="grafico-contabilidad">📈 Gráficos Contabilidad</a></li>
@@ -44,7 +42,7 @@
     <div class="tenant-badge">
       <div class="tenant-label">Estado de la Empresa:</div>
       <strong id="lbl-tenant-name" class="tenant-name">Cargando...</strong>
-      <button id="btn-activar-nit" class="btn-tenant-action">Cambiar / Ingresar NIT</button>
+      <button type="button" id="btn-activar-nit" class="btn-tenant-action">Cambiar / Ingresar NIT</button>
     </div>
   </aside>
 
@@ -57,15 +55,11 @@
       </div>
     </header>
 
-    <!-- Contenedor donde se renderizan los módulos -->
     <section id="app-viewport">
-      
-      <!-- Banner de Notificación Modo Demo -->
       <div id="banner-demo-notificacion" class="banner-demo" style="display: none;">
         ⚠️ Estás en <strong>Modo Demostración</strong>. Puedes probar todas las funciones, pero los cambios no se guardarán de forma permanente.
       </div>
 
-      <!-- Tarjeta de Control Operativo de la Miscelánea -->
       <div class="card card-bienvenida">
         <div class="bienvenida-grid">
           <div>
@@ -75,7 +69,6 @@
         </div>
       </div>
 
-      <!-- ZONA DE TRABAJO / SERVICIOS DE LA MISCELÁNEA -->
       <div id="modulo-planes" class="modulo-planes-container">
         <div class="planes-header">
           <h2>Panel de Operaciones Diarias</h2>
@@ -103,19 +96,16 @@
         </div>
       </div>
 
-      <!-- GANCHO COMERCIAL DE MARKETING -->
       <div class="gancho-whatsapp">
         <span class="gancho-titulo">📱 <strong>¡Control Total de tu Miscelánea!</strong></span>
         <p>Recuerda que puedes volver al <strong><a href="index.html">Dashboard Principal</a></strong> en cualquier momento para gestionar licencias o ver los planes del Ecosistema REDCOO.</p>
       </div>
-
     </section>
   </main>
 
-  <script src="facturacion_miscelanea.js"></script>
-  <script src="pago_suscripcion.js"></script>
+  <!-- Solo suscripción y copiloto en este panel; la caja va en caja_miscelanea.html -->
+  <script src="pago_suscripcion.js" defer></script>
 
- <!-- Botón y ventana del copiloto SARITA -->
   <button type="button" id="bot-toggle-btn" class="bot-toggle-btn" aria-label="Abrir guía SARITA">
     🧭 Tutorial de Navegacion
   </button>
@@ -136,6 +126,5 @@
       <button type="button" id="bot-send">Enviar</button>
     </div>
   </div>
-
-</body> 
+</body>
 </html>

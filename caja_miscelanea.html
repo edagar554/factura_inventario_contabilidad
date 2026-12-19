@@ -141,5 +141,23 @@
       <button type="button" id="bot-send">Enviar</button>
     </div>
   </div>
+
+  <!-- Modal de Factura Previa (antes de imprimir/guardar) -->
+  <div id="modal-factura-previa" class="modal-factura" aria-hidden="true" role="dialog" aria-label="Vista previa de factura">
+    <div class="modal-factura-card">
+      <div class="modal-factura-header">
+        <h3>🧾 Factura Previa</h3>
+        <button type="button" id="btn-cancelar-factura" class="btn-secondary">✕ Cancelar</button>
+      </div>
+
+      <div id="factura-previa-detalle" class="modal-factura-body"></div>
+
+      <div class="modal-factura-actions">
+        <button type="button" id="btn-volver-factura" class="btn-secondary">Seguir editando</button>
+        <button type="button" id="btn-confirmar-factura" class="btn-primary-pos">Confirmar, Guardar e Imprimir</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
