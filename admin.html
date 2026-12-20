@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAAS tenant| Panel de Administración</title>
+    <link rel="stylesheet" href="admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500&display=swap" rel="stylesheet">
+   
+</head>
+<body>
+
+    <!-- ======= CABECERA / MENÚ DE NAVEGACIÓN ======= -->
+    <header>
+        <h1>SAAS tenant Admin</h1>
+        <nav>
+            <a href="indexR.html">Inicio</a>
+            <a href="menuR.html">Menú</a>
+            <a href="carrito.html">Carrito</a>
+            <a href="admin.html" class="activo">Admin</a>
+        </nav>
+    </header>
+
+    <div class="admin-container">
+        <h2>Agregar Producto al Catálogo</h2>
+        
+        <form id="form-producto">
+            <div class="form-group">
+                <label for="imagen">Imagen del producto</label>
+                <input type="file" id="imagen" accept="image/*" required>
+            </div>
+
+            <div class="form-group">
+                <label for="descripcion">Descripción del producto</label>
+                <input type="text" id="descripcion" placeholder="Ej: Papas rústicas con salsa especial" required>
+            </div>
+
+            <div class="form-group">
+                <label for="costo">Costo / Precio ($)</label>
+                <input type="number" id="costo" placeholder="Ej: 15000" step="0.01" required>
+            </div>
+
+            <button type="submit" class="btn-guardar">Guardar Producto</button>
+        </form>
+
+        <div class="preview-box">
+            <h3>Vista previa en tiempo real:</h3>
+            <div class="card-preview">
+                <img id="prev-img" src="imagenes/imagen20.jpg" alt="Vista previa">
+                <h4 id="prev-desc" style="font-size: 14px; margin: 10px 0;">Descripción aquí</h4>
+                <p id="prev-costo" style="font-weight: bold; color: #d4af37;">$0</p>
+            </div>
+        </div>
+    </div>
+
+   <script>
+        // Referencias a los elementos del DOM
+        const inputImagen = document.getElementById('imagen');
+        const inputDesc = document.getElementById('descripcion');
+        const inputCosto = document.getElementById('costo');
+
+        const prevImg = document.getElementById('prev-img');
+        const prevDesc = document.getElementById('prev-desc');
+        const prevCosto = document.getElementById('prev-costo');
+
+        // Vista previa dinámica mientras escribe o selecciona
+        inputImagen.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const urlTemporal = URL.createObjectURL(file);
+                prevImg.src = urlTemporal;
+            }
+        });
+
+        inputDesc.addEventListener('input', (e) => {
+            prevDesc.textContent = e.target.value || 'Descripción aquí';
+        });
+
+        inputCosto.addEventListener('input', (e) => {
+            const valorNum = Number(e.target.value || 0);
+            prevCosto.textContent = `$${valorNum.toLocaleString('es-CO')}`;
+        });
+
+        // Guardar en el almacenamiento local (LocalStorage) de forma segura
+        document.getElementById('form-producto').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const file = inputImagen.files[0];
+            const descripcion = inputDesc.value.trim();
+            const costo = Number(inputCosto.value);
+
+            if (!descripcion || isNaN(costo)) {
+                alert('⚠️ Por favor completa todos los campos correctamente.');
+                return;
+            }
+
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    const imagenBase64 = event.target.result;
+                    guardarEnStorage(imagenBase64, descripcion, costo);
+                };
+
+                reader.onerror = function() {
+                    alert('❌ Error al leer la imagen. Intenta con otra más pequeña.');
+                };
+
+                reader.readAsDataURL(file);
+            } else {
+                // Si por alguna razón no hay archivo, guarda con imagen por defecto
+                guardarEnStorage('imagenes/imagen20.jpg', descripcion, costo);
+            }
+        });
+
+        function guardarEnStorage(imagen, descripcion, costo) {
+            const nuevoProducto = {
+                imagen: imagen,
+                descripcion: descripcion,
+                costo: costo
+            };
+
+            let productos = JSON.parse(localStorage.getItem('papas_productos')) || [];
+            productos.push(nuevoProducto);
+            localStorage.setItem('papas_productos', JSON.stringify(productos));
+
+            alert('¡Producto guardado exitosamente en tu catálogo! 🍟');
+            document.getElementById('form-producto').reset();
+            prevImg.src = 'imagenes/imagen20.jpg';
+            prevDesc.textContent = 'Descripción aquí';
+            prevCosto.textContent = '$0';
+        }
+    </script>
+</body>
+</html>

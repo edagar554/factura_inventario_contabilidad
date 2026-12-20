@@ -1,0 +1,272 @@
+/* --- IMPORTAR FUENTES --- */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500&display=swap');
+
+/* --- RESETEO GENERAL (Corregido el asterisco) --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #2c0b0e; /* vino tinto oscuro */
+    font-family: 'Open Sans', sans-serif;
+    color: #f4f4f4;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+body.aparecer {
+    opacity: 1;
+}
+
+body.desaparecer {
+    opacity: 0;
+}
+
+/* --- CABECERA Y NAVBAR UNIFICADOS --- */
+header, .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #450e11;
+    padding: 15px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.logo-titulo h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: #d4af37;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    text-decoration: none;
+}
+
+.logo .gold {
+    color: #d4af37;
+    font-weight: 700;
+}
+
+.logo .white {
+    color: #fff;
+    font-weight: 600;
+}
+
+header img.logo {
+    width: 120px;
+    height: auto;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+header img.logo:hover {
+    transform: scale(1.05);
+}
+
+nav ul, .navbar ul {
+    list-style: none;
+    display: flex;
+    gap: 25px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+}
+
+nav a, .navbar a {
+    color: #d4af37;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+nav a:hover, .navbar a:hover {
+    color: #fff;
+    transform: scale(1.05);
+}
+
+nav a.activo, .navbar a.activo {
+    border-bottom: 2px solid #d4af37;
+    color: #fff;
+}
+
+/* --- BOTÓN MENÚ RESPONSIVE --- */
+.menu-toggle {
+    display: none;
+    font-size: 1.8rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #d4af37;
+}
+
+/* --- TOOLTIP ADMIN CORREGIDO Y FUNCIONAL --- */
+.tooltip-admin {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip-admin:hover {
+    overflow: visible;
+}
+
+.tooltip-admin::after {
+    content: "⚙️ Personaliza y administra tus productos";
+    position: absolute;
+    top: 150%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-5px);
+    background-color: #222;
+    color: #fff;
+    text-align: center;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    border: 1px solid #d4af37;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 99999;
+    pointer-events: none;
+}
+
+/* ¡Activación del tooltip al pasar el cursor! */
+.tooltip-admin:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* --- PORTADA --- */
+.portada {
+    position: relative;
+    width: 100%;
+    height: 90vh;
+    overflow: hidden;
+}
+
+.portada img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.texto-portada {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 20px 30px;
+    border-radius: 15px;
+}
+
+.texto-portada h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    color: #d4af37;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 5px #000;
+}
+
+.texto-portada p {
+    font-size: 20px;
+    color: #fff;
+    margin-top: 10px;
+}
+
+/* --- CONTENIDO --- */
+.contenido {
+    max-width: 900px;
+    margin: 60px auto;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.contenido h2 {
+    color: #d4af37;
+    font-family: 'Playfair Display', serif;
+    margin-bottom: 20px;
+}
+
+.contenido p {
+    font-size: 18px;
+    line-height: 1.6;
+    color: #f4f4f4;
+}
+
+/* --- FOOTER --- */
+footer {
+    text-align: center;
+    padding: 20px;
+    background-color: #450e11;
+    color: #d4af37;
+    font-size: 14px;
+    border-top: 1px solid #d4af37;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+    header, .navbar {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px 20px;
+    }
+
+    .menu-toggle {
+        display: block;
+        position: absolute;
+        right: 20px;
+        top: 20px;
+    }
+
+    nav ul, .navbar ul {
+        display: none;
+        flex-direction: column;
+        background-color: #450e11;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        padding: 20px 0;
+        border-bottom: 1px solid #d4af37;
+    }
+
+    nav ul.mostrar, .navbar ul.mostrar {
+        display: flex;
+    }
+
+    nav a, .navbar a {
+        padding: 10px 0;
+        display: block;
+    }
+
+    .texto-portada {
+        padding: 20px;
+    }
+
+    .texto-portada h1 {
+        font-size: 34px;
+    }
+
+    .texto-portada p {
+        font-size: 16px;
+    }
+
+    .contenido {
+        margin: 40px 10px;
+    }
+}
