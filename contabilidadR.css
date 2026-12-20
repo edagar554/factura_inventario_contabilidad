@@ -1,0 +1,208 @@
+/* contabilidad.css - Adaptado a la identidad PapasClub */
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #2c0b0e; /* Fondo vino tinto oscuro corporativo */
+    color: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #f7c600; /* Título en amarillo dorado */
+    font-family: 'Playfair Display', serif;
+    margin-bottom: 30px;
+}
+
+/* Contenedor principal */
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* Tarjetas de formularios y filtros */
+.formulario, .filtros, .resumen {
+    background: #ffffff;
+    color: #222; /* Texto oscuro dentro de la tarjeta blanca para buena lectura */
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.formulario h3, .filtros h3, .resumen h3 {
+    color: #450e11;
+    font-family: 'Playfair Display', serif;
+}
+
+/* Campos y botones */
+input, select, textarea {
+    padding: 8px;
+    margin: 6px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.btn {
+    background-color: #f7c600; /* Botón principal en amarillo PapasClub */
+    color: #222;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 15px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.btn:hover {
+    background-color: #d4af37; /* Dorado más oscuro al pasar el mouse */
+}
+
+/* Tabla de movimientos */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    color: #222;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+}
+
+th {
+    background-color: #450e11; /* Encabezado de tabla en tono vino tinto oscuro */
+    color: #f7c600; /* Texto dorado */
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Enlace de retorno */
+a.volver {
+    background-color: #6c757d;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+a.volver:hover {
+    background-color: #5a6268;
+}
+
+/* Mensajes */
+.mensaje-exito {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.mensaje-error {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+/* ==========================================================
+   ESTILOS DE LA CABECERA Y NAVEGACIÓN (CONTABILIDAD)
+   ========================================================== */
+header {
+    background-color: #f7c600; /* Amarillo PapasClub */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin: -20px -20px 20px -20px; /* Compensa el padding del body para ocupar todo el ancho */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+header h1 {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: #2c0b0e;
+}
+
+header nav ul {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+header nav a {
+    text-decoration: none;
+    color: #2c0b0e;
+    font-weight: 600;
+    font-family: 'Open Sans', sans-serif;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+header nav a:hover {
+    background-color: rgba(44, 11, 14, 0.12);
+    color: #d00000;
+}
+
+header nav a.activo {
+    background-color: #2c0b0e;
+    color: #f7c600;
+}
+
+header nav a.admin-btn {
+    background-color: #b8860b;
+    color: white;
+    border-radius: 20px;
+    padding: 6px 14px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+header nav a.admin-btn:hover {
+    background-color: #fff;
+    color: #b8860b;
+}
+
+.menu-toggle {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    header {
+        padding: 15px 20px;
+    }
+    .menu-toggle {
+        display: block;
+    }
+    header nav ul {
+        display: none;
+        flex-direction: column;
+        background-color: #f7c600;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        padding: 20px 0;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    header nav ul.mostrar {
+        display: flex;
+    }
+}

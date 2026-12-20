@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contabilidad y Flujo de Caja | SAAS tenant</title>
+  <link rel="stylesheet" href="contabilidadR.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ======= CABECERA ======= -->
+  <header class="navbar">
+    <h1>SAAS tenant</h1>
+    <button class="menu-toggle" id="menu-toggle">&#9776;</button>
+    <nav>
+      <ul>
+        <li><a href="Restaurante.html">Inicio</a></li>
+        <li><a href="carritopapas/carrito.html">Carrito</a></li>
+        <li><a href="menuR.html">Menú</a></li>
+         <li><a href="recibos.html">facturacion</a></li>
+        <li><a href="contabilidadR.html" class="activo">Contabilidad</a></li>
+        <li><a href="graficosR_contabilidad.html">Gráficos Contabilidad</a></li>
+        <li><a href="inventarioR.html">Inventario</a></li>
+        <li><a href="graficosR_inventario.html">Gráficos Inventario</a></li>
+        <li><a href="admin.html" class="admin-btn">Admin</a></li>
+        <button type="button" class="btn" onclick="exportarCierreCajaExcel()">
+  📊 Descargar Cierre de Caja (Excel)
+</button>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ======= CONTENIDO PRINCIPAL ======= -->
+  <div class="container">
+    <h2>Control Contable y Flujo de Caja</h2>
+    <p>Registro diario de ingresos por ventas, egresos operativos y balance general.</p>
+
+    <!-- Tarjetas de Resumen Rápido -->
+    <div class="resumen" style="display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 15px;">
+      <div>
+        <h3 style="margin-bottom: 5px;">Total Ingresos</h3>
+        <p class="mensaje-exito" style="font-size: 1.4rem; margin: 0;">$ 1,250,000</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom: 5px;">Total Egresos</h3>
+        <p class="mensaje-error" style="font-size: 1.4rem; margin: 0;">$ 430,000</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom: 5px;">Balance Neto</h3>
+        <p style="font-size: 1.4rem; font-weight: bold; color: #450e11; margin: 0;">$ 820,000</p>
+      </div>
+    </div>
+
+<!-- ======= CONTROL DE APERTURA Y CIERRE DE CAJA ======= -->
+<div class="formulario" style="border-left: 5px solid #f7c600;">
+  <h3>Gestión de Turno de Caja</h3>
+  <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; margin-bottom: 15px;">
+    <button type="button" class="btn" onclick="abrirCaja()" style="background-color: #28a745; color: white;">🔓 Abrir Caja</button>
+    <button type="button" class="btn" onclick="cerrarCaja()" style="background-color: #dc3545; color: white;">🔒 Cerrar Caja</button>
+    <button type="button" class="btn" onclick="exportarCierreCajaExcel()" style="background-color: #b8860b; color: white;">📊 Exportar Cierre a Excel</button>
+  </div>
+  <div id="estadoCajaInfo" style="font-size: 14px; background: #f9f9f9; padding: 10px; border-radius: 6px; color: #222;">
+    <strong>Estado actual:</strong> <span id="lblEstado" style="color: #dc3545; font-weight: bold;">Caja Cerrada</span> | 
+    Base Inicial: <span id="lblBase">$ 0</span> | 
+    Ventas del Turno: <span id="lblVentasTurno">$ 0</span>
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+let cajaAbierta = false;
+let baseInicial = 0;
+
+function abrirCaja() {
+  if (cajaAbierta) {
+    alert("⚠️ La caja ya se encuentra abierta.");
+    return;
+  }
+  let inputBase = prompt("Ingrese el monto de la Base Inicial (Efectivo en gaveta):", "100000");
+  if (inputBase !== null) {
+    baseInicial = parseFloat(inputBase) || 0;
+    cajaAbierta = true;
+    
+    document.getElementById("lblEstado").innerText = "Caja Abierta";
+    document.getElementById("lblEstado").style.color = "#28a745";
+    document.getElementById("lblBase").innerText = "$ " + baseInicial.toLocaleString();
+    alert("✅ Caja abierta exitosamente con una base de: $ " + baseInicial.toLocaleString());
+  }
+}
+
+function cerrarCaja() {
+  if (!cajaAbierta) {
+    alert("⚠️ No hay ninguna caja abierta para cerrar.");
+    return;
+  }
+
+  // Calculamos ventas simuladas desde la tabla (sumando los ingresos registrados)
+  let totalVentas = 680000; // Aquí puedes conectar la suma dinámica de tu tabla de ingresos
+  let totalEsperadoEnCaja = baseInicial + totalVentas;
+
+  let conteoReal = prompt(`Caja abierta con Base: $${baseInicial.toLocaleString()}\nVentas del turno: $${totalVentas.toLocaleString()}\nTotal esperado en gaveta: $${totalEsperadoEnCaja.toLocaleString()}\n\nIngrese el efectivo real contado en caja:`, totalEsperadoEnCaja);
+  
+  if (conteoReal !== null) {
+    let efectivoFisico = parseFloat(conteoReal) || 0;
+    let diferencia = efectivoFisico - totalEsperadoEnCaja;
+
+    let mensajeCierre = `--- RESUMEN DE CIERRE DE CAJA ---\n` +
+                        `Base Inicial: $${baseInicial.toLocaleString()}\n` +
+                        `Ventas Registradas: $${totalVentas.toLocaleString()}\n` +
+                        `Esperado en Caja: $${totalEsperadoEnCaja.toLocaleString()}\n` +
+                        `Efectivo Contado: $${efectivoFisico.toLocaleString()}\n`;
+
+    if (diferencia === 0) {
+      mensajeCierre += `\n✨ ¡Caja Cuadrada Perfectamente!`;
+    } else if (diferencia > 0) {
+      mensajeCierre += `\n💰 Sobrante en caja: $${diferencia.toLocaleString()}`;
+    } else {
+      mensajeCierre += `\n⚠️ Faltante en caja: $${Math.abs(diferencia).toLocaleString()}`;
+    }
+
+    alert(mensajeCierre);
+    
+    document.getElementById("lblVentasTurno").innerText = "$ " + totalVentas.toLocaleString();
+    cajaAbierta = false;
+    document.getElementById("lblEstado").innerText = "Caja Cerrada (Turno Finalizado)";
+    document.getElementById("lblEstado").style.color = "#dc3545";
+  }
+}
+
+function exportarCierreCajaExcel() {
+  const tablaOriginal = document.querySelector(".resumen table");
+  if (!tablaOriginal) {
+    alert("No se encontró la tabla de movimientos contables.");
+    return;
+  }
+
+  // Clonamos la tabla y eliminamos la columna de acciones
+  const tablaClonada = tablaOriginal.cloneNode(true);
+  tablaClonada.querySelectorAll("tr").forEach(fila => {
+    if (fila.lastElementChild) {
+      fila.removeChild(fila.lastElementChild);
+    }
+  });
+
+  const libro = XLSX.utils.book_new();
+  const hoja = XLSX.utils.table_to_sheet(tablaClonada);
+
+  // Añadimos anchos profesionales a las columnas
+  hoja["!cols"] = [
+    { wch: 14 },
+    { wch: 12 },
+    { wch: 24 },
+    { wch: 42 },
+    { wch: 18 }
+  ];
+
+  XLSX.utils.book_append_sheet(libro, hoja, "Corte_Caja");
+  const fechaHoy = new Date().toISOString().split("T")[0];
+  XLSX.writeFile(libro, `Cierre_Caja_SAAS tenant_${fechaHoy}.xlsx`);
+}
+</script>
+
+    <!-- Formulario para Registrar Movimiento -->
+    <div class="formulario">
+      <h3>Registrar Nuevo Movimiento</h3>
+      <form id="formContabilidad">
+        <input type="date" id="fechaMovimiento" required>
+        <select id="tipoMovimiento" required>
+          <option value="">Tipo de Movimiento</option>
+          <option value="Ingreso">Ingreso (+)</option>
+          <option value="Egreso">Egreso (-)</option>
+        </select>
+        <select id="categoriaMovimiento" required>
+          <option value="">Categoría</option>
+          <option value="Ventas Mostrador">Ventas Mostrador</option>
+          <option value="Pedidos Web / Carrito">Pedidos Web / Carrito</option>
+          <option value="Compra Insumos">Compra de Insumos</option>
+          <option value="Servicios y Nómina">Servicios y Nómina</option>
+        </select>
+        <input type="text" id="descripcionMovimiento" placeholder="Descripción detallada" required>
+        <input type="number" id="montoMovimiento" placeholder="Monto ($)" step="500" min="0" required>
+        <button type="submit" class="btn">Registrar Movimiento</button>
+      </form>
+    </div>
+
+    <!-- Tabla de Movimientos Contables -->
+    <div class="resumen">
+      <h3>Historial de Movimientos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Categoría</th>
+            <th>Descripción</th>
+            <th>Monto</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaContabilidadBody">
+          <tr>
+            <td>2026-11-14</td>
+            <td><span class="mensaje-exito">Ingreso</span></td>
+            <td>Ventas Mostrador</td>
+            <td>Cierre turno tarde - Papas y Bebidas</td>
+            <td><strong>$ 680,000</strong></td>
+            <td><button class="btn" style="padding: 4px 8px; font-size: 12px;">Editar</button></td>
+          </tr>
+          <tr>
+            <td>2026-11-14</td>
+            <td><span class="mensaje-error">Egreso</span></td>
+            <td>Compra Insumos</td>
+            <td>Surtido papa capira, aceite y empaques</td>
+            <td><strong>$ 280,000</strong></td>
+            <td><button class="btn" style="padding: 4px 8px; font-size: 12px;">Editar</button></td>
+          </tr>
+          <tr>
+            <td>2026-11-13</td>
+            <td><span class="mensaje-exito">Ingreso</span></td>
+            <td>Pedidos Web / Carrito</td>
+            <td>Pedidos digitales del día</td>
+            <td><strong>$ 570,000</strong></td>
+            <td><button class="btn" style="padding: 4px 8px; font-size: 12px;">Editar</button></td>
+          </tr>
+          <tr>
+            <td>2026-11-13</td>
+            <td><span class="mensaje-error">Egreso</span></td>
+            <td>Servicios y Nómina</td>
+            <td>Pago turno auxiliar de cocina</td>
+            <td><strong>$ 150,000</strong></td>
+            <td><button class="btn" style="padding: 4px 8px; font-size: 12px;">Editar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <a href="graficos_contabilidad.html" class="volver">Ver Gráficos de Contabilidad</a>
+    </div>
+  </div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <!-- ======= PIE DE PÁGINA ======= -->
+  <footer>
+    &copy; 2026 SAAS tenant. Todos los derechos reservados.
+  </footer>
+
+</body>
+</html>
