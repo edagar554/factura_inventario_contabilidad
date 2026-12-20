@@ -251,7 +251,7 @@ function finalizarCompraEfectiva() {
     items: carritoCompra.map(item => ({ ...item })),
     total: totalRecibo
   };
-}
+
 
 
   carritoCompra = [];
