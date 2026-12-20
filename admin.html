@@ -51,85 +51,102 @@
                 <p id="prev-costo" style="font-weight: bold; color: #d4af37;">$0</p>
             </div>
         </div>
+<div class="catalogo-guardado">
+  <h3>Productos guardados en el catálogo</h3>
+  <div id="lista-catalogo"></div>
+</div>
+
     </div>
 
-   <script>
-        // Referencias a los elementos del DOM
-        const inputImagen = document.getElementById('imagen');
-        const inputDesc = document.getElementById('descripcion');
-        const inputCosto = document.getElementById('costo');
+  <script>
+  const inputImagen = document.getElementById('imagen');
+  const inputDesc = document.getElementById('descripcion');
+  const inputCosto = document.getElementById('costo');
 
-        const prevImg = document.getElementById('prev-img');
-        const prevDesc = document.getElementById('prev-desc');
-        const prevCosto = document.getElementById('prev-costo');
+  const prevImg = document.getElementById('prev-img');
+  const prevDesc = document.getElementById('prev-desc');
+  const prevCosto = document.getElementById('prev-costo');
 
-        // Vista previa dinámica mientras escribe o selecciona
-        inputImagen.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                const urlTemporal = URL.createObjectURL(file);
-                prevImg.src = urlTemporal;
-            }
-        });
+  let ultimaUrlTemporal = null;
 
-        inputDesc.addEventListener('input', (e) => {
-            prevDesc.textContent = e.target.value || 'Descripción aquí';
-        });
+  inputImagen.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (ultimaUrlTemporal) URL.revokeObjectURL(ultimaUrlTemporal);
+      ultimaUrlTemporal = URL.createObjectURL(file);
+      prevImg.src = ultimaUrlTemporal;
+    }
+  });
 
-        inputCosto.addEventListener('input', (e) => {
-            const valorNum = Number(e.target.value || 0);
-            prevCosto.textContent = `$${valorNum.toLocaleString('es-CO')}`;
-        });
+  inputDesc.addEventListener('input', (e) => {
+    prevDesc.textContent = e.target.value || 'Descripción aquí';
+  });
 
-        // Guardar en el almacenamiento local (LocalStorage) de forma segura
-        document.getElementById('form-producto').addEventListener('submit', (e) => {
-            e.preventDefault();
+  inputCosto.addEventListener('input', (e) => {
+    const valorNum = Number(e.target.value || 0);
+    prevCosto.textContent = `$${valorNum.toLocaleString('es-CO')}`;
+  });
 
-            const file = inputImagen.files[0];
-            const descripcion = inputDesc.value.trim();
-            const costo = Number(inputCosto.value);
+  document.getElementById('form-producto').addEventListener('submit', (e) => {
+    e.preventDefault();
 
-            if (!descripcion || isNaN(costo)) {
-                alert('⚠️ Por favor completa todos los campos correctamente.');
-                return;
-            }
+    const file = inputImagen.files[0];
+    const descripcion = inputDesc.value.trim();
+    const costo = Number(inputCosto.value);
 
-            if (file) {
-                const reader = new FileReader();
-                
-                reader.onload = function(event) {
-                    const imagenBase64 = event.target.result;
-                    guardarEnStorage(imagenBase64, descripcion, costo);
-                };
+    if (!descripcion || Number.isNaN(costo)) {
+      alert('⚠️ Por favor completa todos los campos correctamente.');
+      return;
+    }
 
-                reader.onerror = function() {
-                    alert('❌ Error al leer la imagen. Intenta con otra más pequeña.');
-                };
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => guardarEnStorage(event.target.result, descripcion, costo);
+      reader.onerror = () => alert('❌ Error al leer la imagen. Intenta con otra más pequeña.');
+      reader.readAsDataURL(file);
+    } else {
+      guardarEnStorage('imagenes/imagen20.jpg', descripcion, costo);
+    }
+  });
 
-                reader.readAsDataURL(file);
-            } else {
-                // Si por alguna razón no hay archivo, guarda con imagen por defecto
-                guardarEnStorage('imagenes/imagen20.jpg', descripcion, costo);
-            }
-        });
+  function leerArrayStorage(clave) {
+    try {
+      const data = JSON.parse(localStorage.getItem(clave));
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
+  }
 
-        function guardarEnStorage(imagen, descripcion, costo) {
-            const nuevoProducto = {
-                imagen: imagen,
-                descripcion: descripcion,
-                costo: costo
-            };
+  function guardarEnStorage(imagen, descripcion, costo) {
+    const nuevoProducto = {
+      imagen,
+      descripcion,
+      costo
+    };
 
-            let productos = JSON.parse(localStorage.getItem('papas_productos')) || [];
-            productos.push(nuevoProducto);
-            localStorage.setItem('papas_productos', JSON.stringify(productos));
+    const productos = leerArrayStorage('papas_productos');
+    productos.push(nuevoProducto);
 
-            alert('¡Producto guardado exitosamente en tu catálogo! 🍟');
-            document.getElementById('form-producto').reset();
-            prevImg.src = 'imagenes/imagen20.jpg';
-            prevDesc.textContent = 'Descripción aquí';
-            prevCosto.textContent = '$0';
-        }
-    </script>
+    try {
+      localStorage.setItem('papas_productos', JSON.stringify(productos));
+    } catch (err) {
+      console.error('Error guardando catálogo:', err);
+      alert('❌ No se pudo guardar (posible límite de espacio por imagen muy pesada).');
+      return;
+    }
+
+    alert('¡Producto guardado exitosamente en tu catálogo! 🍟');
+    document.getElementById('form-producto').reset();
+    if (ultimaUrlTemporal) {
+      URL.revokeObjectURL(ultimaUrlTemporal);
+      ultimaUrlTemporal = null;
+    }
+    prevImg.src = 'imagenes/imagen20.jpg';
+    prevDesc.textContent = 'Descripción aquí';
+    prevCosto.textContent = '$0';
+  }
+</script>
+
 </body>
 </html>
