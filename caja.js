@@ -175,10 +175,20 @@ function registrarCompra() {
 
 function finalizarCompraEfectiva() {
   if (carritoCompra.length === 0) {
-    const backup = (typeof TenantStorage !== 'undefined') 
-      ? TenantStorage.getItem("carritoTemporal") 
-      : JSON.parse(localStorage.getItem("carritoTemporal"));
-    carritoCompra = backup || [];
+    const rawBackup = storageGet("carritoTemporal");
+    let backup = null;
+
+    if (typeof rawBackup === "string") {
+      try {
+        backup = JSON.parse(rawBackup);
+      } catch (e) {
+        backup = null;
+      }
+    } else {
+      backup = rawBackup;
+    }
+
+    carritoCompra = Array.isArray(backup) ? backup : [];
   }
 
   if (carritoCompra.length === 0) {
@@ -200,6 +210,7 @@ function finalizarCompraEfectiva() {
   if (metodo === "EFECTIVO") {
     saldoCaja -= totalRecibo;
   }
+
 
   carritoCompra.forEach(item => {
     if (!materiales[item.material]) {
