@@ -321,3 +321,51 @@ body {
 .btn-danger-outline:hover {
     background: #fdf2f2;
 }
+
+/* Espaciado principal y cabecera sin choque */
+.accounting-main {
+    padding-top: 30px;
+}
+
+.saas-header {
+    position: relative;
+    z-index: 20;
+    min-height: 76px;
+}
+
+.header-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Contenedores de gráficas y textos auxiliares */
+.chart-frame {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.ledger-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted, #64748b);
+    margin-bottom: 15px;
+}
+
+.btn-sm {
+    font-size: 0.8rem;
+}
+
+.profit-positive {
+    color: var(--success, #16a34a);
+    font-weight: 700;
+}
