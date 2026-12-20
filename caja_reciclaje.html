@@ -1,244 +1,220 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<link rel="stylesheet" href="caja_reciclaje.css">
-
-<title>Contabilidad & Inventario – Reciclaje</title>
-<script src="TenantStorage.js" defer></script>
-<script src="auth-tenant.js" defer></script>
-
-
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="caja_reciclaje.css">
+  <title>Contabilidad & Inventario – Reciclaje</title>
+  <script src="TenantStorage.js" defer></script>
+  <script src="auth-tenant.js" defer></script>
 </head>
 <body>
 
-  
-<h2>📊 PANEL CONTABLE</h2>
+  <h2>📊 PANEL CONTABLE</h2>
 
-<div class="panel">
+  <div class="panel">
 
-  <div class="card">
-    <h3>Saldo Inicial</h3>
-    <input type="number" id="saldoInicialInput" placeholder="Ingrese saldo inicial">
-    <button onclick="registrarSaldoInicial()">Registrar Saldo</button>
-    <div class="valor" id="lblSaldoInicial">0</div>
-  </div>
-
-  <div class="card">
-    <h3>Saldo en Caja</h3>
-    <div class="valor" id="lblCaja">0</div>
-  </div>
-
-  
-  <div class="card">
-    <h3>🟢 Compra de Material</h3>
-    <label>Material</label>
-    <select id="materialCompra">
-      <option value="">Seleccione material</option>
-    </select>
-    
-    <input type="number" id="kilosCompra" placeholder="Kilos" min="0" step="0.01">
-    <input type="number" id="precioCompra" placeholder="Precio x Kg">
-
-    <label>Método de Pago:</label>
-   <select id="metodoPago">
-  <option value="EFECTIVO">💵 Efectivo</option>
-  <option value="TRANSFERENCIA">📱 Transferencia</option>
-</select>
-    
-    <button onclick="registrarCompra()">Registrar Compra</button>
-  </div>
-
-  <div class="card">
-    <h3>🔵 Venta de Material</h3>
-    <label>Material</label>
-    <select id="materialVenta">
-      <option value="">Seleccione material</option>
-    </select>
-    
-    <input type="number" id="kilosVenta" placeholder="Kilos">
-    <input type="number" id="precioVenta" placeholder="Precio x Kg">
-    <button onclick="registrarVenta()">Registrar Venta</button>
-  </div>
-
-  <div class="card">
-    <h3>Total Compras</h3>
-    <div class="valor" id="lblCompras">0</div>
-  </div>
-
-  <div class="card">
-    <h3>🛒 Recibo de Compra Actual</h3>
-    <table border="1" width="100%">
-      <thead>
-        <tr>
-          <th>Mat.</th>
-          <th>Kg</th>
-          <th>Total</th>
-        </tr>
-      </thead>
-      <tbody id="listaTemporalCompra"></tbody>
-    </table>
-    <div class="acciones-compra">
-      <button id="btnFinalizarCompra" type="button" onclick="finalizarCompraEfectiva()">
-        ✅ Finalizar compra
-      </button>
-      
-
-    
-    <p><strong>Total Recibo: $<span id="lblTotalTemporal">0</span></strong></p>
-  
-    
-    
-    <button id="btnImprimirTicket" type="button" onclick="imprimirTicket()" disabled>
-      🖨️ Imprimir ticket
-    </button>
+    <div class="card">
+      <h3>Saldo Inicial</h3>
+      <input type="number" id="saldoInicialInput" placeholder="Ingrese saldo inicial">
+      <button type="button" onclick="registrarSaldoInicial()">Registrar Saldo</button>
+      <div class="valor" id="lblSaldoInicial">0</div>
     </div>
-    
-    <button onclick="cancelarCompraTemporal()">❌ Cancelar</button>
-    <button onclick="cerrarCaja()">🔒 Cerrar Caja</button>
-    <button onclick="exportarExcel()">📤 Exportar Excel</button>
+
+    <div class="card">
+      <h3>Saldo en Caja</h3>
+      <div class="valor" id="lblCaja">0</div>
+    </div>
+
+    <div class="card">
+      <h3>🟢 Compra de Material</h3>
+      <label for="materialCompra">Material</label>
+      <select id="materialCompra">
+        <option value="">Seleccione material</option>
+      </select>
+
+      <input type="number" id="kilosCompra" placeholder="Kilos" min="0" step="0.01">
+      <input type="number" id="precioCompra" placeholder="Precio x Kg">
+
+      <label for="metodoPago">Método de Pago:</label>
+      <select id="metodoPago">
+        <option value="EFECTIVO">💵 Efectivo</option>
+        <option value="TRANSFERENCIA">📱 Transferencia</option>
+      </select>
+
+      <button type="button" onclick="registrarCompra()">Registrar Compra</button>
+    </div>
+
+    <div class="card">
+      <h3>🔵 Venta de Material</h3>
+      <label for="materialVenta">Material</label>
+      <select id="materialVenta">
+        <option value="">Seleccione material</option>
+      </select>
+
+      <input type="number" id="kilosVenta" placeholder="Kilos">
+      <input type="number" id="precioVenta" placeholder="Precio x Kg">
+      <button type="button" onclick="registrarVenta()">Registrar Venta</button>
+    </div>
+
+    <div class="card">
+      <h3>Total Compras</h3>
+      <div class="valor" id="lblCompras">0</div>
+    </div>
+
+    <div class="card">
+      <h3>🛒 Recibo de Compra Actual</h3>
+      <table border="1" width="100%">
+        <thead>
+          <tr>
+            <th>Mat.</th>
+            <th>Kg</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="listaTemporalCompra"></tbody>
+      </table>
+
+      <div class="acciones-compra">
+        <button id="btnFinalizarCompra" type="button" onclick="finalizarCompraEfectiva()">
+          ✅ Finalizar compra
+        </button>
+
+        <p><strong>Total Recibo: $<span id="lblTotalTemporal">0</span></strong></p>
+
+        <button id="btnImprimirTicket" type="button" onclick="imprimirTicket()" disabled>
+          🖨️ Imprimir ticket
+        </button>
+      </div>
+
+      <button type="button" onclick="cancelarCompraTemporal()">❌ Cancelar</button>
+      <button id="btnCerrarCaja" type="button" onclick="cerrarCaja()">🔒 Cerrar Caja</button>
+      <button type="button" onclick="exportarExcel()">📤 Exportar Excel</button>
+    </div>
+
+    <div class="card">
+      <h3>Total Ventas</h3>
+      <div class="valor" id="lblVentas">0</div>
+    </div>
 
   </div>
+
+  <h2>📦 Inventario</h2>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>Material</th>
+        <th>Kilos</th>
+        <th>Costo Promedio</th>
+        <th>Total Invertido</th>
+      </tr>
+    </thead>
+    <tbody id="tablaInventario"></tbody>
+  </table>
+
+  <h2>📑 Historial de Movimientos</h2>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Pago</th>
+        <th>Material</th>
+        <th>Kilos</th>
+        <th>Precio</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody id="tablaMovimientos"></tbody>
+  </table>
 
   <div class="card">
-    <h3>Total Ventas</h3>
-    <div class="valor" id="lblVentas">0</div>
+    <h3>📊 Acciones</h3>
+    <button type="button" onclick="window.location.href='grafico_inventario_reciclaje.html'">Ver Gráfica Inventario</button>
+    <button type="button" onclick="window.location.href='grafico_contabilidad_reciclaje.html'">Ver Gráfica Contabilidad</button>
+    <button type="button" onclick="window.location.href='caja_reciclaje.html'">⬅ Volver a Caja</button>
+    <button type="button" onclick="window.location.href='index.html'">⬅ Volver al Dashboard SaaS</button>
   </div>
 
-</div>
-
-<h2>📦 Inventario</h2>
-<table border="1" cellpadding="6">
-<thead>
-<tr>
-  <th>Material</th>
-  <th>Kilos</th>
-  <th>Costo Promedio</th>
-  <th>Total Invertido</th>
-</tr>
-</thead>
-<tbody id="tablaInventario"></tbody>
-</table>
-
-<h2>📑 Historial de Movimientos</h2>
-<table border="1" cellpadding="6">
-  <thead>
-    <tr>
-      <th>Fecha</th>
-      <th>Tipo</th>
-      <th>Pago</th> <th>Material</th>
-      <th>Kilos</th>
-      <th>Precio</th>
-      <th>Total</th>
-    </tr>
-  </thead>
-</thead>
-<tbody id="tablaMovimientos"></tbody>
-</table>
-
-<div class="card">
-  <h3>📊 Acciones</h3>
-  <button onclick="window.location.href='grafico_inventario_reciclaje.html'">Ver Gráfica Inventario</button>
-  <button onclick="window.location.href='grafico_contabilidad_reciclaje.html'">Ver Gráfica Contabilidad</button>
-  <button onclick="window.location.href='caja_reciclaje.html'">⬅ Volver a Caja</button>
-  <button onclick="window.location.href='index.html'">⬅ Volver al Dashboard SaaS</button>
-  
-  
-
-
-    
-  
-  
-</div>
-
-<div id="plantillaTicket" style="display: none;">
-  <div class="ticket-body">
+  <div id="plantillaTicket" style="display: none;">
+    <div class="ticket-body">
       <header class="ticket-header">
-          <h1 class="ticket-title">♻️ RECICLADORA</h1>
-          <div class="ticket-info">
-              <p><strong>FECHA:</strong> <span id="t-fecha"></span></p>
-              <p><strong>TIPO:</strong> <span id="t-tipo"></span></p>
-          </div>
+        <h1 class="ticket-title">♻️ RECICLADORA</h1>
+        <div class="ticket-info">
+          <p><strong>FECHA:</strong> <span id="t-fecha"></span></p>
+          <p><strong>TIPO:</strong> <span id="t-tipo"></span></p>
+        </div>
       </header>
 
       <table class="ticket-table">
-          <thead>
-              <tr>
-                  <th>DESCRIPCIÓN</th>
-                  <th>CANT.</th>
-                  <th>TOTAL</th>
-              </tr>
-          </thead>
-          <tbody id="t-items">
-              </tbody>
+        <thead>
+          <tr>
+            <th>DESCRIPCIÓN</th>
+            <th>CANT.</th>
+            <th>TOTAL</th>
+          </tr>
+        </thead>
+        <tbody id="t-items"></tbody>
       </table>
 
       <section class="ticket-summary">
-          <span id="t-etiqueta-total"></span>
-          <span id="t-valor-total" class="valor-total"></span>
+        <span id="t-etiqueta-total"></span>
+        <span id="t-valor-total" class="valor-total"></span>
       </section>
 
       <footer class="ticket-footer">
-          <p>*** Gracias por reciclar ***</p>
+        <p>*** Gracias por reciclar ***</p>
       </footer>
+    </div>
   </div>
-</div>
 
+  <!-- Widget Flotante Bot Guía REDCOO -->
+  <button id="btnToggleBot" type="button" class="bot-flotante-btn" onclick="toggleBotGuia()">
+    🤖 <span>Ayuda REDCOO</span>
+  </button>
 
-<!-- Widget Flotante Bot Guía REDCOO -->
-<button id="btnToggleBot" class="bot-flotante-btn" onclick="toggleBotGuia()">
-  🤖 <span>Ayuda REDCOO</span>
-</button>
-
-<div id="ventanaBotGuia" class="bot-modal oculto">
-  <div class="bot-modal-header">
-    <div class="bot-info-user">
-      <span class="bot-icon">♻️</span>
-      <div>
-        <h4>Asistente REDCOO</h4>
-        <small>Guía de uso en vivo</small>
+  <div id="ventanaBotGuia" class="bot-modal oculto">
+    <div class="bot-modal-header">
+      <div class="bot-info-user">
+        <span class="bot-icon">♻️</span>
+        <div>
+          <h4>Asistente REDCOO</h4>
+          <small>Guía de uso en vivo</small>
+        </div>
       </div>
+      <button type="button" class="bot-btn-cerrar" onclick="toggleBotGuia()">&times;</button>
     </div>
-    <button class="bot-btn-cerrar" onclick="toggleBotGuia()">&times;</button>
+
+    <div class="bot-modal-body">
+      <div class="bot-mensaje-bienvenida">
+        👋 ¡Hola! ¿En qué tarea necesitas ayuda hoy?
+      </div>
+
+      <div class="bot-sugerencias-chips">
+        <button type="button" onclick="mostrarPasosBot('saldo')">💰 Saldo Inicial</button>
+        <button type="button" onclick="mostrarPasosBot('compra')">🟢 Compra Material</button>
+        <button type="button" onclick="mostrarPasosBot('recibo')">🖨️ Ticket / Recibo</button>
+        <button type="button" onclick="mostrarPasosBot('venta')">🔵 Venta Material</button>
+        <button type="button" onclick="mostrarPasosBot('cierre')">🔒 Cierre Caja</button>
+        <button type="button" onclick="mostrarPasosBot('excel')">📤 Exportar Excel</button>
+      </div>
+
+      <div id="botRespuestaContenedor" class="bot-respuesta-box"></div>
+    </div>
+
+    <div class="bot-modal-footer">
+      <input type="text" id="botInputBusqueda" placeholder="Busca una duda (ej: ticket, cierre)..." onkeyup="ejecutarBusquedaBot(event)">
+      <button type="button" onclick="buscarEnBot()">🔍</button>
+    </div>
   </div>
+
+  <!-- Librerías externas primero -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Scripts de la aplicación -->
+  <script src="bot_guia.js" defer></script>
+  <script src="caja.js" defer></script>
   
-  <div class="bot-modal-body">
-    <div class="bot-mensaje-bienvenida">
-      👋 ¡Hola! ¿En qué tarea necesitas ayuda hoy?
-    </div>
-    
-    <div class="bot-sugerencias-chips">
-      <button onclick="mostrarPasosBot('saldo')">💰 Saldo Inicial</button>
-      <button onclick="mostrarPasosBot('compra')">🟢 Compra Material</button>
-      <button onclick="mostrarPasosBot('recibo')">🖨️ Ticket / Recibo</button>
-      <button onclick="mostrarPasosBot('venta')">🔵 Venta Material</button>
-      <button onclick="mostrarPasosBot('cierre')">🔒 Cierre Caja</button>
-      <button onclick="mostrarPasosBot('excel')">📤 Exportar Excel</button>
-    </div>
-
-    <div id="botRespuestaContenedor" class="bot-respuesta-box"></div>
-  </div>
-  
-  <div class="bot-modal-footer">
-    <input type="text" id="botInputBusqueda" placeholder="Busca una duda (ej: ticket, cierre)..." onkeyup="ejecutarBusquedaBot(event)">
-    <button onclick="buscarEnBot()">🔍</button>
-  </div>
-</div>
-
-
-
-
-<!-- Canvas (ya cargado antes del JS que lo usa) -->
-
-<!-- Librerías externas primero -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<!-- Tu JS principal al final -->
-<script src="bot_guia.js" defer></script>
-<script src="caja.js" defer></script>
-<script src="inventario_reciclaje.js" defer></script>
 
 </body>
 </html>
-
