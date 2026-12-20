@@ -175,7 +175,10 @@ function registrarCompra() {
 
 function finalizarCompraEfectiva() {
   if (carritoCompra.length === 0) {
-    const rawBackup = storageGet("carritoTemporal");
+    const rawBackup = (typeof storageGet === "function")
+      ? storageGet("carritoTemporal")
+      : localStorage.getItem("carritoTemporal");
+
     let backup = null;
 
     if (typeof rawBackup === "string") {
@@ -196,10 +199,9 @@ function finalizarCompraEfectiva() {
     return;
   }
 
-  const totalRecibo = carritoCompra.reduce((acc, item) => acc + item.total, 0);
-  const metodo = document.getElementById("metodoPago")
-    ? document.getElementById("metodoPago").value
-    : "EFECTIVO";
+  const totalRecibo = carritoCompra.reduce((acc, item) => acc + Number(item.total || 0), 0);
+  const metodoEl = document.getElementById("metodoPago");
+  const metodo = metodoEl ? metodoEl.value : "EFECTIVO";
   const fechaActual = new Date().toLocaleString();
 
   if (metodo === "EFECTIVO" && totalRecibo > saldoCaja) {
@@ -211,8 +213,11 @@ function finalizarCompraEfectiva() {
     saldoCaja -= totalRecibo;
   }
 
-
   carritoCompra.forEach(item => {
+    const kilos = Number(item.kilos || 0);
+    const precio = Number(item.precio || 0);
+    const total = Number(item.total || 0);
+
     if (!materiales[item.material]) {
       materiales[item.material] = {
         kilos: 0,
@@ -222,20 +227,20 @@ function finalizarCompraEfectiva() {
     }
 
     const mat = materiales[item.material];
-    mat.kilos += item.kilos;
-    mat.totalInvertido += item.total;
-    mat.costoPromedio = mat.totalInvertido / mat.kilos;
+    mat.kilos += kilos;
+    mat.totalInvertido += total;
+    mat.costoPromedio = mat.kilos > 0 ? mat.totalInvertido / mat.kilos : 0;
 
-    totalEgresos += item.total;
+    totalEgresos += total;
 
     historialMovimientos.push({
       fecha: fechaActual,
       tipo: "COMPRA",
       metodo: metodo,
       material: item.material,
-      kilos: item.kilos,
-      precio: item.precio,
-      total: item.total,
+      kilos: kilos,
+      precio: precio,
+      total: total,
       caja: saldoCaja
     });
   });
@@ -243,16 +248,19 @@ function finalizarCompraEfectiva() {
   ultimoTicket = {
     fecha: fechaActual,
     tipo: `COMPRA (${metodo})`,
-    items: [...carritoCompra],
+    items: carritoCompra.map(item => ({ ...item })),
     total: totalRecibo
   };
+}
+
 
   carritoCompra = [];
-  if (typeof TenantStorage !== 'undefined') {
-    TenantStorage.removeItem("carritoTemporal");
-  } else {
-    localStorage.removeItem("carritoTemporal");
-  }
+ if (typeof storageRemove === "function") {
+  storageRemove("carritoTemporal");
+} else {
+  localStorage.removeItem("carritoTemporal");
+}
+
 
   if (document.getElementById("listaTemporalCompra")) {
     document.getElementById("listaTemporalCompra").innerHTML = "";
