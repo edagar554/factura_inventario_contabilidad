@@ -666,44 +666,58 @@ select option {
 /* =========================================================
    IMPRESIÓN TÉRMICA 80MM
    ========================================================= */
-
 @media print {
     @page {
         size: 80mm auto;
         margin: 4mm;
     }
 
+    html,
     body {
-        padding: 0;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
         background: #fff !important;
     }
 
-    body * {
-        visibility: hidden !important;
+    body > :not(#ticketModal) {
+        display: none !important;
     }
 
-    #thermalTicketContent,
-    #thermalTicketContent * {
-        visibility: visible !important;
-    }
-
-    #thermalTicketContent {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 72mm;
-        margin: 0;
-        padding: 0;
-    }
-
-    .modal,
-    .modal-card {
-        position: static !important;
+    #ticketModal,
+    #ticketModal.hidden {
         display: block !important;
+        position: static !important;
+        inset: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        backdrop-filter: none !important;
+        overflow: visible !important;
+    }
+
+    .ticket-modal-card {
+        position: static !important;
+        width: 72mm !important;
+        max-width: 72mm !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 0 auto !important;
         padding: 0 !important;
         border: 0 !important;
         background: #fff !important;
         box-shadow: none !important;
+    }
+
+    #thermalTicketContent {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
     }
 
     .close-modal,
@@ -711,3 +725,4 @@ select option {
         display: none !important;
     }
 }
+
