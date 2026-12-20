@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="ropa.css">
     <link rel="stylesheet" href="vip_share.css">
      <link rel="stylesheet" href="both_ropa.css">
-     
+  </head>   
 
 <!-- AUTENTICACIÓN DEL TENANT -->
 <script src="./auth-tenant.js" defer></script>
@@ -610,6 +610,53 @@ document.addEventListener("DOMContentLoaded", () => {
     <button type="button" onclick="copyVipLink()">Copiar enlace</button>
     <button type="button" onclick="sendVipByWhatsapp()">Enviar por WhatsApp</button>
 </div>
+
+    <!-- Panel de confirmación VIP (canal + vista previa antes de enviar) -->
+    <section id="vipDispatchBox" class="vip-dispatch-box vip-share-hidden" aria-label="Vista previa de envío VIP">
+        <div class="vip-dispatch-top">
+            <span class="vip-dispatch-title">Confirmación de envío VIP</span>
+            <span id="vipChannelBadge" class="vip-dispatch-channel-tag">Canal: WhatsApp</span>
+        </div>
+
+        <div class="vip-dispatch-controls">
+            <label for="vipChannelSelect">Canal de salida:</label>
+            <select id="vipChannelSelect" class="vip-dispatch-select">
+                <option value="WhatsApp">WhatsApp (envío directo)</option>
+                <option value="Instagram">Instagram (copiar mensaje + enlace)</option>
+                <option value="TikTok">TikTok (copiar mensaje + enlace)</option>
+                <option value="Enlace VIP">Solo enlace VIP</option>
+            </select>
+        </div>
+
+        <textarea id="vipMessagePreview" class="vip-dispatch-preview" readonly aria-label="Mensaje que se enviará"></textarea>
+
+        <div class="vip-dispatch-footer">
+            <span id="vipDispatchSummary" class="vip-dispatch-hint">0 de 5 prendas seleccionadas.</span>
+            <div class="vip-dispatch-actions">
+                <button type="button" id="vipCopyPreviewBtn" class="vip-share-action vip-share-action--copy">Copiar texto</button>
+                <button type="button" id="vipSendChannelBtn" class="vip-share-action vip-share-action--whatsapp">Enviar por canal elegido</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Barra flotante VIP -->
+    <div id="vipToolbar" class="vip-share-toolbar vip-share-hidden">
+        <div class="vip-share-toolbar-info">
+            <span>Selección VIP:</span>
+            <strong id="vipCount" class="vip-share-toolbar-count">0</strong>
+            <span>/ 5</span>
+        </div>
+        <div class="vip-share-toolbar-actions">
+            <button type="button" class="vip-share-action vip-share-action--copy" onclick="copyVipLink()">Copiar enlace</button>
+            <button type="button" class="vip-share-action vip-share-action--whatsapp" onclick="sendVipByWhatsapp()">Enviar por WhatsApp</button>
+        </div>
+    </div>
+
+    <script src="./both_ropa.js" defer></script>
+    <script src="./vip_share.js" defer></script>
+</body>
+</html>
+
 
 <script src="both_ropa.js"></script>
 <script src="vip_share.js"></script>

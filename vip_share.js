@@ -55,3 +55,33 @@ function copyVipLink() {
         .then(() => alert("Enlace VIP copiado."))
         .catch(() => prompt("Copia tu enlace VIP:", buildVipUrl()));
 }
+
+function syncVipDispatchUI() {
+    const box = document.getElementById("vipDispatchBox");
+    const select = document.getElementById("vipChannelSelect");
+    const badge = document.getElementById("vipChannelBadge");
+    const preview = document.getElementById("vipMessagePreview");
+    const summary = document.getElementById("vipDispatchSummary");
+
+    const count = vipSelection.size;
+    if (box) box.classList.toggle("vip-share-hidden", count === 0);
+
+    const channel = select ? select.value : "WhatsApp";
+    if (badge) badge.textContent = `Canal: ${channel}`;
+    if (summary) summary.textContent = `${count} de 5 prendas seleccionadas · Salida por ${channel}.`;
+
+    document.querySelectorAll("[data-vip-badge]").forEach((el) => {
+        const id = el.getAttribute("data-vip-badge");
+        const active = vipSelection.has(String(id));
+        el.classList.toggle("vip-share-hidden", !active);
+        el.closest(".product-card, .vip-card")?.classList.toggle("vip-card-selected", active);
+    });
+
+    if (preview) {
+        const url = buildVipUrl();
+        preview.value = count
+            ? `Canal: ${channel}\nSelección VIP (${count}/5 prendas)\nEnlace: ${url}`
+            : "";
+    }
+}
+

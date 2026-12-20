@@ -114,3 +114,112 @@
         flex: 1;
     }
 }
+
+/* Badge de estado dentro de la tarjeta marcada */
+.vip-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    color: #34d399;
+}
+
+.vip-card-selected {
+    border-color: #34d399 !important;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
+}
+
+/* Panel de envío claro con canal y vista previa */
+.vip-dispatch-box {
+    margin: 20px 0 96px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid #2d2b38;
+    background: #191722;
+    color: #f3f4f6;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vip-dispatch-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.vip-dispatch-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+}
+
+.vip-dispatch-channel-tag {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+}
+
+.vip-dispatch-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.vip-dispatch-select {
+    background: #232030;
+    color: #f3f4f6;
+    border: 1px solid #3a364d;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.vip-dispatch-preview {
+    width: 100%;
+    min-height: 92px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px dashed #3a364d;
+    background: #0f0e13;
+    color: #e5e7eb;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    resize: vertical;
+}
+
+.vip-dispatch-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.vip-dispatch-hint {
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
+
+.vip-dispatch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
