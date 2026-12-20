@@ -540,6 +540,48 @@ document.addEventListener("DOMContentLoaded", () => {
             ].join("\n");
 
             const phone = (ticketConfig.whatsappRaw || "573000000000").replace(/\D/g, "");
+        document.getElementById("whatsappForm")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (carrito.length === 0) return alert("Agrega prendas al carrito primero.");
+            const cliente = (document.getElementById("custName")?.value || "").trim();
+            const direccion = (document.getElementById("custAddress")?.value || "").trim();
+            const total = carrito.reduce((acc, item) => acc + (Number(item.precio) || 0) * (Number(item.cantidad) || 0), 0);
+            const itemsTxt = carrito.map((i) => `- ${i.cantidad}x ${i.nombre} (${i.talla}): ${fmtMoney(i.precio * i.cantidad)}`).join("\n");
+            const msg = [
+                `Hola *${ticketConfig.storeName || "Tienda"}*, quiero hacer este pedido:`,
+                itemsTxt,
+                `*Total:* ${fmtMoney(total)}`,
+                `*Cliente:* ${cliente}`,
+                `*Entrega:* ${direccion}`
+            ].join("\n");
+
+            const phone = (ticketConfig.whatsappRaw || "573000000000").replace(/\D/g, "");
+
+            // 👉 AQUÍ VA LA FRACCIÓN
+            const ventasActuales = JSON.parse(localStorage.getItem("saas_moda_ventas_v1") || "[]");
+            ventasActuales.unshift({
+                id: Date.now().toString().slice(-6),
+                date: new Date().toLocaleString("es-CO"),
+                channel: "Web / WhatsApp",
+                customerName: cliente || "Cliente Web",
+                customerPhone: phone,
+                paymentMethod: "WhatsApp",
+                items: carrito.map((i) => ({
+                    id: i.id,
+                    name: i.nombre,
+                    size: i.talla,
+                    price: Number(i.precio) || 0,
+                    qty: Number(i.cantidad) || 0
+                })),
+                subtotal: total,
+                discount: 0,
+                total
+            });
+            localStorage.setItem("saas_moda_ventas_v1", JSON.stringify(ventasActuales));
+
+            window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`, "_blank");
+        }); // --- Fin submit whatsappForm ---
+
             window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`, "_blank");
         }); // --- Fin submit whatsappForm ---
     }); // --- Fin DOMContentLoaded ---
