@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tienda de Ropa</title>
     <link rel="stylesheet" href="ropa.css">
+    <link rel="stylesheet" href="vip_share.css">
      <link rel="stylesheet" href="both_ropa.css">
      
 
@@ -25,7 +26,7 @@
 
             <nav class="saas-nav" id="mainNav" aria-label="Navegación de páginas">
                 <a href="ropa.html" class="nav-link active" aria-current="page">🛍️ Tienda Ropa</a>
-                <a href="ropa_facturacionPOST.html" class="nav-link">🧾 Facturación</a>
+                <a href="ropa_facturacionPOST.html" class="nav-link">🧾 Facturación POS</a>
                 <a href="inventario_ropa.html" class="nav-link">👗 Inventario</a>
                 <a href="contabilidad_ropa.html" class="nav-link">📊 Contabilidad</a>
             </nav>
@@ -604,6 +605,14 @@ document.addEventListener("DOMContentLoaded", () => {
             <button type="button" id="bot-send" class="btn-primary">Enviar</button>
         </div>
     </div>
+<div id="vipToolbar" class="hidden">
+    <span>Selección VIP: <strong id="vipCount">0</strong>/5</span>
+    <button type="button" onclick="copyVipLink()">Copiar enlace</button>
+    <button type="button" onclick="sendVipByWhatsapp()">Enviar por WhatsApp</button>
+</div>
+
 <script src="both_ropa.js"></script>
+<script src="vip_share.js"></script>
+
 </body>
 </html>

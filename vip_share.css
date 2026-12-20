@@ -1,0 +1,116 @@
+/* =========================================================
+   VIP_SHARE.CSS
+   Estilos aislados para barra flotante, selección y modal VIP
+   ========================================================= */
+
+.vip-share-hidden {
+    display: none !important;
+}
+
+.vip-share-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(25, 23, 34, 0.92);
+    color: #f3f4f6;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.vip-share-btn:hover {
+    border-color: #34d399;
+    transform: translateY(-1px);
+}
+
+.vip-share-btn.is-active,
+.selected-vip {
+    background: rgba(52, 211, 153, 0.2);
+    border-color: #34d399 !important;
+    color: #34d399 !important;
+}
+
+.vip-share-toolbar {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 950;
+    width: min(880px, calc(100% - 24px));
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid #34d399;
+    background: rgba(25, 23, 34, 0.98);
+    color: #f3f4f6;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.vip-share-toolbar-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.vip-share-toolbar-count {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.18);
+    color: #34d399;
+    font-size: 0.82rem;
+}
+
+.vip-share-toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.vip-share-action {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 8px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.vip-share-action--copy {
+    background: #232030;
+    border-color: #3a364d;
+    color: #f3f4f6;
+}
+
+.vip-share-action--whatsapp {
+    background: #34d399;
+    color: #0f0e13;
+}
+
+.vip-share-action--clear {
+    background: transparent;
+    border-color: rgba(244, 63, 94, 0.55);
+    color: #fb7185;
+}
+
+@media (max-width: 640px) {
+    .vip-share-toolbar {
+        bottom: 10px;
+        padding: 10px 12px;
+    }
+
+    .vip-share-toolbar-actions {
+        width: 100%;
+    }
+
+    .vip-share-action {
+        flex: 1;
+    }
+}
