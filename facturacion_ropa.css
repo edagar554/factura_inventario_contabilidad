@@ -1,0 +1,367 @@
+/* =========================================================
+   FACTURACION_ROPA.CSS
+   Estilos del Módulo de Facturación / POS — Ropa
+   ========================================================= */
+
+:root {
+    --ropa-bg: #f4f6f9;
+    --ropa-surface: #ffffff;
+    --ropa-surface-alt: #f8fafc;
+    --ropa-text: #0f172a;
+    --ropa-muted: #64748b;
+    --ropa-border: #e2e8f0;
+    --ropa-primary: #312e81;
+    --ropa-primary-hover: #1e1b4b;
+    --ropa-accent: #4f46e5;
+    --ropa-success: #059669;
+    --ropa-warning: #d97706;
+    --ropa-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--ropa-bg);
+    color: var(--ropa-text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+}
+
+/* Contenedor general del POS */
+.pos-container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Encabezado superior */
+.pos-header {
+    background-color: var(--ropa-surface);
+    border: 1px solid var(--ropa-border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--ropa-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.pos-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--ropa-primary);
+}
+
+.pos-header p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--ropa-muted);
+}
+
+.pos-actions-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Badge del lector */
+.badge-status-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background-color: rgba(5, 150, 105, 0.12);
+    color: var(--ropa-success);
+    border: 1px solid rgba(5, 150, 105, 0.3);
+}
+
+/* Botones secundarios y enlace de inicio */
+.btn-secondary,
+.btn-volver-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-secondary {
+    background-color: var(--ropa-surface-alt);
+    color: var(--ropa-text);
+    border: 1px solid #cbd5e1;
+}
+
+.btn-secondary:hover {
+    background-color: #eef2ff;
+    border-color: var(--ropa-accent);
+    color: var(--ropa-primary);
+}
+
+#btn-exportar-excel {
+    border-color: rgba(5, 150, 105, 0.45);
+    color: var(--ropa-success);
+}
+
+#btn-exportar-excel:hover {
+    background-color: rgba(5, 150, 105, 0.1);
+}
+
+.btn-volver-home {
+    background-color: #1e293b;
+    color: #ffffff;
+    border: 1px solid #334155;
+}
+
+.btn-volver-home:hover {
+    background-color: #0f172a;
+}
+
+/* Grilla principal: catálogo a la izquierda y ticket a la derecha */
+.pos-grid {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+/* Panel de catálogo */
+.pos-catalog {
+    background-color: var(--ropa-surface);
+    border: 1px solid var(--ropa-border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--ropa-shadow);
+}
+
+.pos-toolbar {
+    margin-bottom: 16px;
+}
+
+.input-search {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: var(--ropa-text);
+    background-color: var(--ropa-surface-alt);
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-search:focus {
+    background-color: #ffffff;
+    border-color: var(--ropa-accent);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+}
+
+.productos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 14px;
+}
+
+/* Tarjeta base para ítems del catálogo generados desde JS */
+.producto-card,
+.pos-producto-item {
+    background-color: var(--ropa-surface-alt);
+    border: 1px solid var(--ropa-border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.producto-card:hover,
+.pos-producto-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--ropa-accent);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.1);
+}
+
+/* Panel lateral del Ticket / Carrito */
+.pos-cart {
+    background-color: var(--ropa-surface);
+    border: 1px solid var(--ropa-border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--ropa-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 20px;
+}
+
+.cart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ropa-border);
+}
+
+.cart-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ropa-primary);
+}
+
+#cart-item-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: #eef2ff;
+    color: var(--ropa-accent);
+}
+
+.cart-items-container {
+    min-height: 210px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 8px;
+    background-color: var(--ropa-surface-alt);
+    border: 1px solid var(--ropa-border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cart-empty-msg {
+    margin: auto;
+    color: var(--ropa-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* Totales del ticket */
+.cart-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+}
+
+.summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    color: var(--ropa-muted);
+}
+
+.summary-row.total {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ropa-border);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--ropa-text);
+}
+
+/* Botón principal de cobro */
+.btn-primary-pos {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--ropa-primary), var(--ropa-accent));
+    color: #ffffff;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    transition: opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary-pos:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+}
+
+.btn-primary-pos:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Área de impresión de ticket (oculta en pantalla normal) */
+.ticket-print-area {
+    display: none;
+}
+
+.ticket-header-print,
+.ticket-body-print,
+.ticket-footer-text {
+    text-align: center;
+}
+
+.print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.print-table th,
+.print-table td {
+    padding: 4px 2px;
+    text-align: left;
+}
+
+.print-totales p {
+    margin: 4px 0;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* =========================================================
+   IMPRESIÓN DE TICKET
+   ========================================================= */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #ticket-impresion,
+    #ticket-impresion * {
+        visibility: visible;
+    }
+
+    #ticket-impresion {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 80mm;
+        max-width: 100%;
+        padding: 8px;
+        background-color: #ffffff;
+        color: #000000;
+        z-index: 99999;
+    }
+}
