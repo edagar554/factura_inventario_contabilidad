@@ -217,3 +217,17 @@ header nav a.admin-btn:hover {
         display: flex;
     }
 }
+
+/* Separación del header sticky al hacer scroll hacia anclas o tarjetas */
+.card-grafico {
+    scroll-margin-top: 100px;
+}
+
+/* Control de proporción para que el pastel y las barras no se estiren de más */
+#graficoInventario {
+    max-height: 340px;
+}
+
+#graficoProductos {
+    max-height: 360px;
+}
