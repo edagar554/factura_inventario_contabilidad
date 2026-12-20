@@ -33,7 +33,13 @@ function updateVipToolbar() {
     const countEl = document.getElementById("vipCount");
     const barEl = document.getElementById("vipToolbar");
     if (countEl) countEl.textContent = String(vipSelection.size);
-    if (barEl) barEl.classList.toggle("hidden", vipSelection.size === 0);
+    function updateVipToolbar() {
+    const countEl = document.getElementById("vipCount");
+    const barEl = document.getElementById("vipToolbar");
+    if (countEl) countEl.textContent = String(vipSelection.size);
+    if (barEl) barEl.classList.toggle("vip-share-hidden", vipSelection.size === 0);
+}
+
 }
 
 function sendVipByWhatsapp() {
