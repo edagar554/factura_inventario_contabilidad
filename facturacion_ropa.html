@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facturación / POS Ropa - SaaS</title>
+
+  <link rel="stylesheet" href="./facturacion_ropa.css">
+  <link rel="stylesheet" href="./both_ropa.css">
+
+  <!-- Seguridad y Aislamiento Tenant -->
+  <script src="auth-tenant.js" defer></script>
+  <script src="facturacion_ropa.js" defer></script>
+  <script src="both_ropa.js" defer></script>
+</head>
+<body>
+
+  <main class="pos-container">
+    <!-- Encabezado del Módulo -->
+    <header class="pos-header">
+      <div>
+        <h2>Caja / Facturación POS · Ropa</h2>
+        <p>Punto de venta y emisión rápida de recibos</p>
+      </div>
+      <div class="pos-actions-top">
+        <span id="barcode-status-badge" class="badge-status-demo">
+          ⚡ Escáner Listo
+        </span>
+        <button type="button" id="btn-config" class="btn-secondary">⚙️ Datos del Ticket</button>
+        <button type="button" id="btn-nueva-venta" class="btn-secondary">Nueva Venta</button>
+        <button type="button" id="btn-exportar-excel" class="btn-secondary">
+          📊 Exportar Excel (.csv)
+        </button>
+        <a href="index.html" class="btn-volver-home">
+          🏠 Inicio
+        </a>
+      </div>
+    </header>
+
+    <!-- Contenedor Principal del POS -->
+    <div class="pos-grid">
+
+      <!-- Columna Izquierda: Catálogo y Buscador por Código de Barras -->
+      <section class="pos-catalog">
+        <div class="pos-toolbar">
+          <input type="text"
+                 id="pos-buscar"
+                 placeholder="🔍 Escanea o escribe código, prenda, talla o color..."
+                 class="input-search"
+                 autofocus
+                 autocomplete="off">
+        </div>
+        <div class="productos-grid" id="pos-productos-grid"></div>
+      </section>
+
+      <!-- Columna Derecha: Ticket de Venta Unificado -->
+      <aside class="pos-cart">
+        <div class="cart-header">
+          <h3>Ticket de Venta</h3>
+          <span id="cart-item-count">0 ítems</span>
+        </div>
+
+        <!-- Lista de productos con scroll -->
+        <div class="cart-items-container" id="cart-items-list">
+          <p class="cart-empty-msg">El carrito está vacío</p>
+        </div>
+
+        <!-- Resumen de totales -->
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span id="label-iva-txt">Impuestos (IVA 0%)</span>
+            <span id="cart-iva">$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total a Pagar</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Botón de Cobro Principal -->
+        <button type="button" id="btn-cobrar" class="btn-primary-pos" disabled>
+          Procesar Pago / Cobrar
+        </button>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Ticket Oculto para Impresión -->
+  <div id="ticket-impresion" class="ticket-print-area">
+    <div class="ticket-header-print">
+      <h2 id="print-negocio">Mi Tienda de Ropa</h2>
+      <p id="print-nit">NIT: 000000000-0</p>
+      <p id="print-dir">Dirección Principal</p>
+      <p id="print-tel">Tel: 0000000</p>
+      <hr>
+      <p><strong>Fecha:</strong> <span id="print-fecha"></span></p>
+      <hr>
+    </div>
+    <div class="ticket-body-print">
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>Cant / Desc</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="print-items-body"></tbody>
+      </table>
+      <hr>
+      <div class="print-totales">
+        <p>Subtotal: <span id="print-subtotal">$0</span></p>
+        <p><span id="print-label-iva">IVA</span>: <span id="print-iva">$0</span></p>
+        <p><strong>TOTAL: <span id="print-total">$0</span></strong></p>
+      </div>
+      <hr>
+      <p class="ticket-footer-text">¡Gracias por su compra!<br>Conserve este ticket</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CONTENEDOR COMPLETO COPILOTO SARITA (ROPA)
+       ========================================================= -->
+  <div id="sarita-copiloto-wrapper">
+    <!-- Botón flotante -->
+    <button
+      type="button"
+      id="bot-toggle-btn"
+      class="bot-toggle-btn"
+      aria-label="Abrir copiloto SARITA para Ropa"
+    >
+      👕 tutorial de Navegacion
+    </button>
+
+    <!-- Ventana de chat -->
+    <div id="bot-window" class="hidden">
+      <div class="bot-header">
+        <span>👕 SARITA · Copiloto Ropa</span>
+        <div class="bot-header-acciones">
+          <a
+            id="bot-enlace-btn"
+            href="https://wa.me/573147509559"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bot-header-link"
+            aria-label="Contactar soporte por WhatsApp"
+          >
+            WhatsApp
+          </a>
+          <button
+            type="button"
+            id="bot-close-btn"
+            aria-label="Cerrar chat"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="bot-messages"></div>
+
+      <div class="bot-input-area">
+        <input
+          type="text"
+          id="bot-input"
+          placeholder="Escribe tu duda aquí..."
+          autocomplete="off"
+        />
+        <button type="button" id="bot-send">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
