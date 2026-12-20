@@ -51,17 +51,21 @@
   </footer>
 
   <!-- ======= SCRIPT DE CHART.JS (INVENTARIO) ======= -->
- <script>
+<script>
   document.addEventListener("DOMContentLoaded", () => {
     const STORAGE_KEY = "saas_tenant_inventario";
+    const CATALOGO_KEY = "papas_productos";
 
-    let inventario = [];
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      inventario = Array.isArray(raw) ? raw : [];
-    } catch {
-      inventario = [];
-    }
+    const leerJSON = (clave) => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(clave));
+        if (Array.isArray(raw)) return raw;
+        if (raw && typeof raw === "object") return Object.values(raw);
+        return [];
+      } catch {
+        return [];
+      }
+    };
 
     const categorias = [
       {
@@ -114,14 +118,33 @@
       return Number.isFinite(n) && n > 0 ? n : 0;
     };
 
-    const items = inventario.map((item) => {
+    // 1. Intentar inventario propio del tenant
+    let inventario = leerJSON(STORAGE_KEY);
+    let usandoFallbackCatalogo = false;
+
+    // 2. Puente desde el catálogo si aún no hay registros en saas_tenant_inventario
+    if (inventario.length === 0) {
+      const catalogo = leerJSON(CATALOGO_KEY);
+      if (catalogo.length > 0) {
+        usandoFallbackCatalogo = true;
+        inventario = catalogo.map((item, idx) => ({
+          nombre: item?.nombre || item?.descripcion || `Producto ${idx + 1}`,
+          categoria: item?.categoria || "panes-aconpanantes-abarrotes-legumbres-frutas-hortalizas",
+          stock: stockSeguro(item?.stock ?? item?.cantidad ?? item?.existencia) || 1,
+          precio: Number(item?.precio ?? item?.costo) || 0
+        }));
+      }
+    }
+
+    const items = inventario.map((item, idx) => {
       const cat = resolverCategoria(item?.categoria);
+      const stockVal = stockSeguro(item?.stock ?? item?.cantidad ?? item?.existencia);
       return {
-        nombre: item?.nombre || "Sin nombre",
+        nombre: item?.nombre || item?.descripcion || `Producto ${idx + 1}`,
         claveCategoria: cat.clave,
         nombreCategoria: cat.nombre,
-        stock: stockSeguro(item?.stock),
-        precio: Number(item?.precio) || 0
+        stock: stockVal,
+        precio: Number(item?.precio ?? item?.costo) || 0
       };
     });
 
@@ -165,7 +188,8 @@
                     if (!hayStock) return " Registra stock en Inventario";
                     const valor = Number(ctx.raw) || 0;
                     const pct = ((valor / totalGeneral) * 100).toFixed(1);
-                    return ` ${ctx.label}: ${valor} und (${pct}%)`;
+                    const nota = usandoFallbackCatalogo ? " (desde catálogo)" : "";
+                    return ` ${ctx.label}: ${valor} und (${pct}%)${nota}`;
                   },
                   afterLabel: (ctx) => {
                     if (!hayStock) return [];
@@ -209,6 +233,7 @@
           },
           options: {
             responsive: true,
+            maintainAspectRatio: false,
             scales: {
               y: {
                 beginAtZero: true,
@@ -236,6 +261,7 @@
     }
   });
 </script>
+
 
 </body>
 </html>
