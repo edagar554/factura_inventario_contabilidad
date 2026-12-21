@@ -77,39 +77,62 @@ function cargarMateriales() {
   const selectVenta  = document.getElementById("materialVenta");
   if (!selectCompra || !selectVenta) return;
 
-  selectCompra.innerHTML = '<option value="">Seleccione material</option>';
-  selectVenta.innerHTML  = '<option value="">Seleccione material</option>';
+  const valorPrevioCompra = selectCompra.value;
+  const valorPrevioVenta  = selectVenta.value;
 
-  Object.keys(materiales).forEach(nombre => {
-    const optionC = document.createElement("option");
-    optionC.value = nombre;
-    optionC.textContent = nombre;
-    selectCompra.appendChild(optionC);
+  const nombres = Object.keys(materiales || {});
 
-    const optionV = document.createElement("option");
-    optionV.value = nombre;
-    optionV.textContent = nombre;
-    selectVenta.appendChild(optionV);
-  });
+  const construirOpciones = (valorPrevio) => {
+    const frag = document.createDocumentFragment();
+
+    const optDefault = document.createElement("option");
+    optDefault.value = "";
+    optDefault.textContent = "Seleccione material";
+    frag.appendChild(optDefault);
+
+    nombres.forEach((nombre) => {
+      const opt = document.createElement("option");
+      opt.value = nombre;
+      opt.textContent = nombre;
+      frag.appendChild(opt);
+    });
+
+    return { frag, restaurar: nombres.includes(valorPrevio) ? valorPrevio : "" };
+  };
+
+  const compra = construirOpciones(valorPrevioCompra);
+  selectCompra.replaceChildren(compra.frag);
+  selectCompra.value = compra.restaurar;
+
+  const venta = construirOpciones(valorPrevioVenta);
+  selectVenta.replaceChildren(venta.frag);
+  selectVenta.value = venta.restaurar;
 }
 // ===== FIN cargarMateriales =====
+
 
 
 function setupEventosSelects() {
   const selCompra = document.getElementById("materialCompra");
   const selVenta  = document.getElementById("materialVenta");
 
-  if (selCompra) {
+  if (selCompra && !selCompra.dataset.boundChange) {
+    selCompra.dataset.boundChange = "true";
     selCompra.addEventListener("change", () => {
-      document.getElementById("kilosCompra").value = "";
-      document.getElementById("precioCompra").value = "";
+      const kilos = document.getElementById("kilosCompra");
+      const precio = document.getElementById("precioCompra");
+      if (kilos) kilos.value = "";
+      if (precio) precio.value = "";
     });
   }
 
-  if (selVenta) {
+  if (selVenta && !selVenta.dataset.boundChange) {
+    selVenta.dataset.boundChange = "true";
     selVenta.addEventListener("change", () => {
-      document.getElementById("kilosVenta").value = "";
-      document.getElementById("precioVenta").value = "";
+      const kilos = document.getElementById("kilosVenta");
+      const precio = document.getElementById("precioVenta");
+      if (kilos) kilos.value = "";
+      if (precio) precio.value = "";
     });
   }
 }
@@ -124,8 +147,9 @@ function registrarSaldoInicial() {
   const input = document.getElementById("saldoInicialInput");
   if (!input) return;
 
-  const valor = Number(input.value);
-  if (isNaN(valor) || valor < 0) {
+  const raw = input.value.trim();
+  const valor = Number(raw);
+  if (raw === "" || !Number.isFinite(valor) || valor < 0) {
     alert("Ingresa un monto válido.");
     return;
   }
@@ -134,12 +158,16 @@ function registrarSaldoInicial() {
   saldoCaja = valor;
   cajaCerrada = false;
 
+  localStorage.setItem("cajaCerrada", "false");
+
   guardarEnStorage();
   actualizarTodo();
-  actualizarGraficaContabilidad();
+  if (typeof actualizarGraficaContabilidad === "function") {
+    actualizarGraficaContabilidad();
+  }
 
   input.value = "";
-  alert("Caja abierta con: $" + valor.toLocaleString());
+  alert(`Caja abierta con: $${valor.toLocaleString("es-CO")}`);
 }
 // ===== FIN registrarSaldoInicial =====
 
@@ -154,18 +182,31 @@ function registrarCompra() {
     return;
   }
 
-  const matName = document.getElementById("materialCompra").value;
-  const kilos   = parseFloat(document.getElementById("kilosCompra").value);
-  const precio  = parseFloat(document.getElementById("precioCompra").value);
+  const selMat = document.getElementById("materialCompra");
+  const inpKg  = document.getElementById("kilosCompra");
+  const inpPre = document.getElementById("precioCompra");
+  if (!selMat || !inpKg || !inpPre) return;
 
-  if (!matName || isNaN(kilos) || kilos <= 0 || isNaN(precio) || precio <= 0) {
+  const matName = selMat.value;
+  const kilos   = Number(inpKg.value);
+  const precio  = Number(inpPre.value);
+
+  if (!matName || !Number.isFinite(kilos) || kilos <= 0 || !Number.isFinite(precio) || precio <= 0) {
     alert("❌ Debes ingresar material, kilos y precio válidos.");
     return;
   }
 
+  if (!Array.isArray(carritoCompra) || carritoCompra.length === 0) {
+    try {
+      const backup = JSON.parse(localStorage.getItem("carritoTemporal") || "[]");
+      carritoCompra = Array.isArray(backup) ? backup : [];
+    } catch {
+      carritoCompra = [];
+    }
+  }
+
   const total = kilos * precio;
 
-  // Añadimos al carrito temporal
   carritoCompra.push({
     material: matName,
     kilos,
@@ -173,30 +214,37 @@ function registrarCompra() {
     total
   });
 
-  // Guardamos respaldo en LocalStorage
   localStorage.setItem("carritoTemporal", JSON.stringify(carritoCompra));
 
-  // Refrescamos la tablita de "Recibo de Compra Actual"
-  actualizarVistaTemporal();
+  if (typeof actualizarVistaTemporal === "function") {
+    actualizarVistaTemporal();
+  }
 
-  // Limpiamos los campos para el siguiente material
-  document.getElementById("kilosCompra").value = "";
-  document.getElementById("precioCompra").value = "";
-  document.getElementById("materialCompra").value = ""; // También limpiamos el select
+  inpKg.value = "";
+  inpPre.value = "";
+  selMat.value = "";
 
-  // ✅ El alert debe ir DENTRO de la función
-  console.log("Material agregado al recibo:", matName); 
-  // Opcional: un aviso visual más sutil que un alert para no interrumpir el flujo
+  console.log("Material agregado al recibo:", matName);
 }
 // ===== FIN registrarCompra =====
 
 
 
+
 function finalizarCompraEfectiva() {
+  if (typeof cajaCerrada !== "undefined" && cajaCerrada) {
+    alert("⚠️ Caja cerrada.");
+    return;
+  }
+
   // 0. Recuperar carrito si viene de localStorage
-  if (carritoCompra.length === 0) {
-    const backup = JSON.parse(localStorage.getItem("carritoTemporal")) || [];
-    carritoCompra = backup;
+  if (!Array.isArray(carritoCompra) || carritoCompra.length === 0) {
+    try {
+      const backup = JSON.parse(localStorage.getItem("carritoTemporal") || "[]");
+      carritoCompra = Array.isArray(backup) ? backup : [];
+    } catch {
+      carritoCompra = [];
+    }
   }
 
   if (carritoCompra.length === 0) {
@@ -204,67 +252,92 @@ function finalizarCompraEfectiva() {
     return;
   }
 
-  const totalRecibo = carritoCompra.reduce((acc, item) => acc + item.total, 0);
-  const metodo = document.getElementById("metodoPago")
-    ? document.getElementById("metodoPago").value
-    : "EFECTIVO";
-  const fechaActual = new Date().toLocaleString();
+  const totalRecibo = carritoCompra.reduce((acc, item) => acc + (Number(item?.total) || 0), 0);
+  const selectMetodo = document.getElementById("metodoPago");
+  const metodo = selectMetodo ? selectMetodo.value : "EFECTIVO";
+  const fechaActual = new Date().toLocaleString("es-CO");
 
   // 1. Validación de caja
-  if (metodo === "EFECTIVO" && totalRecibo > saldoCaja) {
-    alert(`Saldo insuficiente en caja física ($${saldoCaja.toLocaleString()})`);
+  const saldoActual = Number(saldoCaja) || 0;
+  if (metodo === "EFECTIVO" && totalRecibo > saldoActual) {
+    alert(`Saldo insuficiente en caja física ($${saldoActual.toLocaleString("es-CO")})`);
     return;
   }
 
   // 2. MOVIMIENTO DE CAJA (UNA SOLA VEZ POR RECIBO)
   if (metodo === "EFECTIVO") {
-    saldoCaja -= totalRecibo;
+    saldoCaja = saldoActual - totalRecibo;
+  } else {
+    saldoCaja = saldoActual;
   }
 
   // 3. REGISTRO DETALLADO POR MATERIAL (INVENTARIO + HISTORIAL)
-  carritoCompra.forEach(item => {
-    if (!materiales[item.material]) {
-      materiales[item.material] = {
+  if (!materiales || typeof materiales !== "object") {
+    materiales = {};
+  }
+  if (!Array.isArray(historialMovimientos)) {
+    historialMovimientos = [];
+  }
+
+  carritoCompra.forEach(rawItem => {
+    const item = rawItem || {};
+    const nombreMat = item.material || "SIN MATERIAL";
+    const kilos = Number(item.kilos) || 0;
+    const precio = Number(item.precio) || 0;
+    const total = Number(item.total) || (kilos * precio);
+
+    if (!materiales[nombreMat]) {
+      materiales[nombreMat] = {
         kilos: 0,
         totalInvertido: 0,
         costoPromedio: 0
       };
     }
 
-    const mat = materiales[item.material];
-    mat.kilos += item.kilos;
-    mat.totalInvertido += item.total;
-    mat.costoPromedio = mat.totalInvertido / mat.kilos;
+    const mat = materiales[nombreMat];
+    mat.kilos = (Number(mat.kilos) || 0) + kilos;
+    mat.totalInvertido = (Number(mat.totalInvertido) || 0) + total;
+    mat.costoPromedio = mat.kilos > 0 ? mat.totalInvertido / mat.kilos : 0;
 
-    totalEgresos += item.total;
+    totalEgresos = (Number(totalEgresos) || 0) + total;
 
     historialMovimientos.push({
       fecha: fechaActual,
       tipo: "COMPRA",
-      metodo: metodo,
-      material: item.material,
-      kilos: item.kilos,
-      precio: item.precio,
-      total: item.total,
+      metodo,
+      material: nombreMat,
+      kilos,
+      precio,
+      total,
       caja: saldoCaja // caja FINAL después del recibo
     });
   });
+}
 
-  // 4. PREPARAR TICKET (UN SOLO TICKET)
+    // 4. PREPARAR TICKET (UN SOLO TICKET)
   ultimoTicket = {
     fecha: fechaActual,
     tipo: `COMPRA (${metodo})`,
-    items: [...carritoCompra],
-    total: totalRecibo
+    items: carritoCompra.map(item => ({
+      material: item?.material || "",
+      kilos: Number(item?.kilos) || 0,
+      precio: Number(item?.precio) || 0,
+      total: Number(item?.total) || 0
+    })),
+    total: Number(totalRecibo) || 0
   };
 
   // 5. LIMPIEZA FINAL
   carritoCompra = [];
   localStorage.removeItem("carritoTemporal");
 
-  if (document.getElementById("listaTemporalCompra")) {
-    document.getElementById("listaTemporalCompra").innerHTML = "";
-    document.getElementById("lblTotalTemporal").textContent = "0";
+  if (typeof actualizarVistaTemporal === "function") {
+    actualizarVistaTemporal();
+  } else {
+    const tablaTemp = document.getElementById("listaTemporalCompra");
+    const lblTemp = document.getElementById("lblTotalTemporal");
+    if (tablaTemp) tablaTemp.replaceChildren();
+    if (lblTemp) lblTemp.textContent = "0";
   }
 
   guardarEnStorage();
@@ -282,55 +355,78 @@ function finalizarCompraEfectiva() {
 // ===== FIN finalizarCompraEfectiva =====
 
 
-// ==================================================
+
 // ==================================================
 // ========== VENTAS =================================
 // ==================================================
 function registrarVenta() {
-  if (cajaCerrada) {
+  if (typeof cajaCerrada !== "undefined" && cajaCerrada) {
     alert("⚠️ Caja cerrada.");
     return;
   }
 
-  const matName = document.getElementById("materialVenta").value;
-  const kilos   = parseFloat(document.getElementById("kilosVenta").value);
-  const precio  = parseFloat(document.getElementById("precioVenta").value);
+  const selMat = document.getElementById("materialVenta");
+  const inpKg  = document.getElementById("kilosVenta");
+  const inpPre = document.getElementById("precioVenta");
+  if (!selMat || !inpKg || !inpPre) return;
 
-  if (!matName || isNaN(kilos) || kilos <= 0 || isNaN(precio) || precio <= 0) {
+  const matName = selMat.value;
+  const kilos   = Number(inpKg.value);
+  const precio  = Number(inpPre.value);
+
+  if (!matName || !Number.isFinite(kilos) || kilos <= 0 || !Number.isFinite(precio) || precio <= 0) {
     alert("Completa correctamente los datos de la venta.");
     return;
   }
 
-  const mat = materiales[matName];
-  if (!mat || kilos > mat.kilos) {
-    alert(`Stock insuficiente. Disponible: ${mat ? mat.kilos : 0} kg`);
+  const mat = materiales?.[matName];
+  const disponible = Number(mat?.kilos) || 0;
+  if (!mat || kilos > disponible) {
+    alert(`Stock insuficiente. Disponible: ${disponible.toLocaleString("es-CO")} kg`);
     return;
   }
 
-  const fecha = new Date().toLocaleString();
+  const fecha = new Date().toLocaleString("es-CO");
 
-  // 1️⃣ INGRESO POR LA VENTA
+    // 1️⃣ INGRESO POR LA VENTA
   const totalVenta = kilos * precio;
 
   // 2️⃣ COSTO REAL DE LO VENDIDO
-  const costoVenta = kilos * mat.costoPromedio;
+  const costoPromedioActual = Number(mat.costoPromedio) || 0;
+  const costoVenta = kilos * costoPromedioActual;
 
   // 3️⃣ UTILIDAD REAL
   const utilidadVenta = totalVenta - costoVenta;
 
   // 4️⃣ ACTUALIZAR INVENTARIO
-  mat.kilos -= kilos;
-  mat.totalInvertido -= costoVenta;
-  actualizarCostoPromedio(mat);
+  const kilosRestantes = (Number(mat.kilos) || 0) - kilos;
+  mat.kilos = Math.abs(kilosRestantes) < 1e-9 ? 0 : kilosRestantes;
+
+  if (mat.kilos === 0) {
+    mat.totalInvertido = 0;
+    mat.costoPromedio = 0;
+  } else {
+    const invertidoRestante = (Number(mat.totalInvertido) || 0) - costoVenta;
+    mat.totalInvertido = Math.max(0, invertidoRestante);
+    if (typeof actualizarCostoPromedio === "function") {
+      actualizarCostoPromedio(mat);
+    } else {
+      mat.costoPromedio = mat.totalInvertido / mat.kilos;
+    }
+  }
 
   // 5️⃣ ACTUALIZAR CAJA E INGRESOS
-  saldoCaja += totalVenta;
-  totalIngresos += totalVenta;
+  saldoCaja = (Number(saldoCaja) || 0) + totalVenta;
+  totalIngresos = (Number(totalIngresos) || 0) + totalVenta;
 
   // 6️⃣ ACUMULAR UTILIDAD NETA (una sola vez)
-  utilidadNeta += utilidadVenta;
+  utilidadNeta = (Number(utilidadNeta) || 0) + utilidadVenta;
 
   // 7️⃣ REGISTRO EN HISTORIAL
+  if (!Array.isArray(historialMovimientos)) {
+    historialMovimientos = [];
+  }
+
   historialMovimientos.push({
     fecha,
     tipo: "VENTA",
@@ -347,16 +443,21 @@ function registrarVenta() {
   ultimoTicket = {
     fecha,
     tipo: "VENTA",
-    items: [{ material: matName, kilos, total: totalVenta }],
+    items: [{ material: matName, kilos, precio, total: totalVenta }],
     total: totalVenta
   };
 
+  
   // 9️⃣ LIMPIEZA UI Y PERSISTENCIA
   const btnTicket = document.getElementById("btnImprimirTicket");
   if (btnTicket) btnTicket.disabled = false;
 
-  document.getElementById("kilosVenta").value = "";
-  document.getElementById("precioVenta").value = "";
+  const inpKgVenta  = document.getElementById("kilosVenta");
+  const inpPreVenta = document.getElementById("precioVenta");
+  const selMatVenta = document.getElementById("materialVenta");
+  if (inpKgVenta) inpKgVenta.value = "";
+  if (inpPreVenta) inpPreVenta.value = "";
+  if (selMatVenta) selMatVenta.value = "";
 
   guardarEnStorage();
   actualizarTodo();
@@ -370,9 +471,13 @@ function registrarVenta() {
 
 
 function cancelarCompraTemporal() {
-  if (carritoCompra.length === 0) {
-    const backup = JSON.parse(localStorage.getItem("carritoTemporal")) || [];
-    carritoCompra = backup;
+  if (!Array.isArray(carritoCompra) || carritoCompra.length === 0) {
+    try {
+      const backup = JSON.parse(localStorage.getItem("carritoTemporal") || "[]");
+      carritoCompra = Array.isArray(backup) ? backup : [];
+    } catch {
+      carritoCompra = [];
+    }
   }
 
   if (carritoCompra.length === 0) {
@@ -382,28 +487,44 @@ function cancelarCompraTemporal() {
 
   carritoCompra = [];
   localStorage.removeItem("carritoTemporal");
-  actualizarVistaTemporal();
+
+  if (typeof actualizarVistaTemporal === "function") {
+    actualizarVistaTemporal();
+  }
+
+  const btnTicket = document.getElementById("btnImprimirTicket");
+  if (btnTicket && !ultimoTicket) {
+    btnTicket.disabled = true;
+  }
+
   console.log("🗑️ Recibo temporal cancelado.");
 }
 // ===== FIN cancelarCompraTemporal =====
 
-
-  // 8️⃣ TICKET
+    // 8️⃣ TICKET
   ultimoTicket = {
     fecha,
     tipo: "VENTA",
-    items: [{ material: matName, kilos, total: totalVenta }],
+    items: [{ material: matName, kilos, precio, total: totalVenta }],
     total: totalVenta
   };
 
   // 9️⃣ LIMPIEZA UI
-  document.getElementById("btnImprimirTicket").disabled = false;
-  document.getElementById("kilosVenta").value = "";
-  document.getElementById("precioVenta").value = "";
+  const btnTicket = document.getElementById("btnImprimirTicket");
+  if (btnTicket) btnTicket.disabled = false;
+
+  const inpKgVenta  = document.getElementById("kilosVenta");
+  const inpPreVenta = document.getElementById("precioVenta");
+  const selMatVenta = document.getElementById("materialVenta");
+  if (inpKgVenta) inpKgVenta.value = "";
+  if (inpPreVenta) inpPreVenta.value = "";
+  if (selMatVenta) selMatVenta.value = "";
 
   guardarEnStorage();
   actualizarTodo();
-  actualizarGraficaContabilidad();
+  if (typeof actualizarGraficaContabilidad === "function") {
+    actualizarGraficaContabilidad();
+  }
 
   alert("✅ Venta registrada correctamente.");
 }
@@ -415,11 +536,19 @@ function cancelarCompraTemporal() {
 // ========== UTILIDADES ==============================
 // ==================================================
 function actualizarCostoPromedio(mat) {
-  if (mat.kilos > 0) {
+  if (!mat || typeof mat !== "object") return;
+
+  const kilos = Number(mat.kilos);
+  const invertido = Number(mat.totalInvertido);
+
+  if (Number.isFinite(kilos) && kilos > 0 && Number.isFinite(invertido)) {
+    mat.kilos = kilos;
+    mat.totalInvertido = Math.max(0, invertido);
     mat.costoPromedio = mat.totalInvertido / mat.kilos;
   } else {
-    mat.costoPromedio = 0;
+    mat.kilos = 0;
     mat.totalInvertido = 0;
+    mat.costoPromedio = 0;
   }
 }
 // ===== FIN actualizarCostoPromedio =====
@@ -431,33 +560,50 @@ function actualizarCostoPromedio(mat) {
 // ==================================================
 function actualizarTodo() {
   const lblSaldoInicial = document.getElementById("lblSaldoInicial");
-  const lblCaja = document.getElementById("lblCaja");
-  const lblCompras = document.getElementById("lblCompras");
-  const lblVentas = document.getElementById("lblVentas");
-  const lblUtilidad = document.getElementById("lblUtilidad");
+  const lblCaja         = document.getElementById("lblCaja");
+  const lblCompras      = document.getElementById("lblCompras");
+  const lblVentas       = document.getElementById("lblVentas");
+  const lblUtilidad     = document.getElementById("lblUtilidad");
 
-  if (lblSaldoInicial) lblSaldoInicial.textContent = saldoInicial.toLocaleString();
-  if (lblCaja) lblCaja.textContent = saldoCaja.toLocaleString();
-  if (lblCompras) lblCompras.textContent = totalEgresos.toLocaleString();
-  if (lblVentas) lblVentas.textContent = totalIngresos.toLocaleString();
+  const inicial  = Number(saldoInicial) || 0;
+  const caja     = Number(saldoCaja) || 0;
+  const compras  = Number(totalEgresos) || 0;
+  const ventas   = Number(totalIngresos) || 0;
+  const utilidad = typeof utilidadNeta === "number" && Number.isFinite(utilidadNeta)
+    ? utilidadNeta
+    : (ventas - compras);
+
+  if (lblSaldoInicial) lblSaldoInicial.textContent = inicial.toLocaleString("es-CO");
+  if (lblCaja)         lblCaja.textContent         = caja.toLocaleString("es-CO");
+  if (lblCompras)      lblCompras.textContent      = compras.toLocaleString("es-CO");
+  if (lblVentas)       lblVentas.textContent       = ventas.toLocaleString("es-CO");
 
   if (lblUtilidad) {
-    const utilidad = totalIngresos - totalEgresos;
-    lblUtilidad.textContent = utilidad.toLocaleString();
+    lblUtilidad.textContent = utilidad.toLocaleString("es-CO");
 
-    // Lógica de colores para que no te cause ruido visual
     if (utilidad < 0) {
-      lblUtilidad.style.color = "#d35400"; // Un naranja fuerte (indica que el dinero está en material)
-      lblUtilidad.title = "Dinero invertido en inventario";
+      lblUtilidad.style.color = "#d35400";
+      lblUtilidad.title = "Dinero invertido en inventario o margen negativo";
     } else if (utilidad > 0) {
-      lblUtilidad.style.color = "#27ae60"; // Verde (ganancia real)
+      lblUtilidad.style.color = "#27ae60";
+      lblUtilidad.title = "Utilidad neta acumulada";
     } else {
-      lblUtilidad.style.color = "#2c3e50"; // Negro/Gris neutro
+      lblUtilidad.style.color = "#2c3e50";
+      lblUtilidad.title = "Punto de equilibrio";
     }
   }
 
-  actualizarInventario();
-  actualizarHistorial?.();
+  if (typeof actualizarInventario === "function") actualizarInventario();
+  if (typeof actualizarHistorial === "function") actualizarHistorial();
+}
+
+
+    if (typeof actualizarInventario === "function") {
+    actualizarInventario();
+  }
+  if (typeof actualizarHistorial === "function") {
+    actualizarHistorial();
+  }
 }
 // ===== FIN actualizarTodo =====
 
@@ -467,8 +613,11 @@ function actualizarInventario() {
   if (!tabla) return;
 
   const fragmento = document.createDocumentFragment();
+  const entradas = materiales && typeof materiales === "object"
+    ? Object.entries(materiales)
+    : [];
 
-  Object.entries(materiales || {}).forEach(([nombre, rawMat]) => {
+  entradas.forEach(([nombre, rawMat]) => {
     const mat = rawMat || {};
     const kilos = Number(mat.kilos) || 0;
     const costoPromedio = Number(mat.costoPromedio) || 0;
@@ -477,16 +626,16 @@ function actualizarInventario() {
     const fila = document.createElement("tr");
 
     const tdNombre = document.createElement("td");
-    tdNombre.textContent = nombre;
+    tdNombre.textContent = String(nombre);
 
     const tdKilos = document.createElement("td");
-    tdKilos.textContent = `${kilos.toFixed(2)} kg`;
+    tdKilos.textContent = `${kilos.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg`;
 
     const tdCosto = document.createElement("td");
-    tdCosto.textContent = `$${costoPromedio.toFixed(2)}`;
+    tdCosto.textContent = `$${costoPromedio.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
     const tdTotal = document.createElement("td");
-    tdTotal.textContent = `$${totalInvertido.toLocaleString("es-CO")}`;
+    tdTotal.textContent = `$${totalInvertido.toLocaleString("es-CO", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
     fila.append(tdNombre, tdKilos, tdCosto, tdTotal);
     fragmento.appendChild(fila);
@@ -494,12 +643,10 @@ function actualizarInventario() {
 
   tabla.replaceChildren(fragmento);
 }
-// ===== FIN actualizarInventario====
+// ===== FIN actualizarInventario =====
 
 
-
-
-/// ==================================================
+// ==================================================
 // ========== GRÁFICA ================================
 // ==================================================
 function actualizarGraficaContabilidad() {
@@ -509,7 +656,7 @@ function actualizarGraficaContabilidad() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  if (graficaContabilidad && typeof graficaContabilidad.destroy === "function") {
+  if (typeof graficaContabilidad !== "undefined" && graficaContabilidad && typeof graficaContabilidad.destroy === "function") {
     graficaContabilidad.destroy();
   }
 
@@ -538,19 +685,31 @@ function actualizarGraficaContabilidad() {
       responsive: true,
       scales: {
         y: {
-          beginAtZero: true
+          beginAtZero: true,
+          ticks: {
+            callback: (value) => `$${Number(value).toLocaleString("es-CO")}`
+          }
         }
       },
       plugins: {
         title: {
           display: true,
           text: "Flujo de Mercancía: Compras vs Ventas"
+        },
+        tooltip: {
+          callbacks: {
+            label: (context) => {
+              const val = Number(context.parsed?.y) || 0;
+              return `${context.dataset.label}: $${val.toLocaleString("es-CO")}`;
+            }
+          }
         }
       }
     }
   });
 }
 // ===== FIN actualizarGraficaContabilidad =====
+
 
 // ==================================================
 // ========== RECIBO TEMPORAL =======================
@@ -563,7 +722,7 @@ function actualizarVistaTemporal() {
   const fragmento = document.createDocumentFragment();
   let total = 0;
 
-  (carritoCompra || []).forEach(item => {
+  (Array.isArray(carritoCompra) ? carritoCompra : []).forEach(item => {
     const subtotal = Number(item?.total) || 0;
     const kilos = Number(item?.kilos) || 0;
     total += subtotal;
@@ -571,10 +730,10 @@ function actualizarVistaTemporal() {
     const fila = document.createElement("tr");
 
     const tdMaterial = document.createElement("td");
-    tdMaterial.textContent = item?.material || "";
+    tdMaterial.textContent = String(item?.material || "");
 
     const tdKilos = document.createElement("td");
-    tdKilos.textContent = `${kilos}`;
+    tdKilos.textContent = `${kilos.toLocaleString("es-CO", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} kg`;
 
     const tdTotal = document.createElement("td");
     tdTotal.textContent = `$${subtotal.toLocaleString("es-CO")}`;
@@ -596,6 +755,7 @@ function actualizarVistaTemporal() {
 
 
 
+
 // ==================================================
 // ========== HISTORIAL DE MOVIMIENTOS ================
 // ==================================================
@@ -604,23 +764,27 @@ function actualizarHistorial() {
   if (!tabla) return;
 
   const fragmento = document.createDocumentFragment();
+  const lista = Array.isArray(historialMovimientos) ? historialMovimientos : [];
 
   // Mostramos lo más reciente arriba para que no tengas que bajar toda la página
-  [...(historialMovimientos || [])].reverse().forEach(mov => {
+  [...lista].reverse().forEach(mov => {
     const item = mov || {};
-    const tipo = item.tipo || "";
+    const tipo = String(item.tipo || "");
     const iconoTipo = tipo === "COMPRA" ? "🔴" : tipo === "VENTA" ? "🟢" : "🔒";
 
     const kilos = Number(item.kilos) || 0;
     const total = Number(item.total) || 0;
-    const precioTexto = typeof item.precio === "number"
-      ? `$${item.precio.toLocaleString("es-CO")}`
-      : (item.precio || "---");
+
+    const precioNum = Number(item.precio);
+    const tienePrecioNum = item.precio !== "" && item.precio !== null && item.precio !== undefined && Number.isFinite(precioNum);
+    const precioTexto = tienePrecioNum
+      ? `$${precioNum.toLocaleString("es-CO")}`
+      : (item.precio ? String(item.precio) : "---");
 
     const fila = document.createElement("tr");
 
     const tdFecha = document.createElement("td");
-    tdFecha.textContent = item.fecha || "";
+    tdFecha.textContent = String(item.fecha || "");
 
     const tdTipo = document.createElement("td");
     const strongTipo = document.createElement("strong");
@@ -628,13 +792,13 @@ function actualizarHistorial() {
     tdTipo.appendChild(strongTipo);
 
     const tdMetodo = document.createElement("td");
-    tdMetodo.textContent = item.metodo || "EFECTIVO";
+    tdMetodo.textContent = String(item.metodo || "EFECTIVO");
 
     const tdMaterial = document.createElement("td");
-    tdMaterial.textContent = item.material || "";
+    tdMaterial.textContent = String(item.material || "");
 
     const tdKilos = document.createElement("td");
-    tdKilos.textContent = `${kilos.toFixed(2)} kg`;
+    tdKilos.textContent = `${kilos.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg`;
 
     const tdPrecio = document.createElement("td");
     tdPrecio.textContent = precioTexto;
@@ -651,11 +815,22 @@ function actualizarHistorial() {
 // ===== FIN actualizarHistorial =====
 
 
-// ==================================================
+
+/// ==================================================
 // ========== FUNCIÓN DE IMPRESIÓN ===================
 // ==================================================
 function imprimirTicket() {
-  if (!ultimoTicket) {
+  let ticket = ultimoTicket;
+  if (!ticket) {
+    try {
+      const saved = JSON.parse(localStorage.getItem("ultimoTicket") || "null");
+      if (saved && typeof saved === "object") ticket = saved;
+    } catch {
+      ticket = null;
+    }
+  }
+
+  if (!ticket) {
     alert("No hay ningún ticket reciente.");
     return;
   }
@@ -672,25 +847,27 @@ function imprimirTicket() {
   const items = document.getElementById("t-items");
   const vTotal = document.getElementById("t-valor-total");
 
-  const totalTicket = Number(ultimoTicket.total) || 0;
+  const totalTicket = Number(ticket.total) || 0;
 
-  if (f) f.textContent = ultimoTicket.fecha || "";
-  if (t) t.textContent = ultimoTicket.tipo || "";
+  if (f) f.textContent = String(ticket.fecha || "");
+  if (t) t.textContent = String(ticket.tipo || "");
   if (vTotal) vTotal.textContent = `$${totalTicket.toLocaleString("es-CO")}`;
 
   if (items) {
     const fragmento = document.createDocumentFragment();
-    (ultimoTicket.items || []).forEach(item => {
+    (Array.isArray(ticket.items) ? ticket.items : []).forEach(item => {
       const fila = document.createElement("tr");
 
       const tdMat = document.createElement("td");
-      tdMat.textContent = item?.material || "";
+      tdMat.textContent = String(item?.material || "");
 
       const tdKg = document.createElement("td");
-      tdKg.textContent = `${Number(item?.kilos) || 0} kg`;
+      const kilos = Number(item?.kilos) || 0;
+      tdKg.textContent = `${kilos.toLocaleString("es-CO", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} kg`;
 
       const tdTot = document.createElement("td");
-      tdTot.textContent = `$${(Number(item?.total) || 0).toLocaleString("es-CO")}`;
+      const subtotal = Number(item?.total) || 0;
+      tdTot.textContent = `$${subtotal.toLocaleString("es-CO")}`;
 
       fila.append(tdMat, tdKg, tdTot);
       fragmento.appendChild(fila);
@@ -731,24 +908,24 @@ function imprimirTicket() {
   `);
   ventana.document.close();
 
+  let yaImprimio = false;
+  let fallbackTimer = null;
+
   const lanzarImpresion = () => {
+    if (yaImprimio || ventana.closed) return;
+    yaImprimio = true;
+    if (fallbackTimer) clearTimeout(fallbackTimer);
+
     ventana.focus();
     ventana.print();
     ventana.close();
   };
 
   ventana.addEventListener("load", () => setTimeout(lanzarImpresion, 150), { once: true });
-  setTimeout(() => {
-    if (!ventana.closed) lanzarImpresion();
-  }, 1200);
+  fallbackTimer = setTimeout(lanzarImpresion, 1200);
 }
-// ===== FIN imprimir ticket =====
+// ===== FIN imprimirTicket =====
 
-// ... (Funciones anteriores de impresión)
-
-
-// ========== EXPORTACIÓN A EXCEL ====================
-// ==================================================
 // ==================================================
 // ========== EXPORTACIÓN A EXCEL ====================
 // ==================================================
@@ -764,35 +941,48 @@ function exportarExcel() {
     return;
   }
 
-  const dataMovimientos = movimientos.map(mov => ({
-    Fecha: mov?.fecha || "",
-    Tipo: mov?.tipo || "",
-    Metodo: mov?.metodo || "EFECTIVO",
-    Material: mov?.material || "",
-    Kilos: Number(mov?.kilos) || 0,
-    Precio: typeof mov?.precio === "number" ? mov.precio : (mov?.precio ?? ""),
-    Total: Number(mov?.total) || 0,
-    Utilidad: typeof mov?.utilidad === "number" ? mov.utilidad : "",
-    Caja: Number(mov?.caja) || 0
-  }));
+  const parseNumeroOpcional = (val) => {
+    if (val === "" || val === null || val === undefined) return "";
+    const num = Number(val);
+    return Number.isFinite(num) ? num : String(val);
+  };
 
-  const ws_movimientos = XLSX.utils.json_to_sheet(dataMovimientos);
+  const dataMovimientos = movimientos.map(mov => {
+    const item = mov || {};
+    return {
+      Fecha: String(item.fecha || ""),
+      Tipo: String(item.tipo || ""),
+      Metodo: String(item.metodo || "EFECTIVO"),
+      Material: String(item.material || ""),
+      Kilos: Number(item.kilos) || 0,
+      Precio: parseNumeroOpcional(item.precio),
+      Total: Number(item.total) || 0,
+      Utilidad: parseNumeroOpcional(item.utilidad),
+      Caja: Number(item.caja) || 0
+    };
+  });
 
-  const dataInventario = Object.entries(materiales || {}).map(([nombre, rawMat]) => {
+  const wsMovimientos = XLSX.utils.json_to_sheet(dataMovimientos);
+
+  const entradasInventario = materiales && typeof materiales === "object"
+    ? Object.entries(materiales)
+    : [];
+
+  const dataInventario = entradasInventario.map(([nombre, rawMat]) => {
     const mat = rawMat || {};
     return {
-      Material: nombre,
+      Material: String(nombre),
       Kilos: Number((Number(mat.kilos) || 0).toFixed(2)),
       "Costo Promedio": Number((Number(mat.costoPromedio) || 0).toFixed(2)),
       "Total Invertido": Number(mat.totalInvertido) || 0
     };
   });
 
-  const ws_inventario = XLSX.utils.json_to_sheet(dataInventario);
+  const wsInventario = XLSX.utils.json_to_sheet(dataInventario);
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws_movimientos, "Historial");
-  XLSX.utils.book_append_sheet(wb, ws_inventario, "Inventario Actual");
+  XLSX.utils.book_append_sheet(wb, wsMovimientos, "Historial");
+  XLSX.utils.book_append_sheet(wb, wsInventario, "Inventario Actual");
 
   const fechaArchivo = new Date().toLocaleDateString("es-CO").replace(/[\/\\]/g, "-");
   const nombreArchivo = `Reporte_Reciclaje_${fechaArchivo}.xlsx`;
@@ -804,22 +994,22 @@ function exportarExcel() {
 // ========== CIERRE DE CAJA =========================
 // ==================================================
 function cerrarCaja() {
-  if (cajaCerrada) {
+  if (typeof cajaCerrada !== "undefined" && cajaCerrada) {
     alert("⚠️ La caja ya está cerrada.");
     return;
-  }
-
-  // 1. Exportación automática (incluye el historial actual antes de reiniciar)
-  if (typeof exportarExcel === "function") {
-    exportarExcel();
   }
 
   const fecha = new Date().toLocaleString("es-CO");
   const ingresos = Number(totalIngresos) || 0;
   const egresos = Number(totalEgresos) || 0;
   const ganancia = ingresos - egresos;
+  const cajaFinal = Number(saldoCaja) || 0;
 
-  // 2. Registramos el cierre en el historial antes de limpiar
+  if (!Array.isArray(historialMovimientos)) {
+    historialMovimientos = [];
+  }
+
+  // 1. Registramos el cierre en el historial antes de exportar/limpiar
   const registroCierre = {
     fecha,
     tipo: "CIERRE CAJA",
@@ -828,17 +1018,28 @@ function cerrarCaja() {
     kilos: 0,
     precio: 0,
     total: ganancia,
-    caja: Number(saldoCaja) || 0
+    caja: cajaFinal
   };
 
   historialMovimientos.push(registroCierre);
 
-  // Respaldo opcional de cierres para no perder el histórico al limpiar el turno
-  const cierresPrevios = JSON.parse(localStorage.getItem("historialCierres") || "[]");
+  // 2. Exportación automática (incluye el cierre del turno)
+  if (typeof exportarExcel === "function") {
+    exportarExcel();
+  }
+
+  // 3. Respaldo histórico de cierres con parseo seguro
+  let cierresPrevios = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem("historialCierres") || "[]");
+    cierresPrevios = Array.isArray(raw) ? raw : [];
+  } catch {
+    cierresPrevios = [];
+  }
   cierresPrevios.push(registroCierre);
   localStorage.setItem("historialCierres", JSON.stringify(cierresPrevios));
 
-  // 3. Reinicio de contadores diarios para el nuevo turno
+  // 4. Reinicio de contadores diarios para el nuevo turno (se conserva inventario y caja)
   totalIngresos = 0;
   totalEgresos = 0;
   utilidadNeta = 0;
@@ -848,24 +1049,28 @@ function cerrarCaja() {
   localStorage.setItem("cajaCerrada", "true");
   localStorage.setItem("utilidadNeta", "0");
 
-  // 4. Guardar cambios y refrescar pantalla
-  guardarEnStorage();
-  actualizarTodo();
+  // 5. Guardar cambios y refrescar pantalla
+  if (typeof guardarEnStorage === "function") {
+    guardarEnStorage();
+  }
+  if (typeof actualizarTodo === "function") {
+    actualizarTodo();
+  }
   if (typeof actualizarGraficaContabilidad === "function") {
     actualizarGraficaContabilidad();
   }
 
   alert(
     `🔒 Caja cerrada correctamente\n\n` +
-    `Saldo final en caja: $${(Number(saldoCaja) || 0).toLocaleString("es-CO")}\n` +
+    `Saldo final en caja: $${cajaFinal.toLocaleString("es-CO")}\n` +
     `Utilidad de este turno: $${ganancia.toLocaleString("es-CO")}\n\n` +
     `✅ Los contadores se han reiniciado.`
   );
 }
+// ===== FIN cerrarCaja =====
 
 
-
-    // 3. REINICIO DE CONTADORES DIARIOS
+     // 3. REINICIO DE CONTADORES DIARIOS
   // Esto hace que Ventas, Compras y Utilidad queden en 0 en el panel
   totalIngresos = 0;
   totalEgresos = 0;
@@ -877,8 +1082,12 @@ function cerrarCaja() {
   localStorage.setItem("utilidadNeta", "0");
 
   // 4. Guardar cambios y refrescar pantalla
-  guardarEnStorage();
-  actualizarTodo();
+  if (typeof guardarEnStorage === "function") {
+    guardarEnStorage();
+  }
+  if (typeof actualizarTodo === "function") {
+    actualizarTodo();
+  }
   if (typeof actualizarGraficaContabilidad === "function") {
     actualizarGraficaContabilidad();
   }
@@ -890,8 +1099,7 @@ function cerrarCaja() {
     `✅ Los contadores se han reiniciado.`
   );
 }
-// ===== FIN cerrar caja =====
-
+// ===== FIN cerrarCaja =====
 
 
 // ==================================================
@@ -907,17 +1115,24 @@ function parseJSONSeguro(clave, valorPorDefecto) {
   }
 }
 
+function leerNumeroStorage(clave, respaldo = 0) {
+  const raw = localStorage.getItem(clave);
+  if (raw === null || raw === "") return respaldo;
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : respaldo;
+}
+
 function cargarEstadoDesdeStorage() {
   const invGuardado = parseJSONSeguro("materialesGuardados", null);
-  if (invGuardado && typeof invGuardado === "object") {
-    materiales = { ...materiales, ...invGuardado };
+  if (invGuardado && typeof invGuardado === "object" && !Array.isArray(invGuardado)) {
+    materiales = { ...(materiales || {}), ...invGuardado };
   }
 
-  saldoInicial  = Number(localStorage.getItem("saldoInicial")) || 0;
-  saldoCaja     = Number(localStorage.getItem("saldoCaja")) || saldoInicial;
-  totalIngresos = Number(localStorage.getItem("totalIngresos")) || 0;
-  totalEgresos  = Number(localStorage.getItem("totalEgresos")) || 0;
-  utilidadNeta  = Number(localStorage.getItem("utilidadNeta")) || 0;
+  saldoInicial  = leerNumeroStorage("saldoInicial", 0);
+  saldoCaja     = leerNumeroStorage("saldoCaja", saldoInicial);
+  totalIngresos = leerNumeroStorage("totalIngresos", 0);
+  totalEgresos  = leerNumeroStorage("totalEgresos", 0);
+  utilidadNeta  = leerNumeroStorage("utilidadNeta", 0);
   cajaCerrada   = localStorage.getItem("cajaCerrada") === "true";
 
   const hist = parseJSONSeguro("historial", null);
@@ -933,18 +1148,25 @@ function cargarEstadoDesdeStorage() {
 window.onload = function () {
   // === CARGA Y VALIDACIÓN DE LICENCIA ===
   const fv = localStorage.getItem("fechaVencimiento");
-  if (fv) fechaVencimiento = new Date(fv);
-  validarLicencia();
+  if (fv) {
+    const parsedDate = new Date(fv);
+    if (!Number.isNaN(parsedDate.getTime())) {
+      fechaVencimiento = parsedDate;
+    }
+  }
+  if (typeof validarLicencia === "function") {
+    validarLicencia();
+  }
 
   // === CARGA DE DATOS ===
   cargarEstadoDesdeStorage();
 
   // === INICIALIZACIÓN ===
-  cargarMateriales();
-  setupEventosSelects();
-  actualizarTodo();
-  actualizarVistaTemporal?.();
-  actualizarGraficaContabilidad?.();
+  if (typeof cargarMateriales === "function") cargarMateriales();
+  if (typeof setupEventosSelects === "function") setupEventosSelects();
+  if (typeof actualizarTodo === "function") actualizarTodo();
+  if (typeof actualizarVistaTemporal === "function") actualizarVistaTemporal();
+  if (typeof actualizarGraficaContabilidad === "function") actualizarGraficaContabilidad();
 
   // === EVENTO BOTÓN CERRAR CAJA ===
   const btnCerrar = document.getElementById("btnCerrarCaja");
@@ -967,15 +1189,13 @@ window.onload = function () {
       "carritoTemporal"
     ];
 
-    if (!clavesRelevantes.includes(e.key)) return;
+    if (e.key && !clavesRelevantes.includes(e.key)) return;
 
     cargarEstadoDesdeStorage();
-    actualizarTodo();
-    actualizarVistaTemporal?.();
-    actualizarGraficaContabilidad?.();
+    if (typeof actualizarTodo === "function") actualizarTodo();
+    if (typeof actualizarVistaTemporal === "function") actualizarVistaTemporal();
+    if (typeof actualizarGraficaContabilidad === "function") actualizarGraficaContabilidad();
   });
 
   console.log("✅ Sistema listo.");
 };
-
-
