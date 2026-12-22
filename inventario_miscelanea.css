@@ -14,18 +14,27 @@
   --radius: 12px;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   background-color: var(--bg-main);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text-main);
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
 }
 
 /* Contenedor principal de la vista de inventario */
 .inventario-container {
   padding: 2rem;
   max-width: 1400px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -59,7 +68,8 @@ body {
   flex-wrap: wrap;
 }
 
-.input-search, .select-filter {
+.input-search,
+.select-filter {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 8px;
@@ -67,27 +77,29 @@ body {
   font-size: 0.95rem;
   color: var(--text-main);
   outline: none;
+  min-width: 0;
   transition: border-color 0.3s;
 }
 
 .input-search {
-  flex: 1;
-  min-width: 250px;
+  flex: 1 1 250px;
 }
 
-.input-search:focus, .select-filter:focus {
+.input-search:focus,
+.select-filter:focus {
   border-color: var(--accent-green);
 }
 
 /* 🔹 TARJETAS DE RESUMEN RÁPIDO (En 3 columnas horizontales exactas) */
 .inventario-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
 
 .stat-card {
+  min-width: 0;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
@@ -111,6 +123,7 @@ body {
   color: var(--text-main);
   font-size: 2.2rem;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .stat-value.warning {
@@ -119,10 +132,12 @@ body {
 
 /* Tabla de Productos */
 .table-container {
+  width: 100%;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
@@ -207,6 +222,8 @@ body {
   padding: 2rem;
   max-width: 500px;
   width: 90%;
+  max-height: 90dvh;
+  overflow-y: auto;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
 }
 
@@ -225,6 +242,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  min-width: 0;
 }
 
 .form-group label {
@@ -240,6 +258,8 @@ body {
   font-size: 1rem;
   color: var(--text-main);
   outline: none;
+  width: 100%;
+  min-width: 0;
 }
 
 .form-group input:focus {
@@ -248,7 +268,7 @@ body {
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -256,14 +276,71 @@ body {
   display: flex;
   justify-content: flex-end;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
-/* Responsividad para pantallas pequeñas */
-@media (max-width: 768px) {
-  .inventario-stats {
-    grid-template-columns: 1fr;
+/* Responsividad para tablets y pantallas pequeñas */
+@media (max-width: 1024px) {
+  .inventario-container {
+    padding: 1.25rem;
   }
+}
+
+@media (max-width: 768px) {
+  .inventario-container {
+    padding: 1rem;
+  }
+
+  .inventario-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .inventario-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .inventario-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat-card {
+    padding: 1.15rem;
+  }
+
+  .stat-value {
+    font-size: 1.75rem;
+  }
+
+  .input-search,
+  .select-filter {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .tabla-inventario th,
+  .tabla-inventario td {
+    padding: 0.75rem;
+    font-size: 0.85rem;
+  }
+
   .form-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modal-inventario {
+    padding: 1.25rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 0.65rem;
+  }
+
+  .modal-actions .btn-primary,
+  .modal-actions .btn-secondary {
+    width: 100%;
   }
 }

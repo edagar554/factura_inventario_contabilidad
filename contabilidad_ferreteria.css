@@ -14,6 +14,17 @@
   --radius: 12px;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   background-color: var(--bg-main);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -41,7 +52,7 @@ body {
 
 .contabilidad-header h2 {
   color: var(--text-main);
-  font-size: 1.8rem;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
   font-weight: 700;
   margin: 0;
 }
@@ -49,6 +60,7 @@ body {
 .contabilidad-header p {
   color: var(--text-muted);
   margin: 0.25rem 0 0 0;
+  font-size: 0.95rem;
 }
 
 .contabilidad-actions {
@@ -61,7 +73,7 @@ body {
 /* Tarjetas de Resumen Financiero (3 Columnas) */
 .contabilidad-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
@@ -75,6 +87,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
 }
 
 .stat-title {
@@ -88,8 +101,9 @@ body {
 
 .stat-value {
   color: var(--text-main);
-  font-size: 2.2rem;
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .stat-value.ingreso {
@@ -111,6 +125,7 @@ body {
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
@@ -226,12 +241,49 @@ body {
   background: #cbd5e1;
 }
 
-/* Responsividad para móviles */
-@media (max-width: 768px) {
+/* Responsividad para tablets y móviles */
+@media (max-width: 1024px) {
   .contabilidad-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 768px) {
   .contabilidad-container {
     padding: 1rem;
+  }
+
+  .contabilidad-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .contabilidad-stats {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat-card {
+    padding: 1.15rem;
+  }
+
+  .tabla-contabilidad th,
+  .tabla-contabilidad td {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .contabilidad-actions {
+    width: 100%;
+  }
+
+  .contabilidad-actions .btn-primary,
+  .contabilidad-actions .btn-secondary,
+  .contabilidad-actions .btn-grafico,
+  .contabilidad-actions .btn-dashboard {
+    flex: 1 1 calc(50% - 0.35rem);
+    min-width: 130px;
   }
 }

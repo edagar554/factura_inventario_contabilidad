@@ -27,10 +27,13 @@ body {
     color: var(--text-main);
     line-height: 1.5;
     padding-bottom: 60px;
+    overflow-x: hidden;
 }
 
 .container {
     max-width: 1280px;
+    width: 100%;
+    min-width: 0;
     margin: 0 auto;
     padding: 0 20px;
 }
@@ -44,7 +47,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
 }
 
 .header-wrapper {
@@ -60,6 +63,7 @@ body {
     display: flex;
     align-items: center;
     gap: 14px;
+    min-width: 0;
 }
 
 .brand-logo {
@@ -68,6 +72,7 @@ body {
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--primary);
+    flex-shrink: 0;
 }
 
 .brand-title {
@@ -90,6 +95,7 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
 }
 
 /* =========================================================
@@ -126,6 +132,7 @@ body {
 }
 
 .kpi-card {
+    min-width: 0;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     padding: 22px;
@@ -152,6 +159,7 @@ body {
 .kpi-card strong {
     font-size: 1.6rem;
     font-weight: 800;
+    overflow-wrap: anywhere;
 }
 
 .kpi-blue strong { color: #00448D; }
@@ -163,6 +171,7 @@ body {
    CONTENEDORES Y TABLAS DE INVENTARIO
    ========================================================= */
 .card-box {
+    min-width: 0;
     background: var(--bg-card);
     border-radius: var(--radius);
     border: 1px solid var(--border-color);
@@ -182,7 +191,9 @@ body {
 }
 
 .table-responsive {
+    width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border-radius: 8px;
     border: 1px solid var(--border-color);
 }
@@ -195,7 +206,8 @@ body {
     white-space: nowrap;
 }
 
-.saas-table th, .saas-table td {
+.saas-table th,
+.saas-table td {
     padding: 14px 18px;
     border-bottom: 1px solid var(--border-color);
     vertical-align: middle;
@@ -226,6 +238,7 @@ body {
    ========================================================= */
 .input-field {
     width: 100%;
+    min-width: 0;
     padding: 10px 12px;
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
@@ -244,11 +257,12 @@ body {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    min-width: 0;
 }
 
 .form-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
@@ -331,7 +345,7 @@ body {
     border-radius: 12px;
     padding: 25px;
     position: relative;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     max-height: 90vh;
     overflow-y: auto;
 }
@@ -345,4 +359,93 @@ body {
     font-size: 1.1rem;
     cursor: pointer;
     color: var(--text-muted);
+}
+
+/* =========================================================
+   RESPONSIVE — TABLETS Y MÓVILES
+   ========================================================= */
+@media (max-width: 1024px) {
+    .kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding-bottom: 40px;
+    }
+
+    .container {
+        padding: 0 14px;
+    }
+
+    .header-wrapper {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .brand-area {
+        gap: 10px;
+    }
+
+    .brand-logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .brand-title {
+        font-size: 1.05rem;
+    }
+
+    .module-top-bar {
+        margin: 18px 0 16px 0;
+        gap: 10px;
+    }
+
+    .module-top-bar h2 {
+        font-size: 1.25rem;
+    }
+
+    .kpi-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .kpi-card {
+        padding: 16px;
+    }
+
+    .kpi-card:hover {
+        transform: none;
+    }
+
+    .kpi-card strong {
+        font-size: 1.35rem;
+    }
+
+    .card-box {
+        padding: 16px;
+    }
+
+    .mt-20 {
+        margin-top: 16px;
+    }
+
+    .saas-table th,
+    .saas-table td {
+        padding: 10px 12px;
+        font-size: 0.84rem;
+    }
+
+    .form-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .modal-card {
+        padding: 18px;
+        max-height: 92dvh;
+    }
 }

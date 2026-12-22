@@ -1002,3 +1002,31 @@ select:disabled {
   opacity: 0.75;
 }
 
+/* Parche puntual sobre tu bloque actual */
+.contador-tabla-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 760px) {
+  .contador-sidebar {
+    z-index: 1000;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.55);
+  }
+}
+
+@media (max-width: 460px) {
+  .filtro-campo input,
+  .filtro-campo select,
+  .empresa-derecha select {
+    font-size: 16px;
+  }
+}
+
+/* Mantiene tu estilo de select pero respeta el tema oscuro del portal */
+.empresa-derecha select,
+.filtro-campo select {
+  background-color: #111820;
+  color: var(--texto);
+  border-color: var(--borde);
+}
+

@@ -371,3 +371,79 @@ body, button, input, select {
     font-size: 11px;
   }
 }
+
+/* ==========================================
+   RESPONSIVE - MÓDULO DE FACTURACIÓN / POS
+   ========================================== */
+
+@media (max-width: 900px) {
+  .pos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .productos-grid {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
+  .pos-cart,
+  .ticket-container,
+  .cart-panel {
+    height: auto;
+    max-height: none;
+  }
+
+  .cart-items-container {
+    min-height: 140px;
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pos-container {
+    padding: 12px;
+  }
+
+  .pos-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+
+  .pos-actions-top {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .pos-actions-top .btn-secondary {
+    flex: 1 1 auto;
+  }
+
+  .productos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .producto-card,
+  .pos-cart,
+  .ticket-container,
+  .cart-panel {
+    padding: 14px;
+  }
+
+  .input-search {
+    font-size: 16px;
+  }
+
+  .cart-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cart-item-controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

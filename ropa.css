@@ -546,3 +546,146 @@ body {
     color: #ffffff;
     transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   RESPONSIVE - MÓDULO OSCURO SAAS
+   ========================================================================== */
+
+/* Tablets y pantallas medianas (<= 1024px) */
+@media (max-width: 1024px) {
+  .big-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+/* Móviles y pantallas pequeñas (<= 768px) */
+@media (max-width: 768px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: 32px;
+  }
+
+  .container {
+    padding: 0 12px;
+  }
+
+  /* Header y navegación compacta */
+  .header-wrapper {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-size: 1rem;
+  }
+
+  .saas-nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .saas-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .cart-btn {
+    padding: 7px 11px;
+    font-size: 0.85rem;
+  }
+
+  /* Hero y buscador */
+  .hero-banner {
+    padding: 24px 12px;
+  }
+
+  .section-title {
+    font-size: 1.12rem;
+  }
+
+  .search-bar-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .search-bar-hero input,
+  .search-bar-hero select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Tarjetas grandes y catálogo */
+  .big-cards-grid,
+  .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .big-feature-card {
+    padding: 20px 18px;
+    min-height: auto;
+  }
+
+  .big-feature-card:hover,
+  .product-card:hover {
+    transform: none;
+  }
+
+  .section-toolbar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card-actions-inline {
+    flex-wrap: wrap;
+  }
+
+  .size-select {
+    flex: 1 1 110px;
+  }
+
+  .btn-add-cart {
+    flex: 1 1 auto;
+  }
+
+  /* Formularios y modal */
+  .form-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .form-group {
+    min-width: 0;
+  }
+
+  .modal {
+    padding: 10px;
+  }
+
+  .modal-card {
+    padding: 16px;
+    max-height: 92dvh;
+  }
+}

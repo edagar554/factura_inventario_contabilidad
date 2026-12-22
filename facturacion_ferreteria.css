@@ -36,11 +36,14 @@ body {
   background-color: var(--bg-page);
   color: var(--text-main);
   line-height: 1.45;
+  overflow-x: hidden;
 }
 
 /* Contenedor principal */
 .pos-container {
   max-width: 1360px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -57,6 +60,7 @@ body {
   padding: 16px 20px;
   margin-bottom: 18px;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
 }
 
 .pos-header h2 {
@@ -132,13 +136,14 @@ body {
 /* Grilla principal: Catálogo (izquierda) y Ticket (derecha) */
 .pos-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
 
 /* Sección de catálogo y buscador */
 .pos-catalog {
+  min-width: 0;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -152,6 +157,7 @@ body {
 
 .input-search {
   width: 100%;
+  min-width: 0;
   padding: 12px 15px;
   font-size: 0.98rem;
   color: var(--text-main);
@@ -170,12 +176,13 @@ body {
 
 .productos-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 185px), 1fr));
   gap: 12px;
 }
 
 /* Panel lateral del ticket / carrito */
 .pos-cart {
+  min-width: 0;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -190,6 +197,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-color);
 }
@@ -207,12 +215,14 @@ body {
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--border-color);
+  white-space: nowrap;
 }
 
 .cart-items-container {
   min-height: 180px;
   max-height: 360px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding-right: 4px;
 }
 
@@ -236,6 +246,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-size: 0.95rem;
   color: var(--text-muted);
 }
@@ -277,9 +288,357 @@ body {
   display: none;
 }
 
+/* ==========================================
+   MODAL DE VISTA PREVIA DE FACTURA
+   ========================================== */
+
+#modal-factura.factura-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+#modal-factura.factura-modal.is-open {
+  display: flex;
+}
+
+#modal-factura .factura-modal-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+#modal-factura .ticket-print-area {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font-family: monospace, sans-serif;
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+#modal-factura .factura-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+#modal-factura .factura-modal-actions button {
+  flex: 1 1 120px;
+}
+
+/* ==========================================
+   TARJETAS DEL CATÁLOGO
+   ========================================== */
+
+.productos-grid > * {
+  min-width: 0;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.productos-grid > *:hover {
+  transform: translateY(-2px);
+  background: var(--bg-card);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+/* Producto seleccionado */
+.productos-grid > *.seleccionado,
+.productos-grid > *.en-ticket,
+.productos-grid > *.active {
+  background: #eff6ff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+}
+
+.productos-grid > *.seleccionado:hover,
+.productos-grid > *.en-ticket:hover,
+.productos-grid > *.active:hover {
+  transform: translateY(-2px);
+  background: #dbeafe;
+  border-color: var(--primary-hover);
+  box-shadow: var(--shadow-md);
+}
+
+/* Ítems dentro del ticket de venta */
+.cart-items-container > *:not(.cart-empty-msg) {
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cart-items-container > *:not(.cart-empty-msg):hover {
+  background: var(--bg-soft);
+  border-color: var(--border-color);
+}
+
+/* ==========================================
+   INFORME DE INVENTARIO EN CAJA
+   ========================================== */
+
+.informe-inventario-caja {
+  min-width: 0;
+  margin-top: 18px;
+  padding: 18px 20px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.informe-inventario-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.informe-inventario-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.badge-stock-caja {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.informe-inventario-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.btn-filtro-stock {
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  color: #334155;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-filtro-stock:hover {
+  background-color: #eef2f6;
+  border-color: #94a3b8;
+}
+
+.btn-filtro-stock.is-activo {
+  background-color: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.informe-inventario-tabla-wrap {
+  width: 100%;
+  max-height: 290px;
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.tabla-inventario-caja {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.tabla-inventario-caja thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #f1f5f9;
+  color: #1e293b;
+  font-weight: 700;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.tabla-inventario-caja tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+  vertical-align: middle;
+}
+
+.tabla-inventario-caja tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.stock-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stock-pill--ok {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.stock-pill--bajo {
+  background-color: #fef9c3;
+  color: #854d0e;
+}
+
+.stock-pill--agotado {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.btn-agregar-caja {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 7px;
+  background-color: #059669;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.btn-agregar-caja:hover:not(:disabled) {
+  background-color: #047857;
+}
+
+.btn-agregar-caja:disabled {
+  background-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.estado-vacio-caja {
+  text-align: center;
+  color: #64748b;
+  padding: 18px 12px;
+  font-style: italic;
+}
+
+/* ==========================================
+   RESPONSIVE — TABLETS Y MÓVILES
+   ========================================== */
+
+@media (max-width: 1024px) {
+  body {
+    padding: 12px;
+  }
+
+  .productos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  }
+}
+
 @media (max-width: 960px) {
   .pos-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 10px;
+  }
+
+  .pos-header {
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+
+  .pos-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .pos-actions-top {
+    width: 100%;
+  }
+
+  .pos-actions-top .btn-secondary,
+  .pos-actions-top .btn-volver-home {
+    flex: 1 1 auto;
+  }
+
+  .pos-catalog,
+  .pos-cart,
+  .informe-inventario-caja {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .productos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .productos-grid > * {
+    padding: 10px;
+  }
+
+  .productos-grid > *:hover,
+  .productos-grid > *.seleccionado:hover,
+  .productos-grid > *.en-ticket:hover,
+  .productos-grid > *.active:hover {
+    transform: none;
+  }
+
+  .cart-items-container {
+    min-height: 150px;
+    max-height: 250px;
+  }
+
+  .tabla-inventario-caja thead th,
+  .tabla-inventario-caja tbody td {
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+
+  #modal-factura .factura-modal-card {
+    padding: 16px;
+    max-height: 92dvh;
   }
 }
 
@@ -390,269 +749,5 @@ body {
     justify-content: space-between;
     margin: 4px 0;
   }
-}
-
-/* ==========================================
-   MODAL DE VISTA PREVIA DE FACTURA
-   ========================================== */
-
-#modal-factura.factura-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: rgba(15, 23, 42, 0.55);
-  padding: 16px;
-  align-items: center;
-  justify-content: center;
-}
-
-#modal-factura.factura-modal.is-open {
-  display: flex;
-}
-
-#modal-factura .factura-modal-card {
-  width: 100%;
-  max-width: 420px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  box-shadow: var(--shadow-md);
-}
-
-#modal-factura .ticket-print-area {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  font-family: monospace, sans-serif;
-  font-size: 13px;
-  color: var(--text-main);
-}
-
-#modal-factura .factura-modal-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-#modal-factura .factura-modal-actions button {
-  flex: 1;
-}
-
-/* ==========================================
-   TARJETAS DEL CATÁLOGO
-   ========================================== */
-
-.productos-grid > * {
-  background: var(--bg-soft);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.productos-grid > *:hover {
-  transform: translateY(-2px);
-  background: var(--bg-card);
-  border-color: var(--primary);
-  box-shadow: var(--shadow-md);
-}
-
-/* Producto seleccionado */
-.productos-grid > *.seleccionado,
-.productos-grid > *.en-ticket,
-.productos-grid > *.active {
-  background: #eff6ff;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
-}
-
-.productos-grid > *.seleccionado:hover,
-.productos-grid > *.en-ticket:hover,
-.productos-grid > *.active:hover {
-  transform: translateY(-2px);
-  background: #dbeafe;
-  border-color: var(--primary-hover);
-  box-shadow: var(--shadow-md);
-}
-
-/* Ítems dentro del ticket de venta */
-.cart-items-container > *:not(.cart-empty-msg) {
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.cart-items-container > *:not(.cart-empty-msg):hover {
-  background: var(--bg-soft);
-  border-color: var(--border-color);
-}
-
-/* ==========================================
-   INFORME DE INVENTARIO EN CAJA
-   ========================================== */
-
-.informe-inventario-caja {
-  margin-top: 18px;
-  padding: 18px 20px;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-}
-
-.informe-inventario-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.informe-inventario-header h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.badge-stock-caja {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  background-color: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
-}
-
-.informe-inventario-filtros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.btn-filtro-stock {
-  padding: 6px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background-color: #f8fafc;
-  color: #334155;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.btn-filtro-stock:hover {
-  background-color: #eef2f6;
-  border-color: #94a3b8;
-}
-
-.btn-filtro-stock.is-activo {
-  background-color: #0f172a;
-  color: #ffffff;
-  border-color: #0f172a;
-}
-
-.informe-inventario-tabla-wrap {
-  max-height: 290px;
-  overflow-y: auto;
-  overflow-x: auto;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-}
-
-.tabla-inventario-caja {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-
-.tabla-inventario-caja thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background-color: #f1f5f9;
-  color: #1e293b;
-  font-weight: 700;
-  text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid #cbd5e1;
-  white-space: nowrap;
-}
-
-.tabla-inventario-caja tbody td {
-  padding: 10px 12px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #1e293b;
-  vertical-align: middle;
-}
-
-.tabla-inventario-caja tbody tr:hover {
-  background-color: #f8fafc;
-}
-
-.stock-pill {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.stock-pill--ok {
-  background-color: #dcfce7;
-  color: #166534;
-}
-
-.stock-pill--bajo {
-  background-color: #fef9c3;
-  color: #854d0e;
-}
-
-.stock-pill--agotado {
-  background-color: #fee2e2;
-  color: #991b1b;
-}
-
-.btn-agregar-caja {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 7px;
-  background-color: #059669;
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease;
-}
-
-.btn-agregar-caja:hover:not(:disabled) {
-  background-color: #047857;
-}
-
-.btn-agregar-caja:disabled {
-  background-color: #cbd5e1;
-  color: #64748b;
-  cursor: not-allowed;
-}
-
-.estado-vacio-caja {
-  text-align: center;
-  color: #64748b;
-  padding: 18px 12px;
-  font-style: italic;
 }
 

@@ -36,6 +36,7 @@ body {
   background-color: var(--bg-page);
   color: var(--text-main);
   line-height: 1.45;
+  overflow-x: hidden;
 }
 
 /* Contenedor principal */
@@ -132,7 +133,7 @@ body {
 /* Grilla principal: Catálogo (izquierda) y Ticket (derecha) */
 .pos-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
@@ -144,6 +145,7 @@ body {
   border-radius: var(--radius-md);
   padding: 18px;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
 }
 
 .pos-toolbar {
@@ -184,12 +186,14 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .cart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-color);
 }
@@ -207,6 +211,7 @@ body {
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--border-color);
+  white-space: nowrap;
 }
 
 .cart-items-container {
@@ -277,60 +282,6 @@ body {
   display: none;
 }
 
-@media (max-width: 960px) {
-  .pos-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media print {
-  body {
-    background: #ffffff;
-    padding: 0;
-  }
-
-  .pos-container {
-    display: none;
-  }
-
-  .ticket-print-area {
-    display: block;
-    width: 100%;
-    max-width: 300px;
-    margin: 0 auto;
-    font-family: monospace, sans-serif;
-    font-size: 12px;
-    color: #000000;
-  }
-
-  .ticket-header-print,
-  .ticket-footer-text {
-    text-align: center;
-  }
-
-  .print-table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  .print-table th,
-  .print-table td {
-    text-align: left;
-    padding: 4px 0;
-  }
-
-  .print-table th:last-child,
-  .print-table td:last-child {
-    text-align: right;
-  }
-
-  .print-totales p {
-    display: flex;
-    justify-content: space-between;
-    margin: 4px 0;
-  }
-}
-
 /* Tarjetas de productos en el catálogo */
 .producto-card {
   display: flex;
@@ -341,6 +292,7 @@ body {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   cursor: pointer;
+  min-width: 0;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -359,6 +311,7 @@ body {
   font-size: 0.98rem;
   font-weight: 700;
   color: var(--text-main);
+  overflow-wrap: anywhere;
 }
 
 .prod-precio {
@@ -386,12 +339,14 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .cart-item-name {
   font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-main);
+  overflow-wrap: anywhere;
 }
 
 .cart-item-price {
@@ -403,6 +358,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .btn-cant {
@@ -496,6 +452,7 @@ body {
   gap: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
 .modal-factura-actions .btn-primary-pos {
@@ -503,18 +460,115 @@ body {
   flex: 1 1 200px;
 }
 
+/* ==========================================
+   RESPONSIVE GLOBAL
+   ========================================== */
+@media (max-width: 960px) {
+  .pos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-items-container {
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 10px;
+  }
+
+  .pos-header,
+  .pos-catalog,
+  .pos-cart {
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  .pos-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .pos-actions-top {
+    width: 100%;
+  }
+
+  .pos-actions-top .btn-secondary,
+  .pos-actions-top .btn-volver-home {
+    flex: 1 1 auto;
+  }
+
+  .productos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+    gap: 10px;
+  }
+
+  .producto-card {
+    padding: 11px;
+  }
+
+  .cart-item {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .cart-item-controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .modal-factura-card {
+    padding: 15px;
+    max-height: 92dvh;
+  }
+}
+
 @media print {
+  body {
+    background: #ffffff;
+    padding: 0;
+  }
+
+  .pos-container,
   .modal-factura,
   .modal-factura.is-open {
     display: none;
   }
-}
 
-.modal-factura-actions {
-  flex-shrink: 0;
-}
+  .ticket-print-area {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    font-family: monospace, sans-serif;
+    font-size: 12px;
+    color: #000000;
+  }
 
-.modal-factura.is-open {
-  display: flex;
-}
+  .ticket-header-print,
+  .ticket-footer-text {
+    text-align: center;
+  }
 
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-table th,
+  .print-table td {
+    text-align: left;
+    padding: 4px 0;
+  }
+
+  .print-table th:last-child,
+  .print-table td:last-child {
+    text-align: right;
+  }
+
+  .print-totales p {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0;
+  }
+}

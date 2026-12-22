@@ -680,7 +680,7 @@ header h2 {
 /* Tablets y pantallas medianas (<= 1024px) */
 @media (max-width: 1024px) {
   .inventory-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .contador-grid {
@@ -690,16 +690,22 @@ header h2 {
 
 /* Móviles y pantallas pequeñas (<= 768px) */
 @media (max-width: 768px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
   body {
     flex-direction: column;
     height: auto;
-    min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
     overflow-y: auto;
   }
 
   aside {
     width: 100%;
+    max-width: 100%;
     height: auto;
     border-right: none;
     border-bottom: 1px solid var(--border-color);
@@ -709,9 +715,17 @@ header h2 {
   .menu {
     display: flex;
     flex-wrap: nowrap;
+    gap: 0.25rem;
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     padding: 0.4rem 0.5rem;
     flex: none;
+  }
+
+  .menu::-webkit-scrollbar {
+    display: none;
   }
 
   .menu li {
@@ -719,7 +733,8 @@ header h2 {
   }
 
   .menu li a {
-    padding: 0.5rem 0.85rem;
+    display: block;
+    padding: 0.55rem 0.85rem;
     border-left: none;
     border-bottom: 3px solid transparent;
     white-space: nowrap;
@@ -745,12 +760,16 @@ header h2 {
   }
 
   #app-viewport {
+    width: 100%;
+    min-width: 0;
     padding: 1rem;
   }
 
   .card,
   .card-bienvenida,
   .sugerencias-container {
+    width: 100%;
+    min-width: 0;
     padding: 1rem;
   }
 
@@ -761,6 +780,6 @@ header h2 {
 
   .contador-grid,
   .sugerencias-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

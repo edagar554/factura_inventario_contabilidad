@@ -22,8 +22,9 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 18px 60px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.6);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.6);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -40,15 +41,16 @@ nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  margin-top: 10px;
+  gap: 6px 15px;
 }
 
 nav a {
   color: #fcd462;
   text-decoration: none;
-  margin: 8px 15px;
+  padding: 6px 2px;
   font-weight: 600;
   transition: 0.3s;
+  white-space: nowrap;
 }
 
 nav a:hover,
@@ -68,7 +70,7 @@ nav a.activo {
   font-size: 2.3em;
   color: #fcd462;
   margin-bottom: 45px;
-  text-shadow: 3px 3px 10px rgba(0,0,0,0.8);
+  text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.8);
 }
 
 /* --- CONTENEDOR DE TARJETAS --- */
@@ -81,11 +83,14 @@ nav a.activo {
 }
 
 .card {
+  min-width: 0;
   background: #fffef9;
   color: #4b0000;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -137,7 +142,7 @@ nav a.activo {
   line-height: 1.5;
   color: #333;
   padding: 3px 15px;
-  border-bottom: 1px dotted rgba(0,0,0,0.2);
+  border-bottom: 1px dotted rgba(0, 0, 0, 0.2);
 }
 
 .card.salsas p:last-child,
@@ -148,7 +153,7 @@ nav a.activo {
 .card.salsas:hover,
 .card.adiciones:hover {
   transform: scale(1.02);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
 .card p {
@@ -161,41 +166,25 @@ nav a.activo {
 
 .precio {
   display: inline-block;
+  align-self: center;
   background: linear-gradient(45deg, #5c0000, #d4af37);
   color: #fff;
   font-weight: bold;
   font-size: 1.1em;
-  margin: 12px auto 18px;
+  margin: 12px auto 14px;
   padding: 6px 14px;
   border-radius: 20px;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
 }
 
-/* --- MEDIA QUERIES --- */
-@media (max-width: 900px) {
-  header {
-    padding: 15px 25px;
-  }
-  header h1 { font-size: 1.5em; }
-  .menu h2 { font-size: 2em; }
-  .card img { height: 180px; }
-}
-
-@media (max-width: 600px) {
-  header {
-    flex-direction: column;
-    text-align: center;
-  }
-  header h1 { margin-bottom: 10px; }
-  nav {
-    flex-direction: column;
-    align-items: center;
-  }
-  nav a { margin: 5px 0; }
-  .menu { padding: 40px 15px; }
-  .menu h2 { font-size: 1.8em; }
-  .card { border-radius: 12px; }
-  .card img { height: 160px; }
+/* Contenedor de botones en tarjetas dinámicas */
+.card-acciones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 15px 16px 15px;
+  width: 100%;
+  margin-top: auto;
 }
 
 /* === FOOTER === */
@@ -216,6 +205,7 @@ nav a.activo {
 
 .footer-logo img {
   width: 120px;
+  max-width: 100%;
   height: auto;
   border-radius: 10px;
   transition: transform 0.3s ease;
@@ -233,12 +223,13 @@ nav a.activo {
 .redes {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 15px;
   margin-top: 10px;
 }
 
 .redes a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 40px;
@@ -249,49 +240,131 @@ nav a.activo {
   font-size: 1.1rem;
   transition: all 0.3s ease;
   position: relative;
-  overflow: hidden;
 }
 
 .redes a span {
   position: absolute;
-  left: 50px;
+  left: 48px;
   white-space: nowrap;
   opacity: 0;
+  pointer-events: none;
   transition: all 0.3s ease;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .redes a:hover span {
-  left: 50px;
   opacity: 1;
 }
 
-.facebook { background-color: #1877f2; }
-.instagram { background-color: #e1306c; }
-.whatsapp { background-color: #25d366; }
+.facebook {
+  background-color: #1877f2;
+}
+
+.instagram {
+  background-color: #e1306c;
+}
+
+.whatsapp {
+  background-color: #25d366;
+}
 
 .redes a:hover {
-  transform: scale(1.2);
+  transform: scale(1.15);
+}
+
+/* --- MEDIA QUERIES --- */
+@media (max-width: 900px) {
+  header {
+    padding: 15px 25px;
+  }
+
+  header h1 {
+    font-size: 1.5em;
+  }
+
+  .menu-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .menu h2 {
+    font-size: 2em;
+  }
+
+  .card img {
+    height: 180px;
+  }
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 12px 15px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  header h1 {
+    margin-bottom: 4px;
+    font-size: 1.35em;
+  }
+
+  nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  nav a {
+    flex: 0 0 auto;
+    margin: 0 4px;
+    padding: 6px 8px;
+    font-size: 0.9rem;
+  }
+
+  .menu {
+    padding: 36px 14px;
+  }
+
+  .menu h2 {
+    font-size: 1.7em;
+    margin-bottom: 28px;
+  }
+
+  .menu-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .card {
+    border-radius: 12px;
+  }
+
+  .card img {
+    height: 165px;
+  }
 }
 
 @media (max-width: 500px) {
-  .footer-contenido { gap: 10px; }
-  .redes {
-    flex-direction: column;
+  .footer-contenido {
     gap: 10px;
   }
-  .redes a span { display: none; }
+
+  .redes {
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .redes a span {
+    display: none;
+  }
 }
-
-
-/* Contenedor de botones en tarjetas dinámicas */
-.card-acciones {
-    display: flex;
-    gap: 10px;
-    padding: 12px 15px 16px 15px;
-    width: 100%;
-    box-sizing: border-box;
-    margin-top: auto;
-}
-

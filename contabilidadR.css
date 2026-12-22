@@ -1,5 +1,16 @@
 /* contabilidad.css - Adaptado a la identidad PapasClub */
 
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    overflow-x: hidden;
+}
+
 body {
     font-family: 'Segoe UI', Arial, sans-serif;
     background-color: #2c0b0e; /* Fondo vino tinto oscuro corporativo */
@@ -19,6 +30,7 @@ h1 {
 .container {
     max-width: 1100px;
     margin: 0 auto;
+    min-width: 0;
 }
 
 /* Tarjetas de formularios y filtros */
@@ -29,15 +41,18 @@ h1 {
     padding: 20px;
     margin-bottom: 25px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    min-width: 0;
 }
 
 .formulario h3, .filtros h3, .resumen h3 {
     color: #450e11;
     font-family: 'Playfair Display', serif;
+    margin-bottom: 12px;
 }
 
 /* Campos y botones */
 input, select, textarea {
+    max-width: 100%;
     padding: 8px;
     margin: 6px;
     border: 1px solid #ccc;
@@ -181,28 +196,84 @@ header nav a.admin-btn:hover {
 
 .menu-toggle {
     display: none;
+    background: transparent;
+    border: none;
+    color: #2c0b0e;
+    font-size: 1.6rem;
+    cursor: pointer;
 }
 
 @media (max-width: 768px) {
     header {
         padding: 15px 20px;
     }
+
+    header h1 {
+        font-size: 1.4rem;
+    }
+
     .menu-toggle {
         display: block;
     }
+
     header nav ul {
         display: none;
         flex-direction: column;
+        gap: 8px;
         background-color: #f7c600;
         position: absolute;
-        top: 70px;
+        top: 100%;
         left: 0;
         width: 100%;
         text-align: center;
         padding: 20px 0;
         box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     }
+
     header nav ul.mostrar {
         display: flex;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+
+    header {
+        padding: 12px 16px;
+        margin: -12px -12px 16px -12px;
+    }
+
+    header h1 {
+        font-size: 1.2rem;
+    }
+
+    .formulario, .filtros, .resumen {
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        margin: 6px 0;
+        font-size: 16px;
+    }
+
+    .btn, a.volver {
+        width: 100%;
+        text-align: center;
+    }
+
+    th, td {
+        padding: 8px;
+        font-size: 0.85rem;
     }
 }
