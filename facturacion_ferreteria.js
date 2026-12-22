@@ -609,10 +609,47 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  if (btnCobrar) btnCobrar.addEventListener("click", procesarCobro);
-  if (btnNuevaVenta) btnNuevaVenta.addEventListener("click", limpiarVenta);
-  if (btnConfig) btnConfig.addEventListener("click", configurarTicket);
-  if (btnExportarExcel) btnExportarExcel.addEventListener("click", exportarReporteDiarioExcel);
+  
+  if (btnCobrar) {
+    btnCobrar.addEventListener("click", procesarCobro);
+  }
+
+  if (btnNuevaVenta) {
+    btnNuevaVenta.addEventListener("click", limpiarVenta);
+  }
+
+  if (btnConfig) {
+    btnConfig.addEventListener("click", configurarTicket);
+  }
+
+  if (btnExportarExcel) {
+    btnExportarExcel.addEventListener(
+      "click",
+      exportarReporteDiarioExcel
+    );
+  }
+
+  // ==========================================
+  // IMPRESIÓN Y CIERRE DEL COMPROBANTE
+  // ==========================================
+
+  if (btnImprimirFactura) {
+    btnImprimirFactura.addEventListener("click", function () {
+
+      if (!ticketImpresion) return;
+
+      window.print();
+
+    });
+  }
+
+  if (btnCerrarFactura) {
+    btnCerrarFactura.addEventListener(
+      "click",
+      cerrarVistaFactura
+    );
+  }
+
 
   // Render inicial
   renderizarCatalogo("");
