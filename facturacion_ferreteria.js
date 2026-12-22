@@ -432,6 +432,31 @@ document.addEventListener("DOMContentLoaded", () => {
     limpiarVenta();
   } // --- Fin procesarCobro ---
 
+    function abrirVistaFactura() {
+    if (!modalFactura || !ticketPrintHost || !ticketImpresion) return;
+
+    if (!ticketParentOriginal) {
+      ticketParentOriginal = ticketImpresion.parentNode;
+      ticketNextSiblingOriginal = ticketImpresion.nextSibling;
+    }
+
+    ticketPrintHost.appendChild(ticketImpresion);
+    modalFactura.classList.add("is-open");
+    modalFactura.setAttribute("aria-hidden", "false");
+  } // --- Fin abrirVistaFactura ---
+
+  function cerrarVistaFactura() {
+    if (ticketImpresion && ticketParentOriginal) {
+      ticketParentOriginal.insertBefore(ticketImpresion, ticketNextSiblingOriginal);
+    }
+    if (modalFactura) {
+      modalFactura.classList.remove("is-open");
+      modalFactura.setAttribute("aria-hidden", "true");
+    }
+    limpiarVenta();
+  } // --- Fin cerrarVistaFactura ---
+
+
    function prepararEImprimirTicket(venta, ivaPct) {
     const elNegocio = document.getElementById("print-negocio");
     const elNit = document.getElementById("print-nit");
