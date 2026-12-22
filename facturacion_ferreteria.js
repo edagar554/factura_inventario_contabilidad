@@ -666,3 +666,5 @@ document.addEventListener("DOMContentLoaded", () => {
   // Render inicial
   renderizarCatalogo("");
   renderizarCarrito();
+
+  }); // --- Fin DOMContentLoaded ---
