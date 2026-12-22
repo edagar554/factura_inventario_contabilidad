@@ -423,7 +423,7 @@ document.addEventListener("DOMContentLoaded", () => {
     limpiarVenta();
   } // --- Fin procesarCobro ---
 
-  function prepararEImprimirTicket(venta, ivaPct) {
+   function prepararEImprimirTicket(venta, ivaPct) {
     const elNegocio = document.getElementById("print-negocio");
     const elNit = document.getElementById("print-nit");
     const elDir = document.getElementById("print-dir");
@@ -462,8 +462,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (elIva) elIva.textContent = formatearMoneda(venta.iva);
     if (elTotal) elTotal.textContent = formatearMoneda(venta.total);
 
-    window.print();
+    abrirVistaFactura();
   } // --- Fin prepararEImprimirTicket ---
+
 
   // ==========================================
   // 5. CONFIGURACIÓN DE TICKET Y EXPORTAR CSV
