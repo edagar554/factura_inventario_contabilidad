@@ -392,45 +392,44 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // 4. COBRO, DESCUENTO DE STOCK E IMPRESIÓN
   // ==========================================
-  function procesarCobro() {
-    if (carrito.length === 0) return;
+ function procesarCobro() {
+  if (carrito.length === 0) return;
 
-    const subtotal = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
-    const ivaPct = Number(configTicket.ivaPorcentaje) || 0;
-    const iva = subtotal * (ivaPct / 100);
-    const total = subtotal + iva;
+  const subtotal = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+  const ivaPct = Number(configTicket.ivaPorcentaje) || 0;
+  const iva = subtotal * (ivaPct / 100);
+  const total = subtotal + iva;
 
-    carrito.forEach((itemVenta) => {
-      const prod = obtenerProductoPorId(itemVenta.id);
-      if (prod) {
-        const stockActual = Number(prod.stock) || 0;
-        prod.stock = Math.max(0, stockActual - itemVenta.cantidad);
-      }
-    });
-    guardarInventario();
+  carrito.forEach((itemVenta) => {
+    const prod = obtenerProductoPorId(itemVenta.id);
+    if (prod) {
+      const stockActual = Number(prod.stock) || 0;
+      prod.stock = Math.max(0, stockActual - itemVenta.cantidad);
+    }
+  });
+  guardarInventario();
 
-    const ventas = cargarVentas();
-    const nuevaVenta = {
-      id: Date.now(),
-      tenant: TENANT_ID,
-      fecha: new Date().toISOString(),
-      items: carrito.map((i) => ({
-        id: i.id,
-        nombre: i.nombre,
-        cantidad: i.cantidad,
-        precio: i.precio,
-        subtotal: i.precio * i.cantidad
-      })),
-      subtotal,
-      iva,
-      total
-    };
-    ventas.push(nuevaVenta);
-    guardarVentas(ventas);
+  const ventas = cargarVentas();
+  const nuevaVenta = {
+    id: Date.now(),
+    tenant: TENANT_ID,
+    fecha: new Date().toISOString(),
+    items: carrito.map((i) => ({
+      id: i.id,
+      nombre: i.nombre,
+      cantidad: i.cantidad,
+      precio: i.precio,
+      subtotal: i.precio * i.cantidad
+    })),
+    subtotal,
+    iva,
+    total
+  };
+  ventas.push(nuevaVenta);
+  guardarVentas(ventas);
 
-    prepararEImprimirTicket(nuevaVenta, ivaPct);
-    limpiarVenta();
-  } // --- Fin procesarCobro ---
+  prepararEImprimirTicket(nuevaVenta, ivaPct);
+} // --- Fin procesarCobro ---
 
     function abrirVistaFactura() {
     if (!modalFactura || !ticketPrintHost || !ticketImpresion) return;
