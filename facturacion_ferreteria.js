@@ -27,6 +27,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnNuevaVenta = document.getElementById("btn-nueva-venta");
   const btnConfig = document.getElementById("btn-config");
   const btnExportarExcel = document.getElementById("btn-exportar-excel");
+  const modalFactura = document.getElementById("modal-factura");
+  const ticketPrintHost = document.getElementById("ticket-print-host");
+  const ticketImpresion = document.getElementById("ticket-impresion");
+  const btnImprimirFactura = document.getElementById("btn-imprimir-factura");
+  const btnCerrarFactura = document.getElementById("btn-cerrar-factura");
+
+  let ticketParentOriginal = null;
+  let ticketNextSiblingOriginal = null;
+
 
   // Estado en memoria
   let claveInventarioActiva = CLAVE_INVENTARIO_COMPARTIDA;
