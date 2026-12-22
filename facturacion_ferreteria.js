@@ -629,6 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  
   // ==========================================
   // IMPRESIÓN Y CIERRE DEL COMPROBANTE
   // ==========================================
@@ -650,8 +651,18 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  // Cierre automático al terminar la impresión
+  window.addEventListener("afterprint", function () {
+
+    if (
+      modalFactura &&
+      modalFactura.classList.contains("is-open")
+    ) {
+      cerrarVistaFactura();
+    }
+
+  });
 
   // Render inicial
   renderizarCatalogo("");
   renderizarCarrito();
-}); // --- Fin DOMContentLoaded ---
