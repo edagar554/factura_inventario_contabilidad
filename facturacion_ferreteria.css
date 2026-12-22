@@ -289,7 +289,9 @@ body {
     padding: 0;
   }
 
-  .pos-container {
+  .pos-container,
+  #modal-factura,
+  #modal-factura.is-open {
     display: none;
   }
 
@@ -302,53 +304,6 @@ body {
     font-size: 12px;
     color: #000000;
   }
-/* ==========================================
-   MODAL DE VISTA PREVIA DE FACTURA
-   ========================================== */
-.factura-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: rgba(15, 23, 42, 0.55);
-  padding: 16px;
-  align-items: center;
-  justify-content: center;
-}
-
-.factura-modal.is-open {
-  display: flex;
-}
-
-.factura-modal-card {
-  width: 100%;
-  max-width: 420px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  box-shadow: var(--shadow-md);
-}
-
-.factura-modal-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.factura-modal-actions button {
-  flex: 1;
-}
-
-@media print {
-  .factura-modal,
-  .factura-modal.is-open {
-    display: none;
-  }
-}
-
 
   .ticket-header-print,
   .ticket-footer-text {
@@ -376,6 +331,55 @@ body {
     justify-content: space-between;
     margin: 4px 0;
   }
+}
+
+/* ==========================================
+   MODAL DE VISTA PREVIA DE FACTURA
+   ========================================== */
+#modal-factura.factura-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+#modal-factura.factura-modal.is-open {
+  display: flex;
+}
+
+#modal-factura .factura-modal-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+#modal-factura .ticket-print-area {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font-family: monospace, sans-serif;
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+#modal-factura .factura-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+#modal-factura .factura-modal-actions button {
+  flex: 1;
 }
 
 /* Tarjetas o ítems del catálogo */
