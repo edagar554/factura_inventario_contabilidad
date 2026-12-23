@@ -1,4 +1,5 @@
-/ --- Fin resaltarElementoGuia ---
+// --- Fin resaltarElementoGuia ---
+
 
 // =========================================================
 // ABRIR / CERRAR CHATBOT (soporta ambos esquemas de IDs)
