@@ -187,3 +187,61 @@ function ejecutarBusquedaBot(event) {
 document.addEventListener("DOMContentLoaded", () => {
     renderizarSaludoGuia();
 });
+
+function toggleBotGuia() {
+    const modal = document.getElementById("ventanaBotGuia");
+    const box = document.getElementById("botRespuestaContenedor");
+    const input = document.getElementById("bothInputBusqueda");
+    if (!modal) return;
+
+    modal.classList.toggle("oculto");
+
+    if (!modal.classList.contains("oculto")) {
+        if (box && box.children.length === 0 && typeof renderizarSaludoGuia === "function") {
+            renderizarSaludoGuia();
+        }
+        input?.focus();
+    }
+}
+
+window.toggleBotGuia = toggleBotGuia;
+window.mostrarPasosBoth = typeof mostrarPasosBot === "function" ? mostrarPasosBot : window.mostrarPasosBoth;
+
+document.addEventListener("DOMContentLoaded", () => {
+    const btnAbrir = document.getElementById("btnToggleBot");
+    const btnCerrar = document.getElementById("both-close-btn");
+    const btnEnviar = document.getElementById("both-send");
+    const input = document.getElementById("bothInputBusqueda");
+
+    if (btnAbrir) {
+        btnAbrir.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleBotGuia();
+        };
+    }
+
+    if (btnCerrar) {
+        btnCerrar.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleBotGuia();
+        };
+    }
+
+    if (btnEnviar && typeof buscarEnBot === "function") {
+        btnEnviar.onclick = (e) => {
+            e.preventDefault();
+            buscarEnBot();
+        };
+    }
+
+    if (input && typeof buscarEnBot === "function") {
+        input.onkeydown = (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                buscarEnBot();
+            }
+        };
+    }
+});
