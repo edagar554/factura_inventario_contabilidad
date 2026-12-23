@@ -148,13 +148,16 @@ function toggleBotGuia() {
     }
 }
 
-function mostrarPasosBot(clave) {
+function mostrarPasosBoth(clave) {
     const modal = document.getElementById("ventanaBotGuia");
-    if (modal?.classList.contains("oculto")) {
+    if (modal && modal.classList.contains("oculto")) {
         modal.classList.remove("oculto");
     }
-    renderizarGuiaTema(clave);
+    if (typeof mostrarPasosBot === "function") {
+        mostrarPasosBot(clave);
+    }
 }
+window.mostrarPasosBoth = mostrarPasosBoth;
 
 function buscarEnBot() {
     const input = document.getElementById("botInputBusqueda");
