@@ -1,4 +1,4 @@
-```css
+
 /* ==========================================================
    EDGAR / REDCOO
    TIENDA DE ABARROTES
@@ -34,7 +34,7 @@
 }
 
 /* =========================
-   2. REINICIO
+   2. REINICIO Y LAYOUT
    ========================= */
 
 * {
@@ -45,19 +45,29 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Blindaje puntual de layout para Abarrotes.html */
 body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
   display: block;
   overflow-x: hidden;
-  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg-main);
+  color: var(--color-text);
 }
 
 body > aside {
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem 0.9rem;
   position: fixed;
   top: 0;
   left: 0;
   bottom: 0;
-  width: var(--sidebar-width);
   z-index: 100;
   overflow-y: auto;
 }
@@ -66,6 +76,7 @@ body > main {
   margin-left: var(--sidebar-width);
   width: calc(100% - var(--sidebar-width));
   min-width: 0;
+  padding: 1.5rem 2rem;
 }
 
 
