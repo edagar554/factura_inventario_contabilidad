@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <link rel="stylesheet" href="caja_reciclaje.css">
+<link rel="stylesheet" href="both_guia.css">
 
 <title>Contabilidad & Inventario – Reciclaje</title>
 <script src="TenantStorage.js" defer></script>
@@ -199,44 +200,44 @@
 <script src="caja.js" defer></script>
 
 
-<!-- Widget Flotante Bot Guía REDCOO (compatible con bot_guia_reciclaje.js) -->
+<!-- Widget Flotante Both Guía REDCOO (compatible con both_guia.js) -->
 <div id="redcoo-copiloto-wrapper">
-  <button id="btnToggleBot" class="bot-flotante-btn" type="button">
+  <button id="btnToggleBot" class="both-flotante-btn" type="button">
     🤖 <span>Ayuda REDCOO</span>
   </button>
 
   <div id="ventanaBotGuia" class="bot-modal oculto">
-    <div class="bot-modal-header">
-      <div class="bot-info-user">
-        <span class="bot-icon">♻️</span>
+    <div class="both-modal-header">
+      <div class="both-info-user">
+        <span class="both-icon">♻️</span>
         <div>
           <h4>Asistente REDCOO</h4>
           <small>Guía de uso en vivo</small>
         </div>
       </div>
-      <button id="bot-close-btn" class="bot-btn-cerrar" type="button" aria-label="Cerrar">&times;</button>
+      <button id="both-close-btn" class="both-btn-cerrar" type="button" aria-label="Cerrar">&times;</button>
     </div>
 
-    <div class="bot-modal-body">
-      <div class="bot-mensaje-bienvenida">
+    <div class="both-modal-body">
+      <div class="both-mensaje-bienvenida">
         👋 ¡Hola! ¿En qué tarea necesitas ayuda hoy?
       </div>
 
-      <div class="bot-sugerencias-chips">
-        <button type="button" onclick="mostrarPasosBot('saldo')">💰 Saldo Inicial</button>
-        <button type="button" onclick="mostrarPasosBot('compra')">🟢 Compra Material</button>
-        <button type="button" onclick="mostrarPasosBot('recibo')">🖨️ Ticket / Recibo</button>
-        <button type="button" onclick="mostrarPasosBot('venta')">🔵 Venta Material</button>
-        <button type="button" onclick="mostrarPasosBot('cierre')">🔒 Cierre Caja</button>
-        <button type="button" onclick="mostrarPasosBot('excel')">📤 Exportar Excel</button>
+      <div class="both-sugerencias-chips">
+        <button type="button" onclick="mostrarPasosBoth('saldo')">💰 Saldo Inicial</button>
+        <button type="button" onclick="mostrarPasosBoth('compra')">🟢 Compra Material</button>
+        <button type="button" onclick="mostrarPasosBoth('recibo')">🖨️ Ticket / Recibo</button>
+        <button type="button" onclick="mostrarPasosBoth('venta')">🔵 Venta Material</button>
+        <button type="button" onclick="mostrarPasosBoth('cierre')">🔒 Cierre Caja</button>
+        <button type="button" onclick="mostrarPasosBoth('excel')">📤 Exportar Excel</button>
       </div>
 
-      <div id="botRespuestaContenedor" class="bot-respuesta-box"></div>
+      <div id="botRespuestaContenedor" class="both-respuesta-box"></div>
     </div>
 
-    <div class="bot-modal-footer">
-      <input id="botInputBusqueda" type="text" placeholder="Busca una duda (ej: ticket, cierre)..." onkeyup="ejecutarBusquedaBot(event)">
-      <button id="bot-send" type="button" onclick="buscarEnBot()">🔍</button>
+    <div class="both-modal-footer">
+      <input id="bothInputBusqueda" type="text" placeholder="Busca una duda (ej: ticket, cierre)..." onkeyup="ejecutarBusquedaBot(event)">
+      <button id="both-send" type="button" onclick="buscarEnBot()">🔍</button>
     </div>
   </div>
 </div>
