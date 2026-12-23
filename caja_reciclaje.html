@@ -185,46 +185,6 @@
 </div>
 
 
-<!-- Widget Flotante Bot Guía REDCOO -->
-<button id="btnToggleBot" class="bot-flotante-btn" onclick="toggleBotGuia()">
-  🤖 <span>Ayuda REDCOO</span>
-</button>
-
-<div id="ventanaBotGuia" class="bot-modal oculto">
-  <div class="bot-modal-header">
-    <div class="bot-info-user">
-      <span class="bot-icon">♻️</span>
-      <div>
-        <h4>Asistente REDCOO</h4>
-        <small>Guía de uso en vivo</small>
-      </div>
-    </div>
-    <button class="bot-btn-cerrar" onclick="toggleBotGuia()">&times;</button>
-  </div>
-  
-  <div class="bot-modal-body">
-    <div class="bot-mensaje-bienvenida">
-      👋 ¡Hola! ¿En qué tarea necesitas ayuda hoy?
-    </div>
-    
-    <div class="bot-sugerencias-chips">
-      <button onclick="mostrarPasosBot('saldo')">💰 Saldo Inicial</button>
-      <button onclick="mostrarPasosBot('compra')">🟢 Compra Material</button>
-      <button onclick="mostrarPasosBot('recibo')">🖨️ Ticket / Recibo</button>
-      <button onclick="mostrarPasosBot('venta')">🔵 Venta Material</button>
-      <button onclick="mostrarPasosBot('cierre')">🔒 Cierre Caja</button>
-      <button onclick="mostrarPasosBot('excel')">📤 Exportar Excel</button>
-    </div>
-
-    <div id="botRespuestaContenedor" class="bot-respuesta-box"></div>
-  </div>
-  
-  <div class="bot-modal-footer">
-    <input type="text" id="botInputBusqueda" placeholder="Busca una duda (ej: ticket, cierre)..." onkeyup="ejecutarBusquedaBot(event)">
-    <button onclick="buscarEnBot()">🔍</button>
-  </div>
-</div>
-
 
 
 
