@@ -245,3 +245,36 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 });
+
+window.mostrarPasosBoth = function (clave) {
+    const modal = document.getElementById("ventanaBotGuia");
+    const box = document.getElementById("botRespuestaContenedor");
+    if (modal) modal.classList.remove("oculto");
+
+    if (typeof renderizarGuiaTema === "function") {
+        renderizarGuiaTema(clave);
+        return;
+    }
+
+    if (!box) return;
+    const guia = (typeof GUIAS_RECICLAJE !== "undefined" && GUIAS_RECICLAJE.temas?.[clave]) || null;
+    if (!guia) {
+        box.textContent = `No encontré guía para "${clave}".`;
+        return;
+    }
+
+    box.innerHTML = "";
+    const strong = document.createElement("strong");
+    strong.textContent = guia.titulo;
+    const ol = document.createElement("ol");
+    guia.pasos.forEach((p) => {
+        const li = document.createElement("li");
+        li.textContent = p;
+        ol.appendChild(li);
+    });
+    box.append(strong, ol);
+
+    if (guia.targetId && typeof resaltarCampoGuia === "function") {
+        resaltarCampoGuia(guia.targetId);
+    }
+};
