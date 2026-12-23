@@ -23,10 +23,17 @@ function pintarGuia(texto, titulo = "") {
         h.textContent = titulo;
         box.appendChild(h);
     }
+
     const p = document.createElement("p");
+    p.style.margin = "4px 0 0";
     p.textContent = texto;
     box.appendChild(p);
+
+    box.scrollTop = 0;
+    const body = box.closest(".both-modal-body");
+    if (body) body.scrollTop = body.scrollHeight;
 }
+
 
 function detectarTema(texto) {
     const t = String(texto || "").toLowerCase().trim();
@@ -93,3 +100,5 @@ document.addEventListener("DOMContentLoaded", () => {
     $guia("both-send")?.addEventListener("click", buscarEnBot);
     $guia("bothInputBusqueda")?.addEventListener("keydown", ejecutarBusquedaBot);
 });
+
+
