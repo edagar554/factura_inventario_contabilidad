@@ -56,26 +56,7 @@ body {
   color: var(--color-text);
 }
 
-/* =========================
-   3. MENÚ LATERAL
-   ========================= */
 
-body > aside,
-aside.sidebar { /* Respaldo por si cambia la jerarquía en el HTML */
-  width: var(--sidebar-width);
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.5rem 0.9rem;
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 100;
-  overflow-y: auto;
-}
 /* =========================
    4. INDICADOR DEL NEGOCIO
    ========================= */
