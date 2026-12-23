@@ -1,37 +1,659 @@
-/* =========================================================
-   ABARROTES.CSS — Módulo Tienda de Abarrotes
-   No incluye estilos de SARITA (van en both_abarrotes.css)
-   ========================================================= */
+```css
+/* ==========================================================
+   EDGAR / REDCOO
+   TIENDA DE ABARROTES
+   DISEÑO PROFESIONAL - VERDE ESMERALDA / ORO / OSCURO
+   Archivo: abarrotes.css
+   ========================================================== */
+
+/* =========================
+   1. VARIABLES GENERALES
+   ========================= */
+
+:root {
+  --bg-main: #101713;
+  --bg-sidebar: #0b110e;
+  --bg-card: #19241e;
+  --bg-card-hover: #203229;
+
+  --color-primary: #10b981;
+  --color-primary-dark: #059669;
+  --color-gold: #d4af37;
+
+  --color-text: #f1f5f2;
+  --color-muted: #94a3a0;
+
+  --border-color: rgba(212, 175, 55, 0.22);
+
+  --sidebar-width: 270px;
+
+  --radius: 14px;
+
+  --shadow:
+    0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* =========================
+   2. REINICIO
+   ========================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+
+  min-height: 100vh;
+
+  display: flex;
+
+  font-family: "Segoe UI", Arial, sans-serif;
+
+  background: var(--bg-main);
+  color: var(--color-text);
+}
+
+/* =========================
+   3. MENÚ LATERAL
+   ========================= */
+
+body > aside {
+  width: var(--sidebar-width);
+
+  min-height: 100vh;
+
+  background: var(--bg-sidebar);
+
+  border-right: 1px solid var(--border-color);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 1.5rem 0.9rem;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.brand {
+  font-size: 1.35rem;
+  font-weight: 800;
+
+  text-align: center;
+
+  color: var(--color-gold);
+
+  padding: 0.7rem 0.3rem 1.5rem;
+
+  letter-spacing: 0.5px;
+}
+
+/* =========================
+   4. INDICADOR DEL NEGOCIO
+   ========================= */
+
+.tenant-badge-container {
+  text-align: center;
+  margin: 1rem 0 1.5rem;
+}
+
+.badge-giro {
+  display: inline-block;
+
+  padding: 0.65rem 1rem;
+
+  background: rgba(16, 185, 129, 0.12);
+
+  border: 1px solid rgba(16, 185, 129, 0.35);
+
+  border-radius: 30px;
+
+  color: #34d399;
+
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* =========================
+   5. MENÚ DE NAVEGACIÓN
+   ========================= */
+
+.menu {
+  list-style: none;
+
+  padding: 0;
+  margin: 0;
+}
+
+.menu > div {
+  margin: 0;
+  padding: 0;
+}
+
+.menu li {
+  list-style: none;
+  margin: 5px 0;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+
+  padding: 0.85rem 1rem;
+
+  color: var(--color-muted);
+
+  text-decoration: none;
+
+  border-radius: 9px;
+
+  font-size: 0.94rem;
+  font-weight: 600;
+
+  transition: all 0.25s ease;
+}
+
+.menu a:hover,
+.menu a.active {
+  background: rgba(16, 185, 129, 0.13);
+
+  color: #34d399;
+
+  border-left: 3px solid var(--color-primary);
+
+  padding-left: 1.2rem;
+}
+
+.menu a.sub-link {
+  padding-left: 1.8rem;
+  font-size: 0.87rem;
+}
+
+/* =========================
+   6. CONTROL DE TENANT
+   ========================= */
+
+.tenant-badge {
+  background: var(--bg-card);
+
+  border: 1px solid var(--border-color);
+
+  border-radius: var(--radius);
+
+  padding: 1rem;
+
+  margin-top: 2rem;
+}
+
+.tenant-label {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  margin-bottom: 0.5rem;
+}
+
+.tenant-name {
+  display: block;
+
+  color: var(--color-gold);
+
+  font-size: 0.95rem;
+
+  margin-bottom: 1rem;
+
+  overflow-wrap: anywhere;
+}
+
+.btn-tenant-action {
+  width: 100%;
+
+  padding: 0.7rem;
+
+  border: 1px solid var(--color-gold);
+
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: var(--color-gold);
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.25s;
+}
+
+.btn-tenant-action:hover {
+  background: var(--color-gold);
+  color: #111;
+}
+
+/* =========================
+   7. CONTENIDO PRINCIPAL
+   ========================= */
+
+body > main {
+  flex: 1;
+
+  min-width: 0;
+
+  margin-left: var(--sidebar-width);
+
+  padding: 1.5rem 2rem;
+
+  width: calc(100% - var(--sidebar-width));
+}
+
+/* =========================
+   8. ENCABEZADO
+   ========================= */
+
+body > main > header {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 1rem;
+
+  padding: 1rem 1.5rem;
+
+  background: var(--bg-card);
+
+  border: 1px solid var(--border-color);
+
+  border-radius: var(--radius);
+
+  margin-bottom: 1.8rem;
+
+  box-shadow: var(--shadow);
+}
+
+body > main > header h2 {
+  margin: 0;
+
+  font-size: 1.35rem;
+
+  color: var(--color-gold);
+}
+
+.user-info {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.user-info strong {
+  color: #34d399;
+}
+
+/* =========================
+   9. ÁREA DE TRABAJO
+   ========================= */
+
+#app-viewport {
+  width: 100%;
+  max-width: 1500px;
+  margin: auto;
+}
+
+/* =========================
+   10. BANNERS
+   ========================= */
+
+.banner-demo,
+.banner-vencimiento {
+  padding: 1rem 1.2rem;
+
+  border-radius: 10px;
+
+  margin-bottom: 1.5rem;
+
+  line-height: 1.6;
+
+  font-size: 0.92rem;
+}
+
+.banner-demo {
+  background: rgba(212, 175, 55, 0.12);
+
+  border: 1px solid rgba(212, 175, 55, 0.4);
+
+  color: #facc15;
+}
+
+.banner-vencimiento {
+  background: rgba(239, 68, 68, 0.12);
+
+  border: 1px solid rgba(239, 68, 68, 0.4);
+
+  color: #fca5a5;
+}
+
+/* =========================
+   11. TARJETA DE BIENVENIDA
+   ========================= */
+
+.card {
+  background: var(--bg-card);
+
+  border: 1px solid var(--border-color);
+
+  border-radius: var(--radius);
+
+  padding: 1.7rem;
+
+  box-shadow: var(--shadow);
+}
+
+.card-bienvenida {
+  margin-bottom: 2rem;
+
+  border-left: 4px solid var(--color-primary);
+
+  background:
+    linear-gradient(
+      120deg,
+      #192b21,
+      #19241e
+    );
+}
+
+.bienvenida-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.card-bienvenida h3 {
+  color: var(--color-gold);
+
+  font-size: 1.35rem;
+
+  margin: 0 0 0.8rem;
+}
+
+.card-bienvenida p {
+  color: var(--color-muted);
+
+  line-height: 1.7;
+
+  margin: 0;
+}
+
+/* =========================
+   12. PANEL DE OPERACIONES
+   ========================= */
+
+.modulo-planes-container {
+  margin-top: 2rem;
+}
+
+.planes-header {
+  margin-bottom: 1.5rem;
+}
+
+.planes-header h2 {
+  color: var(--color-gold);
+
+  font-size: 1.45rem;
+
+  margin-bottom: 0.5rem;
+}
+
+.planes-header p {
+  color: var(--color-muted);
+
+  line-height: 1.6;
+}
+
+/* =========================
+   13. CUADRÍCULA DE TARJETAS
+   ========================= */
 
 .planes-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(240px, 1fr));
+
+  gap: 1.4rem;
 }
 
-.tenant-badge-container {
-  padding: 0 1rem 1rem;
+.plan-card {
+  background: var(--bg-card);
+
+  border: 1px solid var(--border-color);
+
+  border-radius: var(--radius);
+
+  padding: 1.5rem;
+
+  min-width: 0;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+
+  box-shadow: var(--shadow);
 }
 
-@media (max-width: 960px) {
+.plan-card:hover {
+  transform: translateY(-5px);
+
+  border-color: var(--color-primary);
+
+  background: var(--bg-card-hover);
+
+  box-shadow:
+    0 12px 30px rgba(16, 185, 129, 0.12);
+}
+
+.plan-card h3 {
+  color: var(--color-gold);
+
+  font-size: 1.12rem;
+
+  margin: 0 0 1rem;
+}
+
+.plan-card p {
+  color: var(--color-muted);
+
+  font-size: 0.9rem;
+
+  line-height: 1.7;
+}
+
+/* =========================
+   14. BOTONES
+   ========================= */
+
+.btn-plan {
+  display: inline-block;
+
+  cursor: pointer;
+
+  font-family: inherit;
+
+  transition: all 0.25s ease;
+}
+
+.btn-plan:hover {
+  filter: brightness(1.12);
+
+  transform: translateY(-2px);
+}
+
+/* =========================
+   15. GANCHO COMERCIAL
+   ========================= */
+
+.gancho-whatsapp {
+  box-sizing: border-box;
+
+  box-shadow: var(--shadow);
+}
+
+.gancho-whatsapp span {
+  font-weight: 700;
+}
+
+.gancho-whatsapp p {
+  line-height: 1.7;
+}
+
+/* =========================
+   16. ENLACES GENERALES
+   ========================= */
+
+a {
+  transition: color 0.2s ease;
+}
+
+/* =========================
+   17. RESPONSIVE TABLET
+   ========================= */
+
+@media (max-width: 1000px) {
+
+  :root {
+    --sidebar-width: 230px;
+  }
+
+  body > main {
+    padding: 1.2rem;
+  }
+
   .planes-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(auto-fit, minmax(210px, 1fr));
   }
+
 }
 
-@media (max-width: 768px) {
-  aside {
-    position: static;
-    width: 100%;
-    min-height: auto;
+/* =========================
+   18. RESPONSIVE MÓVIL
+   ========================= */
+
+@media (max-width: 700px) {
+
+  body {
+    display: block;
   }
 
-  main {
+  body > aside {
+    position: relative;
+
+    width: 100%;
+
+    min-height: auto;
+
+    padding: 1rem;
+
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .brand {
+    padding-bottom: 1rem;
+  }
+
+  .menu {
+    display: grid;
+
+    grid-template-columns:
+      repeat(auto-fit, minmax(140px, 1fr));
+
+    gap: 0.3rem;
+  }
+
+  .menu a {
+    padding: 0.7rem;
+
+    font-size: 0.83rem;
+  }
+
+  .menu a.sub-link {
+    padding-left: 0.7rem;
+  }
+
+  .tenant-badge {
+    margin-top: 1rem;
+  }
+
+  body > main {
+    width: 100%;
+
+    margin-left: 0;
+
     padding: 1rem;
   }
 
-  .planes-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+  body > main > header {
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    padding: 1rem;
   }
+
+  body > main > header h2 {
+    font-size: 1.1rem;
+  }
+
+  .planes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-bienvenida {
+    padding: 1.2rem;
+  }
+
+  .gancho-whatsapp {
+    padding: 1rem !important;
+  }
+
 }
+
+/* =========================
+   19. PANTALLAS PEQUEÑAS
+   ========================= */
+
+@media (max-width: 380px) {
+
+  body > main {
+    padding: 0.7rem;
+  }
+
+  .menu {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-card {
+    padding: 1rem;
+  }
+
+  .brand {
+    font-size: 1.15rem;
+  }
+
+}
+
+/* =========================
+   FIN ABARROTES.CSS
+   SARITA TIENE SU CSS INDEPENDIENTE
+   ========================= */
+```
