@@ -211,3 +211,53 @@
     box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.25) !important;
     transition: box-shadow 0.25s ease, outline-color 0.25s ease;
 }
+
+#ventanaBotGuia .both-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#ventanaBotGuia .both-sugerencias-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+#ventanaBotGuia .both-sugerencias-chips button {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 110px;
+    width: auto !important;
+    padding: 6px 8px;
+    font-size: 12px;
+    text-align: left;
+}
+
+#ventanaBotGuia .both-respuesta-box {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 1 0 auto;
+    min-height: 120px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+#ventanaBotGuia .both-modal-footer {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+#ventanaBotGuia #bothInputBusqueda {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
