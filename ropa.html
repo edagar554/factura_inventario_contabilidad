@@ -712,68 +712,215 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
-<!-- BURBUJA Y VENTANA DEL COPILOTO -->
-    <button type="button" id="bot-toggle-btn" class="bot-toggle-btn" aria-label="Tutorial de navegación">
+
+<!-- ======================================================
+     BURBUJA Y VENTANA DEL COPILOTO SARITA
+====================================================== -->
+
+<button
+    type="button"
+    id="bot-toggle-btn"
+    class="bot-toggle-btn"
+    aria-label="Tutorial de navegación">
+
     🧭 Tutorial de navegación
+
 </button>
 
-    <div id="bot-window" class="bot-window hidden" role="dialog" aria-label="Chat con Edgar">
-        <div class="bot-header">
-            <span>🤖 Edgar · Copiloto tienda de ropa</span>
-            <button type="button" id="bot-close-btn" class="bot-close-btn" aria-label="Cerrar chat">✖</button>
-        </div>
-        <div id="bot-messages" class="bot-messages"></div>
-        <div class="bot-input-area">
-            <input type="text" id="bot-input" class="input-field" placeholder="Escribe tu duda...">
-            <button type="button" id="bot-send" class="btn-primary">Enviar</button>
-        </div>
+<div
+    id="bot-window"
+    class="bot-window hidden"
+    role="dialog"
+    aria-label="Chat con SARITA">
+
+    <div class="bot-header">
+
+        <span>🤖 SARITA · Copiloto tienda de ropa</span>
+
+        <button
+            type="button"
+            id="bot-close-btn"
+            class="bot-close-btn"
+            aria-label="Cerrar chat">
+
+            ✖
+
+        </button>
+
     </div>
-<div id="vipToolbar" class="hidden">
-    <span>Selección VIP: <strong id="vipCount">0</strong>/5</span>
-    <button type="button" onclick="copyVipLink()">Copiar enlace</button>
-    <button type="button" onclick="sendVipByWhatsapp()">Enviar por WhatsApp</button>
+
+    <div id="bot-messages" class="bot-messages"></div>
+
+    <div class="bot-input-area">
+
+        <input
+            type="text"
+            id="bot-input"
+            class="input-field"
+            placeholder="Escribe tu duda...">
+
+        <button
+            type="button"
+            id="bot-send"
+            class="btn-primary">
+
+            Enviar
+
+        </button>
+
+    </div>
+
 </div>
 
-    <!-- Panel de confirmación VIP (canal + vista previa antes de enviar) -->
-    <section id="vipDispatchBox" class="vip-dispatch-box vip-share-hidden" aria-label="Vista previa de envío VIP">
-        <div class="vip-dispatch-top">
-            <span class="vip-dispatch-title">Confirmación de envío VIP</span>
-            <span id="vipChannelBadge" class="vip-dispatch-channel-tag">Canal: WhatsApp</span>
-        </div>
 
-        <div class="vip-dispatch-controls">
-            <label for="vipChannelSelect">Canal de salida:</label>
-            <select id="vipChannelSelect" class="vip-dispatch-select">
-                <option value="WhatsApp">WhatsApp (envío directo)</option>
-                <option value="Instagram">Instagram (copiar mensaje + enlace)</option>
-                <option value="TikTok">TikTok (copiar mensaje + enlace)</option>
-                <option value="Enlace VIP">Solo enlace VIP</option>
-            </select>
-        </div>
+<!-- ======================================================
+     PANEL DE CONFIRMACIÓN VIP
+====================================================== -->
 
-        <textarea id="vipMessagePreview" class="vip-dispatch-preview" readonly aria-label="Mensaje que se enviará"></textarea>
+<section
+    id="vipDispatchBox"
+    class="vip-dispatch-box vip-share-hidden"
+    aria-label="Vista previa de envío VIP">
 
-        <div class="vip-dispatch-footer">
-            <span id="vipDispatchSummary" class="vip-dispatch-hint">0 de 5 prendas seleccionadas.</span>
-            <div class="vip-dispatch-actions">
-                <button type="button" id="vipCopyPreviewBtn" class="vip-share-action vip-share-action--copy">Copiar texto</button>
-                <button type="button" id="vipSendChannelBtn" class="vip-share-action vip-share-action--whatsapp">Enviar por canal elegido</button>
-            </div>
-        </div>
-    </section>
+    <div class="vip-dispatch-top">
 
-    <!-- Barra flotante VIP -->
-    <div id="vipToolbar" class="vip-share-toolbar vip-share-hidden">
-        <div class="vip-share-toolbar-info">
-            <span>Selección VIP:</span>
-            <strong id="vipCount" class="vip-share-toolbar-count">0</strong>
-            <span>/ 5</span>
-        </div>
-        <div class="vip-share-toolbar-actions">
-            <button type="button" class="vip-share-action vip-share-action--copy" onclick="copyVipLink()">Copiar enlace</button>
-            <button type="button" class="vip-share-action vip-share-action--whatsapp" onclick="sendVipByWhatsapp()">Enviar por WhatsApp</button>
-        </div>
+        <span class="vip-dispatch-title">
+            Confirmación de envío VIP
+        </span>
+
+        <span
+            id="vipChannelBadge"
+            class="vip-dispatch-channel-tag">
+
+            Canal: WhatsApp
+
+        </span>
+
     </div>
+
+    <div class="vip-dispatch-controls">
+
+        <label for="vipChannelSelect">
+            Canal de salida:
+        </label>
+
+        <select
+            id="vipChannelSelect"
+            class="vip-dispatch-select">
+
+            <option value="WhatsApp">
+                WhatsApp (envío directo)
+            </option>
+
+            <option value="Instagram">
+                Instagram (copiar mensaje + enlace)
+            </option>
+
+            <option value="TikTok">
+                TikTok (copiar mensaje + enlace)
+            </option>
+
+            <option value="Enlace VIP">
+                Solo enlace VIP
+            </option>
+
+        </select>
+
+    </div>
+
+    <textarea
+        id="vipMessagePreview"
+        class="vip-dispatch-preview"
+        readonly
+        aria-label="Mensaje que se enviará">
+    </textarea>
+
+    <div class="vip-dispatch-footer">
+
+        <span
+            id="vipDispatchSummary"
+            class="vip-dispatch-hint">
+
+            0 de 5 prendas seleccionadas.
+
+        </span>
+
+        <div class="vip-dispatch-actions">
+
+            <button
+                type="button"
+                id="vipCopyPreviewBtn"
+                class="vip-share-action vip-share-action--copy">
+
+                Copiar texto
+
+            </button>
+
+            <button
+                type="button"
+                id="vipSendChannelBtn"
+                class="vip-share-action vip-share-action--whatsapp">
+
+                Enviar por canal elegido
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     BARRA FLOTANTE VIP
+     IMPORTANTE: IDs ÚNICOS
+====================================================== -->
+
+<div
+    id="vipToolbar"
+    class="vip-share-toolbar vip-share-hidden">
+
+    <div class="vip-share-toolbar-info">
+
+        <span>Selección VIP:</span>
+
+        <strong
+            id="vipCount"
+            class="vip-share-toolbar-count">
+
+            0
+
+        </strong>
+
+        <span>/ 5</span>
+
+    </div>
+
+    <div class="vip-share-toolbar-actions">
+
+        <button
+            type="button"
+            class="vip-share-action vip-share-action--copy"
+            onclick="copyVipLink()">
+
+            Copiar enlace
+
+        </button>
+
+        <button
+            type="button"
+            class="vip-share-action vip-share-action--whatsapp"
+            onclick="sendVipByWhatsapp()">
+
+            Enviar por WhatsApp
+
+        </button>
+
+    </div>
+
+</div>
+
 
     
 </body>
