@@ -1,35 +1,59 @@
+
 /* =========================================================
-   VIP_SHARE.CSS
-   Estilos aislados para barra flotante, selección y modal VIP
+   EDGAR MODA - VIP SHARE
+   Archivo: vip_share.css
+   Estilos independientes y aislados.
+   No modifica POS, inventario ni carrito.
    ========================================================= */
 
 .vip-share-hidden {
     display: none !important;
 }
 
+/* =========================================================
+   1. BOTÓN DE SELECCIÓN VIP
+   ========================================================= */
+
 .vip-share-btn {
-    padding: 7px 11px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(25, 23, 34, 0.92);
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: rgba(25, 23, 34, 0.96);
     color: #f3f4f6;
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: 0.82rem;
+    font-weight: 750;
     cursor: pointer;
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .vip-share-btn:hover {
     border-color: #34d399;
-    transform: translateY(-1px);
+    color: #34d399;
+    transform: translateY(-2px);
 }
 
 .vip-share-btn.is-active,
+.vip-share-btn.selected-vip,
 .selected-vip {
-    background: rgba(52, 211, 153, 0.2);
+    background: rgba(52, 211, 153, 0.18);
     border-color: #34d399 !important;
     color: #34d399 !important;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.12);
 }
+
+.vip-share-btn:focus-visible,
+.vip-share-action:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   2. BARRA FLOTANTE VIP
+   ========================================================= */
 
 .vip-share-toolbar {
     position: fixed;
@@ -37,61 +61,88 @@
     bottom: 16px;
     transform: translateX(-50%);
     z-index: 950;
+
     width: min(880px, calc(100% - 24px));
-    padding: 12px 16px;
-    border-radius: 14px;
-    border: 1px solid #34d399;
-    background: rgba(25, 23, 34, 0.98);
+    padding: 14px 18px;
+
+    border-radius: 16px;
+    border: 1px solid rgba(52, 211, 153, 0.75);
+
+    background: rgba(18, 16, 27, 0.97);
     color: #f3f4f6;
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+
+    box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.55),
+        0 0 20px rgba(52, 211, 153, 0.08);
+
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 }
 
 .vip-share-toolbar-info {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     font-size: 0.9rem;
     font-weight: 700;
 }
 
 .vip-share-toolbar-count {
-    padding: 2px 9px;
+    min-width: 27px;
+    text-align: center;
+    padding: 3px 9px;
     border-radius: 999px;
     background: rgba(52, 211, 153, 0.18);
     color: #34d399;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
 }
 
 .vip-share-toolbar-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 9px;
 }
+
+/* =========================================================
+   3. BOTONES DE ACCIÓN
+   ========================================================= */
 
 .vip-share-action {
     border: 1px solid transparent;
-    border-radius: 9px;
-    padding: 8px 13px;
+    border-radius: 10px;
+    padding: 9px 14px;
+
     font-size: 0.84rem;
-    font-weight: 700;
+    font-weight: 750;
+
     cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        filter 0.2s ease;
+}
+
+.vip-share-action:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
 }
 
 .vip-share-action--copy {
-    background: #232030;
-    border-color: #3a364d;
+    background: #292638;
+    border-color: #464158;
     color: #f3f4f6;
 }
 
 .vip-share-action--whatsapp {
     background: #34d399;
-    color: #0f0e13;
+    color: #10251d;
 }
 
 .vip-share-action--clear {
@@ -100,32 +151,23 @@
     color: #fb7185;
 }
 
-@media (max-width: 640px) {
-    .vip-share-toolbar {
-        bottom: 10px;
-        padding: 10px 12px;
-    }
+/* =========================================================
+   4. BADGE DE PRENDA VIP
+   ========================================================= */
 
-    .vip-share-toolbar-actions {
-        width: 100%;
-    }
-
-    .vip-share-action {
-        flex: 1;
-    }
-}
-
-/* Badge de estado dentro de la tarjeta marcada */
 .vip-card-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 9px;
+
+    padding: 5px 10px;
     border-radius: 999px;
+
     font-size: 0.72rem;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
+
     background: rgba(52, 211, 153, 0.16);
     border: 1px solid rgba(52, 211, 153, 0.55);
     color: #34d399;
@@ -133,20 +175,31 @@
 
 .vip-card-selected {
     border-color: #34d399 !important;
-    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
+
+    box-shadow:
+        0 0 0 2px rgba(52, 211, 153, 0.25),
+        0 8px 24px rgba(52, 211, 153, 0.08);
 }
 
-/* Panel de envío claro con canal y vista previa */
+/* =========================================================
+   5. PANEL DE CONFIRMACIÓN VIP
+   ========================================================= */
+
 .vip-dispatch-box {
-    margin: 20px 0 96px;
-    padding: 16px 18px;
-    border-radius: 14px;
-    border: 1px solid #2d2b38;
+    margin: 20px 0 110px;
+    padding: 18px;
+
+    border-radius: 16px;
+    border: 1px solid rgba(212, 175, 55, 0.32);
+
     background: #191722;
     color: #f3f4f6;
+
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
+
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
 }
 
 .vip-dispatch-top {
@@ -158,15 +211,18 @@
 }
 
 .vip-dispatch-title {
-    font-size: 0.96rem;
-    font-weight: 800;
+    font-size: 1rem;
+    font-weight: 850;
+    color: #d4af37;
 }
 
 .vip-dispatch-channel-tag {
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
+
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 750;
+
     background: rgba(244, 63, 94, 0.16);
     border: 1px solid rgba(244, 63, 94, 0.45);
     color: #fda4af;
@@ -182,24 +238,31 @@
 .vip-dispatch-select {
     background: #232030;
     color: #f3f4f6;
-    border: 1px solid #3a364d;
-    border-radius: 9px;
-    padding: 8px 12px;
-    font-size: 0.85rem;
-    font-weight: 600;
+
+    border: 1px solid #464158;
+    border-radius: 10px;
+
+    padding: 9px 13px;
+    font-size: 0.86rem;
+    font-weight: 650;
 }
 
 .vip-dispatch-preview {
     width: 100%;
-    min-height: 92px;
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px dashed #3a364d;
+    min-height: 100px;
+
+    padding: 13px;
+
+    border-radius: 11px;
+    border: 1px dashed #464158;
+
     background: #0f0e13;
     color: #e5e7eb;
+
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.82rem;
-    line-height: 1.5;
+    font-size: 0.83rem;
+    line-height: 1.6;
+
     white-space: pre-wrap;
     resize: vertical;
 }
@@ -209,17 +272,96 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
 }
 
 .vip-dispatch-hint {
-    font-size: 0.8rem;
-    color: #9ca3af;
+    font-size: 0.82rem;
+    color: #a1a1aa;
 }
 
 .vip-dispatch-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 9px;
+}
+
+/* =========================================================
+   6. ADAPTACIÓN PARA CELULARES
+   ========================================================= */
+
+@media (max-width: 640px) {
+
+    .vip-share-toolbar {
+        bottom: 10px;
+        width: calc(100% - 16px);
+        padding: 12px;
+        border-radius: 14px;
+        gap: 10px;
+    }
+
+    .vip-share-toolbar-info {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .vip-share-toolbar-actions {
+        width: 100%;
+    }
+
+    .vip-share-action {
+        flex: 1;
+        padding: 10px 8px;
+        font-size: 0.78rem;
+    }
+
+    .vip-dispatch-box {
+        padding: 14px;
+        margin-bottom: 120px;
+    }
+
+    .vip-dispatch-top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .vip-dispatch-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .vip-dispatch-select {
+        width: 100%;
+    }
+
+    .vip-dispatch-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .vip-dispatch-actions {
+        width: 100%;
+    }
+
+    .vip-dispatch-actions .vip-share-action {
+        flex: 1;
+    }
+}
+
+/* =========================================================
+   7. RESPETO A MOVIMIENTO REDUCIDO
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .vip-share-btn,
+    .vip-share-action {
+        transition: none;
+    }
+
+    .vip-share-btn:hover,
+    .vip-share-action:hover {
+        transform: none;
+    }
 }
 

@@ -260,9 +260,132 @@
         });
     } // --- Fin comprimirImagenArchivo ---
 
-    function guardarProductos() {
-        localStorage.setItem(STORAGE_KEY_PRODS, JSON.stringify(productos));
-    } // --- Fin guardarProductos ---
+   
+// ==========================================================
+// EDGAR ROPA API
+// INTERFAZ SEGURA PARA LA TIENDA ONLINE
+// ==========================================================
+
+function obtenerCatalogoPublico() {
+
+    return productos.map((p) => {
+
+        const tallas = Array.isArray(p.sizes)
+            ? [...p.sizes]
+            : Object.keys(p.stock || {});
+
+        const stock = {};
+
+        Object.entries(p.stock || {}).forEach(([talla, cantidad]) => {
+            stock[talla] = Math.max(0, Number(cantidad) || 0);
+        });
+
+        return {
+            id: String(p.id || ""),
+            name: String(p.name || ""),
+            category: String(p.category || ""),
+            material: String(p.material || ""),
+            price: Math.max(0, Number(p.price) || 0),
+            sizes: tallas,
+            stock: stock,
+            stockTotal: obtenerStockTotal(p),
+            image: String(p.image || ""),
+            desc: String(p.desc || "")
+        };
+
+    });
+
+}
+
+
+// ==========================================================
+// GUARDAR CATÁLOGO Y NOTIFICAR A LA TIENDA ONLINE
+// ==========================================================
+
+function guardarProductos() {
+
+    localStorage.setItem(
+        STORAGE_KEY_PRODS,
+        JSON.stringify(productos)
+    );
+
+    window.dispatchEvent(
+        new CustomEvent("edgar:ropa:catalogo-actualizado", {
+            detail: obtenerCatalogoPublico()
+        })
+    );
+
+}
+
+
+// ==========================================================
+// API PÚBLICA CONTROLADA
+// ==========================================================
+
+window.EdgarRopaAPI = Object.freeze({
+
+    version: "1.0.0",
+
+    obtenerCatalogo: function () {
+
+        return obtenerCatalogoPublico();
+
+    },
+
+    obtenerProducto: function (id) {
+
+        const producto = productos.find(
+            (p) => String(p.id) === String(id)
+        );
+
+        if (!producto) return null;
+
+        return obtenerCatalogoPublico().find(
+            (p) => p.id === String(id)
+        ) || null;
+
+    },
+
+    suscribirCatalogo: function (callback) {
+
+        if (typeof callback !== "function") {
+            return function () {};
+        }
+
+        const escucharCambios = (evento) => {
+
+            callback(
+                evento.detail || obtenerCatalogoPublico()
+            );
+
+        };
+
+        window.addEventListener(
+            "edgar:ropa:catalogo-actualizado",
+            escucharCambios
+        );
+
+        // Entregar inmediatamente el catálogo actual.
+        callback(obtenerCatalogoPublico());
+
+        // Devolver función para cancelar la suscripción.
+        return function () {
+
+            window.removeEventListener(
+                "edgar:ropa:catalogo-actualizado",
+                escucharCambios
+            );
+
+        };
+
+    }
+
+});
+
+console.log(
+    "EDGAR ROPA API: conexión preparada correctamente."
+);
+
 
     function guardarCarrito() {
         localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(carrito));
@@ -652,8 +775,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
     </div>
 
-    <script src="./both_ropa.js" defer></script>
-    <script src="./vip_share.js" defer></script>
+    
 </body>
 </html>
 

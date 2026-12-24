@@ -1,87 +1,246 @@
-/* vip_share.js - Selección y enlace VIP sin tocar el POS ni el carrito */
-const vipSelection = new Set();
 
-function getVipIdsFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const raw = (params.get("vip") || "").trim();
-    if (!raw) return [];
-    return raw.split(",").map((id) => id.trim()).filter(Boolean);
-}
+/* ==========================================================
+   EDGAR MODA - SISTEMA DE SELECCIÓN VIP
+   Archivo: vip_share.js
+   Independiente del POS y del carrito.
+   ========================================================== */
 
-function toggleVipProduct(productId, btnEl) {
-    const id = String(productId);
-    if (vipSelection.has(id)) {
-        vipSelection.delete(id);
-        btnEl?.classList.remove("selected-vip");
-    } else {
-        if (vipSelection.size >= 5) {
-            return alert("Puedes seleccionar máximo 5 prendas por enlace VIP.");
-        }
-        vipSelection.add(id);
-        btnEl?.classList.add("selected-vip");
+(function () {
+    "use strict";
+
+    const MAX_VIP = 5;
+    const vipSelection = new Set();
+
+    // ------------------------------------------------------
+    // 1. OBTENER SELECCIÓN VIP DESDE LA URL
+    // ------------------------------------------------------
+
+    function getVipIdsFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const raw = (params.get("vip") || "").trim();
+
+        if (!raw) return [];
+
+        return raw.split(",")
+            .map(id => id.trim())
+            .filter(Boolean)
+            .slice(0, MAX_VIP);
     }
-    updateVipToolbar();
-}
 
-function buildVipUrl() {
-    const base = window.location.origin + window.location.pathname;
-    const ids = Array.from(vipSelection).join(",");
-    return ids ? `${base}?vip=${encodeURIComponent(ids)}` : base;
-}
+    // ------------------------------------------------------
+    // 2. SELECCIONAR / DESSELECCIONAR PRENDAS
+    // ------------------------------------------------------
 
-function updateVipToolbar() {
-    const countEl = document.getElementById("vipCount");
-    const barEl = document.getElementById("vipToolbar");
-    if (countEl) countEl.textContent = String(vipSelection.size);
+    function toggleVipProduct(productId, btnEl) {
+        const id = String(productId);
+
+        if (vipSelection.has(id)) {
+            vipSelection.delete(id);
+        } else {
+            if (vipSelection.size >= MAX_VIP) {
+                alert("Puedes seleccionar máximo 5 prendas por enlace VIP.");
+                return;
+            }
+
+            vipSelection.add(id);
+        }
+
+        syncVipDispatchUI();
+        updateVipToolbar();
+
+        // Actualizar botones de selección de esta prenda.
+        document.querySelectorAll("[data-vip-product]").forEach(btn => {
+            if (btn.dataset.vipProduct === id) {
+                btn.classList.toggle(
+                    "selected-vip",
+                    vipSelection.has(id)
+                );
+            }
+        });
+    }
+
+    // ------------------------------------------------------
+    // 3. CONSTRUIR ENLACE VIP
+    // ------------------------------------------------------
+
+    function buildVipUrl() {
+        const base =
+            window.location.origin + window.location.pathname;
+
+        const ids = Array.from(vipSelection);
+
+        return ids.length
+            ? `${base}?vip=${encodeURIComponent(ids.join(","))}`
+            : base;
+    }
+
+    // ------------------------------------------------------
+    // 4. ACTUALIZAR BARRA VIP
+    // ------------------------------------------------------
+
     function updateVipToolbar() {
-    const countEl = document.getElementById("vipCount");
-    const barEl = document.getElementById("vipToolbar");
-    if (countEl) countEl.textContent = String(vipSelection.size);
-    if (barEl) barEl.classList.toggle("vip-share-hidden", vipSelection.size === 0);
-}
+        const countEl = document.getElementById("vipCount");
+        const barEl = document.getElementById("vipToolbar");
 
-}
+        if (countEl) {
+            countEl.textContent = String(vipSelection.size);
+        }
 
-function sendVipByWhatsapp() {
-    if (!vipSelection.size) return alert("Marca entre 2 y 5 prendas primero.");
-    const url = buildVipUrl();
-    const msg = `Hola, te preparé esta selección exclusiva de prendas:\n${url}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
-}
+        if (barEl) {
+            barEl.classList.toggle(
+                "vip-share-hidden",
+                vipSelection.size === 0
+            );
+        }
+    }
 
-function copyVipLink() {
-    if (!vipSelection.size) return alert("Marca entre 2 y 5 prendas primero.");
-    navigator.clipboard?.writeText(buildVipUrl())
-        .then(() => alert("Enlace VIP copiado."))
-        .catch(() => prompt("Copia tu enlace VIP:", buildVipUrl()));
-}
+    // ------------------------------------------------------
+    // 5. ENVIAR POR WHATSAPP
+    // ------------------------------------------------------
 
-function syncVipDispatchUI() {
-    const box = document.getElementById("vipDispatchBox");
-    const select = document.getElementById("vipChannelSelect");
-    const badge = document.getElementById("vipChannelBadge");
-    const preview = document.getElementById("vipMessagePreview");
-    const summary = document.getElementById("vipDispatchSummary");
+    function sendVipByWhatsapp() {
+        if (!vipSelection.size) {
+            return alert("Selecciona al menos una prenda primero.");
+        }
 
-    const count = vipSelection.size;
-    if (box) box.classList.toggle("vip-share-hidden", count === 0);
+        const url = buildVipUrl();
 
-    const channel = select ? select.value : "WhatsApp";
-    if (badge) badge.textContent = `Canal: ${channel}`;
-    if (summary) summary.textContent = `${count} de 5 prendas seleccionadas · Salida por ${channel}.`;
+        const msg =
+            `Hola, te preparé una selección exclusiva de prendas:\n${url}`;
 
-    document.querySelectorAll("[data-vip-badge]").forEach((el) => {
-        const id = el.getAttribute("data-vip-badge");
-        const active = vipSelection.has(String(id));
-        el.classList.toggle("vip-share-hidden", !active);
-        el.closest(".product-card, .vip-card")?.classList.toggle("vip-card-selected", active);
+        window.open(
+            `https://wa.me/?text=${encodeURIComponent(msg)}`,
+            "_blank",
+            "noopener,noreferrer"
+        );
+    }
+
+    // ------------------------------------------------------
+    // 6. COPIAR ENLACE VIP
+    // ------------------------------------------------------
+
+    async function copyVipLink() {
+        if (!vipSelection.size) {
+            return alert("Selecciona al menos una prenda primero.");
+        }
+
+        const url = buildVipUrl();
+
+        try {
+            await navigator.clipboard.writeText(url);
+            alert("Enlace VIP copiado correctamente.");
+        } catch {
+            prompt("Copia tu enlace VIP:", url);
+        }
+    }
+
+    // ------------------------------------------------------
+    // 7. SINCRONIZAR PANEL DE ENVÍO
+    // ------------------------------------------------------
+
+    function syncVipDispatchUI() {
+        const box = document.getElementById("vipDispatchBox");
+        const select = document.getElementById("vipChannelSelect");
+        const badge = document.getElementById("vipChannelBadge");
+        const preview = document.getElementById("vipMessagePreview");
+        const summary = document.getElementById("vipDispatchSummary");
+
+        const count = vipSelection.size;
+        const channel = select?.value || "WhatsApp";
+
+        if (box) {
+            box.classList.toggle(
+                "vip-share-hidden",
+                count === 0
+            );
+        }
+
+        if (badge) {
+            badge.textContent = `Canal: ${channel}`;
+        }
+
+        if (summary) {
+            summary.textContent =
+                `${count} de ${MAX_VIP} prendas seleccionadas · Salida por ${channel}.`;
+        }
+
+        document.querySelectorAll("[data-vip-badge]").forEach(el => {
+            const id = el.getAttribute("data-vip-badge");
+            const active = vipSelection.has(String(id));
+
+            el.classList.toggle("vip-share-hidden", !active);
+
+            el.closest(".product-card, .vip-card")
+                ?.classList.toggle("vip-card-selected", active);
+        });
+
+        if (preview) {
+            const url = buildVipUrl();
+
+            preview.value = count
+                ? `Canal: ${channel}\nSelección VIP (${count}/${MAX_VIP} prendas)\nEnlace: ${url}`
+                : "";
+        }
+
+        updateVipToolbar();
+    }
+
+    // ------------------------------------------------------
+    // 8. RESTAURAR SELECCIÓN DESDE ENLACE COMPARTIDO
+    // ------------------------------------------------------
+
+    function restaurarSeleccionVIP() {
+        const ids = getVipIdsFromUrl();
+
+        ids.forEach(id => vipSelection.add(id));
+
+        syncVipDispatchUI();
+
+        ids.forEach(id => {
+            document.querySelectorAll("[data-vip-product]").forEach(btn => {
+                if (btn.dataset.vipProduct === id) {
+                    btn.classList.add("selected-vip");
+                }
+            });
+        });
+    }
+
+    // ------------------------------------------------------
+    // 9. INICIALIZACIÓN
+    // ------------------------------------------------------
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        document.getElementById("vipChannelSelect")
+            ?.addEventListener("change", syncVipDispatchUI);
+
+        document.getElementById("vipCopyPreviewBtn")
+            ?.addEventListener("click", copyVipLink);
+
+        document.getElementById("vipSendChannelBtn")
+            ?.addEventListener("click", sendVipByWhatsapp);
+
+        restaurarSeleccionVIP();
+
+        updateVipToolbar();
     });
 
-    if (preview) {
-        const url = buildVipUrl();
-        preview.value = count
-            ? `Canal: ${channel}\nSelección VIP (${count}/5 prendas)\nEnlace: ${url}`
-            : "";
-    }
-}
+    // ------------------------------------------------------
+    // 10. API PÚBLICA DEL MÓDULO
+    // ------------------------------------------------------
 
+    window.EdgarVipRopa = {
+        toggleVipProduct,
+        buildVipUrl,
+        copyVipLink,
+        sendVipByWhatsapp,
+        getVipIdsFromUrl,
+        getSelection: () => Array.from(vipSelection)
+    };
+
+    // Compatibilidad con los botones existentes.
+    window.toggleVipProduct = toggleVipProduct;
+    window.copyVipLink = copyVipLink;
+    window.sendVipByWhatsapp = sendVipByWhatsapp;
+
+})();
