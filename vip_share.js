@@ -94,9 +94,44 @@
         }
     }
 
+       // ------------------------------------------------------
+    // 5. COPIAR TEXTO / ENLACE VIP
     // ------------------------------------------------------
-    // 5. ENVIAR POR WHATSAPP
+
+    async function copyVipText(text, fallbackLabel = "Enlace VIP") {
+        const content = (text || "").trim();
+        if (!content) {
+            return alert("Selecciona al menos una prenda primero.");
+        }
+
+        try {
+            await navigator.clipboard.writeText(content);
+            alert(`${fallbackLabel} copiado al portapapeles.`);
+        } catch {
+            prompt(`Copia tu ${fallbackLabel.toLowerCase()}:`, content);
+        }
+    }
+
+    async function copyVipLink() {
+        if (!vipSelection.size) {
+            return alert("Selecciona al menos una prenda primero.");
+        }
+
+        await copyVipText(buildVipUrl(), "Enlace VIP");
+    }
+
     // ------------------------------------------------------
+    // 6. ENVIAR SEGÚN CANAL ELEGIDO
+    // ------------------------------------------------------
+
+    function getVipPreviewMessage(channel = "WhatsApp") {
+        const preview = document.getElementById("vipMessagePreview");
+        const custom = (preview?.value || "").trim();
+        if (custom) return custom;
+
+        const url = buildVipUrl();
+        return `Canal: ${channel}\nSelección VIP (${vipSelection.size}/${MAX_VIP} prendas)\nEnlace: ${url}`;
+    }
 
     function sendVipByWhatsapp() {
         if (!vipSelection.size) {
@@ -104,9 +139,7 @@
         }
 
         const url = buildVipUrl();
-
-        const msg =
-            `Hola, te preparé una selección exclusiva de prendas:\n${url}`;
+        const msg = `Hola, te preparé una selección exclusiva de prendas:\n${url}`;
 
         window.open(
             `https://wa.me/?text=${encodeURIComponent(msg)}`,
@@ -114,6 +147,30 @@
             "noopener,noreferrer"
         );
     }
+
+    async function sendVipBySelectedChannel() {
+        if (!vipSelection.size) {
+            return alert("Selecciona al menos una prenda primero.");
+        }
+
+        const select = document.getElementById("vipChannelSelect");
+        const channel = select?.value || "WhatsApp";
+
+        if (channel === "WhatsApp") {
+            sendVipByWhatsapp();
+            return;
+        }
+
+        if (channel === "Enlace VIP") {
+            await copyVipLink();
+            return;
+        }
+
+        // Instagram / TikTok: copia el mensaje completo listo para pegar
+        const msg = getVipPreviewMessage(channel);
+        await copyVipText(msg, `Mensaje para ${channel}`);
+    }
+
 
     // ------------------------------------------------------
     // 6. COPIAR ENLACE VIP
