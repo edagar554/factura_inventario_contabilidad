@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda de Ropa 24/7</title>
+    <link rel="stylesheet" href="ropa.css">
+    <link rel="stylesheet" href="vip_share.css">
+    <link rel="stylesheet" href="both_ropa.css">
+    <script src="./auth-tenant.js" defer></script>
+</head>
+<body>
+    <header class="saas-header">
+        <div class="container header-wrapper">
+            <div class="brand-box">
+                <h1 id="tenantName" class="brand-title">Tu Marca Moda</h1>
+                <span class="tenant-badge">24/7 Online</span>
+            </div>
+
+            <nav class="saas-nav" id="mainNav" aria-label="Navegación de páginas">
+                <a href="ropa.html" class="nav-link active" aria-current="page">🛍️ Tienda Ropa</a>
+                <a href="ropa_facturacionPOST.html" class="nav-link">🧾 Facturación POS</a>
+                <a href="inventario_ropa.html" class="nav-link">👗 Inventario</a>
+                <a href="contabilidad_ropa.html" class="nav-link">📊 Contabilidad</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="cart-btn" id="openWebCartBtn" aria-label="Abrir carrito de compras">
+                    🛒 <span id="cart-count" class="cart-badge">0</span>
+                    <span id="cart-total-display">$0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero-banner">
+        <div class="container">
+            <span class="pill-tag">CATÁLOGO & VENTAS 24/7</span>
+            <h2>Vitrina de Prendas</h2>
+            <p>Compra a cualquier hora: filtra por categoría, elige talla y envía tu pedido por WhatsApp o Wompi.</p>
+
+            <div class="search-bar-hero">
+                <input type="search" id="searchInput" placeholder="Buscar prenda o tela...">
+                <select id="categoryFilter" aria-label="Filtrar por categoría">
+                    <option value="all">Todas las categorías</option>
+                    <option value="jeans">Jeans</option>
+                    <option value="camisas">Camisas</option>
+                    <option value="camisetas">Camisetas</option>
+                    <option value="blusas">Blusas</option>
+                    <option value="conjuntos">Conjuntos</option>
+                    <option value="ropa_deportiva">Ropa deportiva</option>
+                    <option value="vestidos_dama">Vestidos dama</option>
+                    <option value="lenceria">Lencería</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <main class="container catalog-section">
+        <div class="section-toolbar">
+            <h3 class="section-title">Prendas Disponibles</h3>
+            <div class="card-toolbar-actions">
+                <button type="button" class="btn-primary" id="openNewProductModalBtn">➕ Nueva Prenda</button>
+            </div>
+        </div>
+
+        <div id="productGrid" class="product-grid"></div>
+
+        <div id="emptyCatalogMsg" class="empty-catalog-msg hidden">
+            No hay prendas que coincidan con tu búsqueda o categoría.
+        </div>
+    </main>
+
+    <!-- Modal CRUD Prenda -->
+    <div id="productFormModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+        <div class="modal-card">
+            <button type="button" class="close-modal" data-close="productFormModal" aria-label="Cerrar modal">✖</button>
+            <h3 id="productModalTitle">➕ Nueva Prenda en Catálogo</h3>
+            <form id="productCrudForm" class="saas-form">
+                <input type="hidden" id="prodId">
+
+                <div class="form-group">
+                    <label for="prodName">Nombre de la Prenda *</label>
+                    <input type="text" id="prodName" placeholder="Escribe el nombre de la prenda" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prodCategory">Categoría *</label>
+                        <select id="prodCategory" required>
+                            <option value="jeans">jeans</option>
+                            <option value="camisas">camisas</option>
+                            <option value="camisetas">camisetas</option>
+                            <option value="blusas">blusas</option>
+                            <option value="conjuntos">conjuntos</option>
+                            <option value="ropa_deportiva">ropa_deportiva</option>
+                            <option value="vestidos_dama">vestidos_dama</option>
+                            <option value="lenceria">lenceria</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodMaterial">Material / Tela</label>
+                        <input type="text" id="prodMaterial" placeholder="Ej: Denim, Algodón, Licra">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prodCost">Costo de Compra ($ COP) *</label>
+                        <input type="number" id="prodCost" placeholder="0" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodPrice">Precio de Venta ($ COP) *</label>
+                        <input type="number" id="prodPrice" placeholder="0" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prodSizes">Tallas (separadas por coma) *</label>
+                        <input type="text" id="prodSizes" placeholder="Ej: S, M, L, XL" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodStock">Stock Inicial (Unidades) *</label>
+                        <input type="number" id="prodStock" placeholder="0" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prodImage">Imagen (URL o archivo subido)</label>
+                    <input type="text" id="prodImage" placeholder="Pega una URL o selecciona una imagen">
+                    <input type="file" id="prodImageFile" accept="image/*" class="file-input-sm">
+                </div>
+
+                <div class="form-group">
+                    <label for="prodDesc">Descripción corta</label>
+                    <textarea id="prodDesc" placeholder="Describe el diseño, el material y sus características."></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary btn-block">💾 Guardar en Tienda</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Pedido Online -->
+    <div id="orderModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+        <div class="modal-card">
+            <button type="button" class="close-modal" data-close="orderModal" aria-label="Cerrar modal">✖</button>
+            <h3 id="orderModalTitle">🛍️ Tu Pedido Online</h3>
+            <div id="orderSummary" class="order-summary"></div>
+            <form id="whatsappForm" class="saas-form">
+                <div class="form-group">
+                    <label for="custName">Nombre completo *</label>
+                    <input id="custName" placeholder="Tu Nombre Completo" required>
+                </div>
+                <div class="form-group">
+                    <label for="custPhone">WhatsApp de contacto *</label>
+                    <input id="custPhone" type="tel" placeholder="Ej: 3001234567" required>
+                </div>
+                <div class="form-group">
+                    <label for="custAddress">Dirección y ciudad de entrega *</label>
+                    <input id="custAddress" placeholder="Dirección y Ciudad de entrega" required>
+                </div>
+                <button type="submit" class="btn-success btn-block">📲 Enviar Pedido por WhatsApp</button>
+                <button type="button" id="btnWompiWeb" class="btn-primary btn-block">💳 Pagar con Wompi</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Copiloto SARITA -->
+    <button type="button" id="bot-toggle-btn" class="bot-toggle-btn" aria-label="Tutorial de navegación">
+        🧭 Tutorial de navegación
+    </button>
+
+    <div id="bot-window" class="bot-window hidden" role="dialog" aria-label="Chat con SARITA">
+        <div class="bot-header">
+            <span>🤖 SARITA · Copiloto tienda de ropa</span>
+            <button type="button" id="bot-close-btn" class="bot-close-btn" aria-label="Cerrar chat">✖</button>
+        </div>
+        <div id="bot-messages" class="bot-messages"></div>
+        <div class="bot-input-area">
+            <input type="text" id="bot-input" class="input-field" placeholder="Escribe tu duda...">
+            <button type="button" id="bot-send" class="btn-primary">Enviar</button>
+        </div>
+    </div>
+
+    <!-- Panel VIP -->
+    <section id="vipDispatchBox" class="vip-dispatch-box vip-share-hidden" aria-label="Vista previa de envío VIP">
+        <div class="vip-dispatch-top">
+            <span class="vip-dispatch-title">Confirmación de envío VIP</span>
+            <span id="vipChannelBadge" class="vip-dispatch-channel-tag">Canal: WhatsApp</span>
+        </div>
+        <div class="vip-dispatch-controls">
+            <label for="vipChannelSelect">Canal de salida:</label>
+            <select id="vipChannelSelect" class="vip-dispatch-select">
+                <option value="WhatsApp">WhatsApp (envío directo)</option>
+                <option value="Instagram">Instagram (copiar mensaje + enlace)</option>
+                <option value="TikTok">TikTok (copiar mensaje + enlace)</option>
+                <option value="Enlace VIP">Solo enlace VIP</option>
+            </select>
+        </div>
+        <textarea id="vipMessagePreview" class="vip-dispatch-preview" readonly aria-label="Mensaje que se enviará"></textarea>
+        <div class="vip-dispatch-footer">
+            <span id="vipDispatchSummary" class="vip-dispatch-hint">0 de 5 prendas seleccionadas.</span>
+            <div class="vip-dispatch-actions">
+                <button type="button" id="vipCopyPreviewBtn" class="vip-share-action vip-share-action--copy">Copiar texto</button>
+                <button type="button" id="vipSendChannelBtn" class="vip-share-action vip-share-action--whatsapp">Enviar por canal elegido</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Barra flotante VIP -->
+    <div id="vipToolbar" class="vip-share-toolbar vip-share-hidden">
+        <div class="vip-share-toolbar-info">
+            <span>Selección VIP:</span>
+            <strong id="vipCount" class="vip-share-toolbar-count">0</strong>
+            <span>/ 5</span>
+        </div>
+        <div class="vip-share-toolbar-actions">
+            <button type="button" class="vip-share-action vip-share-action--copy" onclick="copyVipLink()">Copiar enlace</button>
+            <button type="button" class="vip-share-action vip-share-action--whatsapp" onclick="sendVipByWhatsapp()">Enviar por WhatsApp</button>
+        </div>
+    </div>
+
+    <script src="ropa.js" defer></script>
+    <script src="both_ropa.js" defer></script>
+    <script src="vip_share.js" defer></script>
+</body>
+</html>
