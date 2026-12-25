@@ -38,7 +38,7 @@
             <li><a href="facturacion_abarrotes.html" class="nav-link" data-module="facturacion">🧾 Facturación / POS</a></li>
             <li><a href="parqueadero.html" class="nav-link" data-module="parqueadero">🅿️ Parqueadero</a></li>
 
-            <li><a href="ropa_v2.html" class="nav-link" data-module="ropa-24-7">👗 Tienda de Ropa 24/7</a></li>
+            <li><a href="ropa.html#247" class="nav-link" data-module="ropa-24-7">👗 Tienda de Ropa 24/7</a></li>
 
           </ul>
         </li>
@@ -95,13 +95,13 @@
     <option value="ferreteria">🔧 Ferretería (ferreteria.html)</option>
     <option value="miscelanea">🛍️ Miscelánea y Variedades (miscelanea.html)</option>
     <option value="retail">🏪 Tienda, Ropa y Accesorios (ropa.html)</option>
-    <option value="retail">🏪 Tienda, Ropa y Accesorios (ropa.html)</option>
-    <option value="ropa_24_7">👗 Tienda de Ropa 24/7 (ropa_v2.html)</option>
-
+    <option value="ropa_24_7">👗 Tienda de Ropa 24/7 (ropa.html#247)</option>
     <option value="restaurante">🍔 Gastrobar / Restaurantes / Comidas Rápidas (restaurante.html)</option>
     <option value="parqueadero">🏍️ Parqueadero (parqueadero.html)</option>
     <option value="reciclaje">♻️ Centro de Reciclaje y Báscula (caja_reciclaje.html)</option>
   </select>
+</div>
+
 
           </div>
         </div>
@@ -528,16 +528,19 @@
       </div>
 
       <div class="form-group">
-        <label for="select-checkout-giro">Tipo de Negocio a Activar:</label>
-        <select id="select-checkout-giro">
-          <option value="abarrotes">🛒 Tienda de Abarrotes (abarrotes.html)</option>
-          <option value="ferreteria">🔧 Ferretería (ferreteria.html)</option>
-          <option value="retail">🏪 Tienda, Ropa y Accesorios (ropa.html)</option>
-          <option value="restaurante">🍔 Gastrobar / Restaurantes / Comidas Rápidas (restaurante.html)</option>
-          <option value="parqueadero">🏍️ Parqueadero (parqueadero.html)</option>
-          <option value="reciclaje">♻️ Centro de Reciclaje y Báscula (caja_reciclaje.html)</option>
-        </select>
-      </div>
+  <label for="select-checkout-giro">Tipo de Negocio a Activar:</label>
+  <select id="select-checkout-giro">
+    <option value="abarrotes">🛒 Tienda de Abarrotes (abarrotes.html)</option>
+    <option value="ferreteria">🔧 Ferretería (ferreteria.html)</option>
+    <option value="miscelanea">🛍️ Miscelánea y Variedades (miscelanea.html)</option>
+    <option value="retail">🏪 Tienda, Ropa y Accesorios (ropa.html)</option>
+    <option value="ropa_24_7">👗 Tienda de Ropa 24/7 (ropa.html#247)</option>
+    <option value="restaurante">🍔 Gastrobar / Restaurantes / Comidas Rápidas (restaurante.html)</option>
+    <option value="parqueadero">🏍️ Parqueadero (parqueadero.html)</option>
+    <option value="reciclaje">♻️ Centro de Reciclaje y Báscula (caja_reciclaje.html)</option>
+  </select>
+</div>
+
 
       <div class="form-group">
         <label for="select-metodo-pago">Método de Pago:</label>
@@ -591,7 +594,7 @@ const CONFIG_GIROS = {
     `
   },
 
-  retail: {
+   retail: {
     badge: "🏪 Tienda Ropa y Accesorios",
     redireccion: "ropa.html",
     htmlMenu: `
@@ -608,9 +611,9 @@ const CONFIG_GIROS = {
 
   ropa_24_7: {
     badge: "👗 Tienda de Ropa 24/7",
-    redireccion: "ropa_v2.html",
+    redireccion: "ropa.html#247",
     htmlMenu: `
-      <li><a href="ropa_v2.html" class="nav-link nav-link-externo">👗 Vitrina 24/7</a></li>
+      <li><a href="ropa.html#247" class="nav-link nav-link-externo">👗 Vitrina 24/7</a></li>
       <li><a href="inventario_ropa.html" class="nav-link nav-link-externo">📋 Inventario y Tallas</a></li>
       <li><a href="graficos_inventario_ropa.html" class="nav-link nav-link-externo">📈 Gráficos Inventario</a></li>
       <li><a href="facturacion_ropa.html" class="nav-link nav-link-externo">🧾 Facturación POS</a></li>
@@ -849,7 +852,7 @@ function inicializarBuzonSugerencias() {
 document.addEventListener("DOMContentLoaded", inicializarBuzonSugerencias);
   </script>
 
-<script src="both_dasboar.js" defer></script>
+
 <!-- WIDGET COPILOTO SARITA - DASHBOARD HUB -->
   <div id="bot-widget-container" class="bot-copiloto-hub">
     <button type="button"
