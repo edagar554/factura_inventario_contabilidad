@@ -37,6 +37,9 @@
             <li><a href="grafico_inventario_abarrotes.html" class="nav-link sub-link" data-module="grafico-inventario">📈 Gráficos Inventario</a></li>
             <li><a href="facturacion_abarrotes.html" class="nav-link" data-module="facturacion">🧾 Facturación / POS</a></li>
             <li><a href="parqueadero.html" class="nav-link" data-module="parqueadero">🅿️ Parqueadero</a></li>
+
+            <li><a href="ropa_v2.html" class="nav-link" data-module="ropa-24-7">👗 Tienda de Ropa 24/7</a></li>
+
           </ul>
         </li>
 
@@ -92,6 +95,9 @@
     <option value="ferreteria">🔧 Ferretería (ferreteria.html)</option>
     <option value="miscelanea">🛍️ Miscelánea y Variedades (miscelanea.html)</option>
     <option value="retail">🏪 Tienda, Ropa y Accesorios (ropa.html)</option>
+    <option value="retail">🏪 Tienda, Ropa y Accesorios (ropa.html)</option>
+    <option value="ropa_24_7">👗 Tienda de Ropa 24/7 (ropa_v2.html)</option>
+
     <option value="restaurante">🍔 Gastrobar / Restaurantes / Comidas Rápidas (restaurante.html)</option>
     <option value="parqueadero">🏍️ Parqueadero (parqueadero.html)</option>
     <option value="reciclaje">♻️ Centro de Reciclaje y Báscula (caja_reciclaje.html)</option>
@@ -599,6 +605,22 @@ const CONFIG_GIROS = {
       <li><a href="contador.html" class="nav-link nav-link-externo">📊 Portal del Contador</a></li>
     `
   },
+
+  ropa_24_7: {
+    badge: "👗 Tienda de Ropa 24/7",
+    redireccion: "ropa_v2.html",
+    htmlMenu: `
+      <li><a href="ropa_v2.html" class="nav-link nav-link-externo">👗 Vitrina 24/7</a></li>
+      <li><a href="inventario_ropa.html" class="nav-link nav-link-externo">📋 Inventario y Tallas</a></li>
+      <li><a href="graficos_inventario_ropa.html" class="nav-link nav-link-externo">📈 Gráficos Inventario</a></li>
+      <li><a href="facturacion_ropa.html" class="nav-link nav-link-externo">🧾 Facturación POS</a></li>
+      <li><a href="contabilidad_ropa.html" class="nav-link nav-link-externo">💰 Registros Contabilidad Financiera</a></li>
+      <li><a href="facturacion_electronica.html" class="nav-link nav-link-externo">🧾 Facturación Electrónica DIAN</a></li>
+      <li><a href="nomina_electronica.html" class="nav-link nav-link-externo">👥 Nómina Electrónica</a></li>
+      <li><a href="contador.html" class="nav-link nav-link-externo">📊 Portal del Contador</a></li>
+    `
+  },
+
 
   restaurante: {
     badge: "🍔 Gastrobar - Restaurante",
