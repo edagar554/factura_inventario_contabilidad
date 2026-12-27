@@ -1,11 +1,14 @@
 /* =========================================================
    BOTH_DASBOAR.JS
-   Copiloto de Navegación y Modo Demo para Dashboard Hub
+   Copiloto Comercial, Guía de Beneficios y Modo Demo
+   Dashboard Hub - Sistema REDCOO / Adelante SaaS
    ========================================================= */
 
 const CONTACTO_EDGAR = {
   whatsappBase: "https://wa.me/573147509559",
-  nombreProgramador: "Edgar A Hoyos Quintero"
+  nombreProgramador: "Edgar A Hoyos Quintero",
+  sitioDemo: "https://factura.aapmental.org",
+  sitioPrincipal: "https://www.adelantesaas.com/"
 };
 
 function construirEnlaceWhatsApp(texto) {
@@ -16,14 +19,107 @@ function construirEnlaceWhatsApp(texto) {
 
 const BASE_CONOCIMIENTO_BOTH_DASBOAR = {
   saludo:
-    "¡Hola! Soy **SARITA**, tu guía en el **Dashboard Hub** de **Sistema REDCOO**. 🧭\n\n" +
-    "Te ayudo a ubicarte en **Modo Demo**:\n" +
-    "1. **Elegir tu giro de negocio** y ver cómo cambia el menú lateral\n" +
-    "2. **Ubicar secciones clave** del dashboard (menú, planes, NIT y buzón)\n" +
-    "3. **Entender el Modo Demo** y cómo contactar o pedir licencia\n\n" +
-    "¿Qué necesitas ubicar hoy?",
+    "¡Hola! Soy **SARITA**, tu copiloto en el **Dashboard Hub** de **Sistema REDCOO · Adelante SaaS**. 🚀\n\n" +
+    "Más que un tablero, aquí tienes una **carta de presentación en vivo** de lo que el sistema hace por tu negocio:\n" +
+    "• **Facturas y tickets personalizados** con los datos de tu empresa\n" +
+    "• **Contabilidad e inventario en tiempo real** con **gráficas de barras y pastel**\n" +
+    "• **Control de stock bajo** para reponer a tiempo\n" +
+    "• **Exportación a Excel** de reportes diarios y **todos los movimientos**\n\n" +
+    "Escribe **beneficios** para ver el resumen completo, o pregúntame por *facturas, gráficas, stock, excel, giros, planes* o *demo*.",
+
+  beneficiosGenerales:
+    "💼 **¿Por qué elegir Sistema REDCOO · Adelante SaaS?**\n" +
+    "1. **Identidad en cada cobro:** personaliza facturas y tickets con nombre, NIT, logo y mensaje de tu negocio.\n" +
+    "2. **Control en tiempo real:** ingresos, egresos, caja y existencias actualizadas al instante.\n" +
+    "3. **Lectura visual rápida:** gráficas de **barras** (comparativos/tendencias) y **pastel** (participación por rubro o categoría).\n" +
+    "4. **Cero quiebres sorpresa:** seguimiento de productos en **stock bajo** para actuar antes de perder ventas.\n" +
+    "5. **Cierre sin fricción:** exporta a **Excel** reportes diarios y el historial completo de **movimientos**.\n" +
+    "6. **Multi-giro:** adapta el menú a abarrotes, ferretería, miscelánea, ropa, restaurante, gastrobar, parqueadero o reciclaje.",
 
   intenciones: [
+    {
+      claves: [
+        "beneficios", "ventajas", "que ofrece", "qué ofrece", "para que sirve",
+        "para qué sirve", "resumen", "presentacion", "presentación", "valor"
+      ],
+      respuesta: null, // Se resuelve con beneficiosGenerales
+      targetId: "modulo-planes",
+      ctaTexto: "Pedir demo guiada por WhatsApp",
+      motivoWa: "beneficios generales y demostración del sistema"
+    },
+    {
+      claves: [
+        "factura", "facturas", "ticket", "tickets", "recibo", "recibos",
+        "imprimir", "impresion", "impresión", "logo", "encabezado", "personalizar"
+      ],
+      respuesta:
+        "🧾 **Facturas y tickets personalizados:**\n" +
+        "Configura tu comprobante con los **datos de tu negocio** (razón social, identificación/NIT, contacto y pie de ticket) para entregar soportes claros en caja o por mensajería, manteniendo coherencia de marca en cada venta.",
+      targetId: "menu-dinamico",
+      ctaTexto: "Consultar formato de tickets por WhatsApp",
+      motivoWa: "personalización de facturas y tickets"
+    },
+    {
+      claves: [
+        "contabilidad", "inventario", "tiempo real", "caja", "saldo",
+        "ingresos", "egresos", "utilidad", "finanzas"
+      ],
+      respuesta:
+        "📊 **Contabilidad e inventario en tiempo real:**\n" +
+        "Cada venta, compra o ajuste impacta tu panorama al momento: revisa **caja**, **saldos**, **ingresos/egresos** y **existencias** sin esperar a fin de mes para darte cuenta de cómo va el negocio.",
+      targetId: "menu-dinamico",
+      ctaTexto: "Ver flujo contable en vivo por WhatsApp",
+      motivoWa: "contabilidad e inventario en tiempo real"
+    },
+    {
+      claves: [
+        "grafica", "gráfica", "graficas", "gráficas", "grafico", "gráfico",
+        "barras", "pastel", "torta", "estadisticas", "estadísticas", "reporte visual"
+      ],
+      respuesta:
+        "📈 **Gráficas de barras y pastel:**\n" +
+        "• **Gráficas de barras:** ideales para comparar días, periodos, ventas frente a gastos o desempeño por línea.\n" +
+        "• **Gráficas de pastel:** perfectas para ver el peso porcentual de cada categoría, medio de pago o producto en el total.",
+      targetId: "menu-dinamico",
+      ctaTexto: "Solicitar recorrido de reportes visuales",
+      motivoWa: "gráficas de barras y pastel"
+    },
+    {
+      claves: [
+        "stock", "stock bajo", "agotado", "agotados", "reposicion", "reposición",
+        "reabastecer", "faltantes", "minimo", "mínimo", "alerta"
+      ],
+      respuesta:
+        "📦 **Control de productos en stock bajo:**\n" +
+        "Identifica rápido los artículos que están llegando al mínimo para **planear compras**, evitar vacíos en vitrina y proteger la rotación de tus productos más vendidos.",
+      targetId: "menu-dinamico",
+      ctaTexto: "Consultar alertas de inventario por WhatsApp",
+      motivoWa: "control de stock bajo y reposición"
+    },
+    {
+      claves: [
+        "excel", "exportar", "xlsx", "csv", "reporte diario", "reportes diarios",
+        "descargar", "planilla", "auditoria", "auditoría"
+      ],
+      respuesta:
+        "📥 **Exportación a Excel y reportes diarios:**\n" +
+        "Descarga **reportes diarios** y respaldos en Excel para contadores, cierres de turno o archivo histórico, listos para filtrar, cruzar o auditar.",
+      targetId: "menu-dinamico",
+      ctaTexto: "Pedir ejemplo de exportación a Excel",
+      motivoWa: "exportación a Excel de reportes diarios"
+    },
+    {
+      claves: [
+        "movimientos", "historial", "trazabilidad", "registro", "entradas",
+        "salidas", "traslados", "detalle"
+      ],
+      respuesta:
+        "🧾 **Trazabilidad de todos los movimientos:**\n" +
+        "Centraliza entradas, salidas, cobros y ajustes en un mismo hilo para responder en segundos qué pasó, cuándo ocurrió y en qué caja o inventario se reflejó.",
+      targetId: "menu-dinamico",
+      ctaTexto: "Consultar trazabilidad de movimientos",
+      motivoWa: "historial y trazabilidad de movimientos"
+    },
     {
       claves: [
         "giro", "rubro", "negocio", "sector", "tipo de negocio",
@@ -186,6 +282,22 @@ function addMessage(text, className) {
   container.scrollTop = container.scrollHeight;
 }
 
+function adjuntarEnlaceWhatsApp(textoEnlace, mensajeWhatsApp) {
+  const container = document.getElementById("bot-messages");
+  const ultimo = container?.lastElementChild;
+  if (!ultimo) return;
+
+  const enlace = document.createElement("a");
+  enlace.href = construirEnlaceWhatsApp(mensajeWhatsApp);
+  enlace.target = "_blank";
+  enlace.rel = "noopener noreferrer";
+  enlace.className = "bot-link";
+  enlace.textContent = textoEnlace;
+
+  ultimo.appendChild(document.createElement("br"));
+  ultimo.appendChild(enlace);
+}
+
 // --- Fin addMessage ---
 
 // =========================================================
@@ -222,29 +334,15 @@ function responderBot(mensaje) {
   ];
 
   if (palabrasContacto.some((p) => msg.includes(p))) {
-    const waContacto = construirEnlaceWhatsApp(
-      `Hola, estoy explorando el Modo Demo en REDCOO (${nombreGiro}) y quisiera comunicarme con atención comercial.`
-    );
-
     setTimeout(() => {
       addMessage(
         "📞 **Contacto comercial de Edgar:**\n\nTeléfono y WhatsApp: **+57 314 750 9559**\n\nPuedes comunicarte directamente para recibir información sobre nuestros servicios.",
         "bot-msg"
       );
-
-      const container = document.getElementById("bot-messages");
-      const ultimo = container?.lastElementChild;
-      if (ultimo) {
-        const enlace = document.createElement("a");
-        enlace.href = waContacto;
-        enlace.target = "_blank";
-        enlace.rel = "noopener noreferrer";
-        enlace.className = "bot-link";
-        enlace.textContent = "Contactar por WhatsApp";
-
-        ultimo.appendChild(document.createElement("br"));
-        ultimo.appendChild(enlace);
-      }
+      adjuntarEnlaceWhatsApp(
+        "Contactar por WhatsApp",
+        `Hola, estoy explorando el Modo Demo en REDCOO (${nombreGiro}) y quisiera comunicarme con atención comercial.`
+      );
     }, 350);
     return;
   }
@@ -256,31 +354,16 @@ function responderBot(mensaje) {
   ];
 
   if (palabrasPlanesPagos.some((p) => msg.includes(p))) {
-    const waPlanes = construirEnlaceWhatsApp(
-      `Hola, estoy viendo el dashboard de REDCOO (${nombreGiro}) y quisiera información sobre planes, licencias y métodos de pago.`
-    );
-
     setTimeout(() => {
       addMessage(
         "💳 Para **planes, licencias y pagos** puedes revisar las opciones en el dashboard o hablar directamente con atención humana:",
         "bot-msg"
       );
-
       resaltarElementoGuia("modulo-planes");
-
-      const container = document.getElementById("bot-messages");
-      const ultimo = container?.lastElementChild;
-      if (ultimo) {
-        const enlace = document.createElement("a");
-        enlace.href = waPlanes;
-        enlace.target = "_blank";
-        enlace.rel = "noopener noreferrer";
-        enlace.className = "bot-link";
-        enlace.textContent = "Hablar sobre Planes y Pagos por WhatsApp";
-
-        ultimo.appendChild(document.createElement("br"));
-        ultimo.appendChild(enlace);
-      }
+      adjuntarEnlaceWhatsApp(
+        "Hablar sobre Planes y Pagos por WhatsApp",
+        `Hola, estoy viendo el dashboard de REDCOO (${nombreGiro}) y quisiera información sobre planes, licencias y métodos de pago.`
+      );
     }, 350);
     return;
   }
@@ -291,31 +374,26 @@ function responderBot(mensaje) {
 
   setTimeout(() => {
     if (coincidencia) {
-      addMessage(coincidencia.respuesta, "bot-msg");
+      const textoRespuesta =
+        coincidencia.respuesta || BASE_CONOCIMIENTO_BOTH_DASBOAR.beneficiosGenerales;
+      addMessage(`${textoRespuesta}\n\nGiro activo: **${nombreGiro}**`, "bot-msg");
       resaltarElementoGuia(coincidencia.targetId);
-    } else {
-      const waSoporte = construirEnlaceWhatsApp(
-        `Hola, probé la guía del dashboard en REDCOO (${nombreGiro}) y tengo esta consulta: "${String(mensaje).trim()}"`
-      );
 
+      if (coincidencia.ctaTexto) {
+        adjuntarEnlaceWhatsApp(
+          coincidencia.ctaTexto,
+          `Hola, estoy en el Modo Demo de REDCOO (${nombreGiro}) y me interesa saber más sobre ${coincidencia.motivoWa || "el sistema"}.`
+        );
+      }
+    } else {
       addMessage(
         `Esa consulta aún no la tengo entrenada en la guía del dashboard (${nombreGiro}). 🛠️\n\nPuedo pasársela directamente a **${CONTACTO_EDGAR.nombreProgramador}** para que te ayude:`,
         "bot-msg"
       );
-
-      const container = document.getElementById("bot-messages");
-      const ultimo = container?.lastElementChild;
-      if (ultimo) {
-        const enlace = document.createElement("a");
-        enlace.href = waSoporte;
-        enlace.target = "_blank";
-        enlace.rel = "noopener noreferrer";
-        enlace.className = "bot-link";
-        enlace.textContent = "Consultar con el Programador";
-
-        ultimo.appendChild(document.createElement("br"));
-        ultimo.appendChild(enlace);
-      }
+      adjuntarEnlaceWhatsApp(
+        "Consultar con el Programador",
+        `Hola, probé la guía del dashboard en REDCOO (${nombreGiro}) y tengo esta consulta: "${String(mensaje).trim()}"`
+      );
     }
   }, 350);
 }
