@@ -3,6 +3,9 @@
 
   const STORAGE_KEY = "edgar_saas_fe_pais";
 
+  const FACTURACION_PAISES = {
+    CL: {
+
   
     CL: {
       codigo: "CL",
