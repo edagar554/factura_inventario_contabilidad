@@ -1,6 +1,6 @@
 (function () {
   const JURISDICCIONES = {
-    CO: { nombre: "Colombia", moneda: "COP" },
+
     CL: { nombre: "Chile", moneda: "CLP" },
     MX: { nombre: "México", moneda: "MXN" },
     BR: { nombre: "Brasil", moneda: "BRL" },
