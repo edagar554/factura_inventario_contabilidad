@@ -5,7 +5,45 @@
 
   const FACTURACION_PAISES = {
     
-
+CO: {
+      codigo: "CO",
+      nombre: "Colombia",
+      bandera: "🇨🇴",
+      moneda: "COP",
+      locale: "es-CO",
+      entidad: "DIAN",
+      subtitulo: "Facturación Electrónica DIAN · Colombia",
+      estadoValidadas: "Validadas DIAN",
+      empresaIdLabel: "NIT de la empresa",
+      empresaIdPlaceholder: "Ej. 900123456",
+      mostrarDv: true,
+      dvLabel: "Dígito de verificación",
+      regimenes: [
+        { value: "O-13", label: "Gran contribuyente" },
+        { value: "O-15", label: "Autorretenedor" },
+        { value: "O-23", label: "Agente de retención IVA" },
+        { value: "O-47", label: "Régimen simple de tributación" },
+        { value: "R-99-PN", label: "No responsable de IVA" }
+      ],
+      tiposDocumento: [
+        { value: "01", label: "Factura electrónica de venta" },
+        { value: "91", label: "Nota crédito" },
+        { value: "92", label: "Nota débito" }
+      ],
+      tiposIdCliente: [
+        { value: "13", label: "Cédula de ciudadanía" },
+        { value: "31", label: "NIT" },
+        { value: "22", label: "Cédula de extranjería" },
+        { value: "41", label: "Pasaporte" },
+        { value: "47", label: "PEP" },
+        { value: "50", label: "NIT de otro país" }
+      ],
+      impuestoLabel: "IVA",
+      tasaImpuestoDefault: 0.19,
+      columnaValidacion: "CUFE / Referencia",
+      disclaimer:
+        "Formato homologado para Colombia (DIAN). Los documentos preparados aquí no se transmiten ni equivalen a validación oficial."
+    },
   
     CL: {
       codigo: "CL",
