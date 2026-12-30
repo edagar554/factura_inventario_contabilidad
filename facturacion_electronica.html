@@ -13,6 +13,10 @@
   <!-- Seguridad y aislamiento Tenant -->
   <script src="auth-tenant.js" defer></script>
   <script src="facturacion_electronica.js" defer></script>
+  <script src="facturacion_pais.js" defer></script>
+
+  <script src="facturacion_motor_paises.js" defer></script>
+
 </head>
 
 <body>
@@ -32,6 +36,24 @@
           ← Volver al sistema
         </button>
       </div>
+     <div class="fe-field">
+  <label for="fe-selector-pais">Jurisdicción fiscal</label>
+  <select id="fe-selector-pais" class="fe-btn-secondary">
+    <option value="CO">🇨🇴 Colombia (DIAN)</option>
+    <option value="CL">🇨🇱 Chile (SII)</option>
+    <option value="MX">🇲🇽 México (SAT)</option>
+    <option value="BR">🇧🇷 Brasil (Receita Federal)</option>
+    <option value="PE">🇵🇪 Perú (SUNAT)</option>
+    <option value="PR">🇵🇷 Puerto Rico (Hacienda PR)</option>
+    <option value="US">🇺🇸 Estados Unidos (IRS)</option>
+    <option value="AR">🇦🇷 Argentina (ARCA / AFIP)</option>
+    <option value="EC">🇪🇨 Ecuador (SRI)</option>
+    <option value="CA">🇨🇦 Canadá (CRA)</option>
+    <option value="CR">🇨🇷 Costa Rica (Hacienda CR)</option>
+    <option value="PA">🇵🇦 Panamá (DGI)</option>
+  </select>
+</div>
+
 
     </header>
 
